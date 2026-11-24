@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Phase 8 Amendment 5: LLM silver set in place of the human gold set",
+  "frozen_on": "2026-11-24",
+  "git_commit": "96465de4d83e16084db4564aec221b2f1496237e",
+  "roles": {
+    "silver_a": {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "family": "google"
+    },
+    "silver_b": {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "family": "nvidia"
+    },
+    "silver_adjudicator": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "family": "openai",
+      "max_tokens": 6000
+    }
+  },
+  "settings": {
+    "batch": {
+      "silver_annotate": 6,
+      "silver_adjudicate": 5,
+      "cb_generate": 10,
+      "cb_verify": 5,
+      "cb_coverage": 10
+    },
+    "batch_choice": "silver 6: the longest report (about 520 tokens) x 6 + the guidelines + 6 rows stays under Groq's 8,000 tokens per minute for one request.",
+    "batch_note": "A batch is one request with several reports or items, each with its own id. Each is answered, checked and kept on its own; one missing or invalid in a batch is asked again alone.",
+    "workers": {
+      "gemini": 3,
+      "groq": 1,
+      "nvidia": 2
+    },
+    "workers_note": "Concurrent requests per provider within one run. Gemini answers slowly (30-60 s), so three requests overlap; Groq is bound by tokens per minute, so one."
+  },
+  "seed": 20261124,
+  "prompts_sha256": {
+    "single": "35553931c386cf1fcdd4322ec7dab6c494430c995ce34f175065d631ad8b07ba",
+    "batch": "e15e87783c43e6e831ac1faf07af18b841f94604105551ae261a223b6938e87b"
+  },
+  "files_sha256": {
+    "docs/nlp/gold_set_annotation_guidelines.md": "2d5a8eac75f25588c5741e690fe686729359ee04c4722679a57f01c892c6ad4d",
+    "src/liversira_ai/nlp/silver_set.py": "b1bc362894df713ee310e1f67f07e5c32e6c53b2fe4b7f8fd4e2c5f63d83c540",
+    "src/liversira_ai/nlp/llm_json.py": "3274a5e72d13234a1f1c9fa3abc8188dd1ed00dece15e967bd3fe007adb9e29e",
+    "scripts/nlp/silver_set.py": "a36410e2fc8974ef832b76470459ee715150645fc2a124f653d5dc4cf93a9f8b",
+    "scripts/nlp/llm/roles.py": "307784e328a6e4d96932185338c9f00c096ed60e826410ffe48a7731357fdceb",
+    "scripts/nlp/llm/annotation_roles.json": "1a26fadf2a7711e44414af11c06633dc82a418191ebcf71908e98a46ca5c2674",
+    "results/nlp/gold_set/gold_set_sample_manifest.json": "471aea11d1ac1fccd3a4183d7ab788ba5130a45e914c75cf4a6033ca877e64d5"
+  }
+}
