@@ -228,3 +228,84 @@ Hybrid H gives the same Validation accuracy with either model (count 1.000, segm
 - **Expected effect on Challenge-B.** The brief asks for "which lesion is the largest" and for "lesions listed one by one so they can be counted" (`challenge_b_brief.md`). If Challenge-B holds such items, H's segment, diameter and count accuracy is expected to drop on them. In Phase 7, the LLMs read the listed counts better (0.85 on the 20-item subsample, both models). On order they are not consistent (R1 0.00–0.45 on `order` segments, R2 1.00 but partial). They are references and are not run in Phase 8, so neither result changes anything here.
 
 **Timing.** Made on 24 November 2026, before Challenge-B was written and before any candidate or reference read Test. The candidates were re-frozen after this amendment (`candidates_freeze.json`, `amendment` = 4). The first version of this amendment (commit `c1d6adf`) allowed R1/R2 to run on E1–E3 as references. Before anything was run, and before the branch was shared, it was corrected the same day to "not run in Phase 8", and the candidates were re-frozen again under the same amendment number.
+
+### Amendment 5 (24 November 2026): no human reference; an LLM silver set and an LLM-written Challenge-B
+
+**Reason.** The team cannot provide two annotators, a clinician and an independent Challenge-B author before Phase 8, and the run needs both sets (§3). This amendment replaces the people with models. Every other part of the plan stays as it is, and what is lost is stated in change 4.
+
+**1. Challenge-B (E1, E2): written by LLMs, label-first.** Code: `scripts/nlp/transformers/extraction/generate_challenge_b.py`, `src/liversira_ai/nlp/challenge_b_generation.py`.
+
+- **Plan.** A planner model that sees only the brief (`challenge_b_brief.md`) chooses the subtypes. Code checks the brief's numbers: 60 / 60 / 280 items, at least 10 items per subtype, and at least 80 targeted items per field.
+- **Truth first.** For every item, code samples a case: the number of lesions, and each lesion's segments, size (0.3–20 cm) and attenuation. One lesion is marked largest, and every other lesion is at most 1/1.15 of its size.
+- **Writing.** A generator model writes the liver part of a report that describes the case the way the subtype asks. It labels what its own text states, under §3 of the brief. Code rejects the item if any of these hold:
+  - a stated label contradicts the case;
+  - a label is outside the label space or breaks the category rules;
+  - the labelled diameter is not in the text;
+  - the text mentions the instructions.
+- **Blind check.** A verifier from another model family reads the text alone, with §3 of the brief, and labels it again.
+  - The item is kept if all four labels agree.
+  - If they do not, a second verifier from a third family reads it, and the item is kept only if this verifier agrees.
+  - Otherwise the item is dropped.
+- **Selection.** About 1.3× the needed items are generated. Each subtype's items are drawn from the accepted ones at random with a fixed seed, and near-duplicates (word Jaccard ≥ 0.85) are skipped. No candidate is run, and no candidate output is used anywhere in writing or selecting the items.
+- **Models** (`scripts/nlp/llm/annotation_roles.json`):
+
+  | Role | Models (family) |
+  |---|---|
+  | Planner | gpt-oss-120b (OpenAI, Groq) |
+  | Generator | Gemini 3.5 Flash-Lite (Google) |
+  | Blind verifiers | Qwen3.8-27B (Alibaba, Groq) reads two thirds of the items first and gpt-oss-120b one third; the second read goes to the other one |
+  | Coverage | Gemini 3.5 Flash-Lite |
+
+  The models were chosen by a smoke test before this freeze (`annotation_roles.json`, `model_choice`). Kimi K3.1 Pro and Gemma 4 on NVIDIA NIM timed out.
+  - **One generator family.** This choice follows from the free-tier limits. Groq allows 200,000 tokens per model per day, and Gemini Flash-Lite allows 500 requests with no token cap. All writing therefore goes to Gemini, and the Groq models only read. The variety of constructions comes from the planner, which is another family.
+  - **R1 and R2.** Nemotron (R1) has no Challenge-B role, so the optional R1 appendix (Amendment 4) is never run on items its own family helped select. Gemini (R2) writes the items, so R2 may never be scored on Challenge-B. It is not scored there anyway (Amendment 4).
+- **Batches and pacing.** Several cases, texts or items go in one request: 10 cases per generation request, 5 texts per verification request, 10 items per coverage request (`settings.batch`). Each has its own id. Each is checked, labelled and kept on its own, exactly as if it had been sent alone. One that the batch answer lacks, or gets wrong in form, is asked again alone. Requests to different providers run at the same time (`settings.workers`), each paced under its provider's limits. Tokens per request are logged without any content (`python -m scripts.nlp.llm.roles usage`).
+- **Independence.** Nobody on the team reads the items, the plan's descriptions or the labels. The scripts print subtype names and counts only.
+- **Freezing, unchanged from the brief.**
+  - Step 1 is `validate_challenge_b items`, run with `--author "LLM pipeline, Amendment 5"` and the three `--seen` flags answered `no`: the models saw none of those files.
+  - Step 2, the coverage, is written by a model that reads the taxonomy, after step 1.
+- **Set-up frozen before any item exists.** `results/nlp/phase8/challenge_b_generation.json` records the models, prompts and seed, and the hashes of the brief, the taxonomy, the code and the roles file. Every step refuses to run if any of them changed. After selection, the same file records the statistics, with no text:
+  - the reasons items were rejected;
+  - each field's agreement with the first verifier before filtering (the label-noise estimate);
+  - how many items the first and the second verifier accepted;
+  - the hash of the items file.
+- **Data.** The items are sent to the providers' APIs, and Gemini's free tier may use its inputs (accepted in Phase 7 Amendment 1). The candidates run locally and are frozen, so this cannot reach them.
+
+**2. Gold Set → silver set (E4).** Code: `scripts/nlp/silver_set.py`, `src/liversira_ai/nlp/silver_set.py`.
+
+- **Sample and guidelines.** The same 234-study sample and blinded sheets, and the same guidelines (`gold_set_annotation_guidelines.md`). The models see the report text only, never the key or the source labels.
+- **Models.**
+  - Annotator A: Gemini 3.5 Flash-Lite (Google).
+  - Annotator B: Nemotron 3.5 Lightning (NVIDIA, NIM, no daily token cap).
+  - Adjudicator: gpt-oss-120b (OpenAI, Groq).
+
+  These are three families, and none of them is a candidate. Nemotron is R1. A model cannot be scored against a reference it helped write, so R1 may never be scored on the silver set. It is not scored there anyway (Amendment 4).
+- **Batches.** Six reports per annotation request and five per adjudication request (`settings.batch`), drawn in a fixed-seed random order so that one request mixes strata and splits. Each report is annotated, quote-checked and kept on its own. A row the batch answer lacks, or gets wrong in form, is asked again alone.
+- **Quotes checked by code.** Every stated value needs a verbatim quote. The quote must be in the report, and the value must be visible in it (the Phase 7 evidence check). A failed check sends the row to adjudication, even when A and B agree.
+- **Agreement and adjudication.** Agreement is computed by the same `compare_annotations` (Cohen's kappa). The adjudicator sees both rows and decides every field. A study is left unresolved, and out of the set, if the adjudicator answers `UNCLEAR` or its own quote fails. The number of unresolved studies is reported.
+- **Outputs.**
+  - `data/processed/nlp/silver_standard.jsonl`.
+  - `results/nlp/silver_set/silver_set_summary.json`, with no study ids. It holds agreement with the source labels per field and split, also on the `label_conflict` stratum alone.
+  - The human workflow (`gold_set.py`, `gold_standard.jsonl`) is left untouched, and `ground_truth.jsonl` is not modified.
+- **Data.** Test reports (public, de-identified AbdomenAtlas) are sent to providers for the first time. They are read by annotators, not candidates, as the human gold set would have read them. R1 and R2 may never be scored on the silver set.
+- **Frozen first.** The set-up is recorded in `results/nlp/silver_set/silver_set_freeze.json`.
+
+**3. Plan text, read with this amendment.**
+
+- **§3, E1/E2 reference.** The labels are fixed by a sampled case, written by the generator, and confirmed by a blind verifier from another family (change 1).
+- **§3, E4.** E4 becomes the silver set's Test half (`silver_standard.jsonl`). Unresolved studies are left out and counted. "The Gold Set must be finalized before the run" now refers to the silver set. "E4 is the only clinical (human) reference" no longer holds: Phase 8 has no human reference.
+- **§5.** "Challenge-B and the Gold Set have human labels" now reads: Challenge-B and the silver set have checked labels, so every field there is scored (on the silver set, every field of a resolved study).
+- **§8.** "Gold Set Test half" now reads: silver set Test half (descriptive).
+- **Unchanged.** The candidates, E3, the metrics and the decision rule. E4 was already descriptive, so no verdict depends on it.
+
+**4. Limitations (added to §9).**
+
+- No person reads any report or item. Results are reported as accuracy against LLM-built references, never as clinical accuracy.
+- Challenge-B's text is written by models, so it may not read like a radiologist's report. The E3 guard on real reports stays.
+- An item is kept only if a model from another family reads it the same way, so items that every verifier misreads are dropped. Challenge-B may therefore be easier than a human-written set. The share of items dropped is reported.
+- The silver set's errors are correlated wherever all three models read a report the same wrong way. Three families and the quote check reduce this but do not remove it.
+- The subtype examples in the brief were written by the team, before this amendment. The planner sees them, as a human author would have.
+- One model family (Gemini Flash-Lite, a small model) writes every Challenge-B item, so the wording reflects one model's style. The planner (another family) chooses the constructions, and two other families must read each item the same way.
+- In a batch, a model sees several reports or items at once. It is told to treat each one alone, and each answer is checked alone. Some influence between neighbours cannot be ruled out. Batches are drawn in a random order so that this influence is not tied to a stratum or a subtype.
+
+**Timing.** Made on 24 November 2026, before any Challenge-B item exists (no `results/nlp/phase8/challenge_b_freeze.json`), before any silver-set annotation, and before any candidate read Test. The candidates were re-frozen after this amendment, because the plan changed (`candidates_freeze.json`, `amendment` = 5).

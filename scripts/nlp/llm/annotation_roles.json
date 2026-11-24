@@ -1,0 +1,36 @@
+{
+  "purpose": "Models that replace human work in Phase 8 Amendment 5: the silver set (annotators A and B, adjudicator) and Challenge-B (planner, generators, blind verifiers, coverage). None of them is a Phase 8 candidate (C1-C5 are a parser and ClinicalBERT).",
+  "providers_file": "scripts/nlp/llm/config.json",
+  "rules": [
+    "Silver set: A, B and the adjudicator are three different model families.",
+    "Challenge-B: an item's verifiers never share the family of the model that wrote it.",
+    "Nemotron (R1, nvidia family) has no Challenge-B role, so the optional R1 appendix after Phase 8 is not run on items it helped select.",
+    "Groq allows 200,000 tokens per model per day and Gemini Flash-Lite 500 requests per day with no token cap, so the token-heavy work (silver annotator A, all Challenge-B writing, coverage) goes to Gemini. Silver annotator B is Nemotron on NVIDIA NIM (no daily token cap; R1 may therefore never be scored on the silver set). Groq's two models take what must come from another family: adjudication (gpt-oss) and the blind reads of Gemini's items (two thirds Qwen, one third gpt-oss, by first_read_weight; the second read goes to the other)."
+  ],
+  "model_choice": "24 November 2026, smoke test before the freeze: moonshotai/kimi-k3.1-pro and google/gemma-4-31b-it on NVIDIA NIM timed out (90 s and 60 s, as mistral-large-4 and glm-5.3-flash did in Phase 7); qwen/qwen3.8-27b on Groq answered in 0.6 s (Groq headers: 1,000 requests per day, 8,000 tokens per minute). Three families remain: Google, OpenAI, Alibaba.",
+  "limits_note": "A role whose model is not its provider's default model gets its own rate-limit state file and the limits given here (Groq limits are per model; 200,000 tokens per day per model on the free tier, kept at 190,000 so a run stops cleanly). Gemini 3.5 Flash-Lite: 500 requests per day (429 on 24 November 2026, Phase 7).",
+  "settings": {
+    "batch": {"silver_annotate": 6, "silver_adjudicate": 5, "cb_generate": 10, "cb_verify": 5, "cb_coverage": 10},
+    "batch_choice": "silver 6: the longest report (about 520 tokens) x 6 + the guidelines + 6 rows stays under Groq's 8,000 tokens per minute for one request.",
+    "batch_note": "A batch is one request with several reports or items, each with its own id. Each is answered, checked and kept on its own; one missing or invalid in a batch is asked again alone.",
+    "workers": {"gemini": 3, "groq": 1, "nvidia": 2},
+    "workers_note": "Concurrent requests per provider within one run. Gemini answers slowly (30-60 s), so three requests overlap; Groq is bound by tokens per minute, so one."
+  },
+  "roles": {
+    "silver_a": {"provider": "gemini", "model": "gemini-3.5-flash-lite", "family": "google"},
+    "silver_b": {"provider": "nvidia", "model": "nvidia/nemotron-3.5-lightning-30b-a3b", "family": "nvidia"},
+    "silver_adjudicator": {"provider": "groq", "model": "openai/gpt-oss-120b", "family": "openai", "max_tokens": 6000},
+
+    "cb_planner": {"provider": "groq", "model": "openai/gpt-oss-120b", "family": "openai", "max_tokens": 8000},
+    "cb_generators": [
+      {"provider": "gemini", "model": "gemini-3.5-flash-lite", "family": "google", "max_tokens": 6000}
+    ],
+    "cb_verifiers": [
+      {"provider": "gemini", "model": "gemini-3.5-flash-lite", "family": "google"},
+      {"provider": "groq", "model": "qwen/qwen3.8-27b", "family": "alibaba", "max_tokens": 2000, "first_read_weight": 2,
+       "limits": {"rpm": 2, "rpd": 1000, "tpd": 190000}},
+      {"provider": "groq", "model": "openai/gpt-oss-120b", "family": "openai", "max_tokens": 3000, "first_read_weight": 1}
+    ],
+    "cb_coverage": {"provider": "gemini", "model": "gemini-3.5-flash-lite", "family": "google"}
+  }
+}

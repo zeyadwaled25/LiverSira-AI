@@ -163,6 +163,26 @@ python scripts/nlp/gold_set.py apply     # writes data/processed/nlp/gold_standa
 Once `gold_standard.jsonl` exists, the reliability report also scores both
 systems against it.
 
+Without people (Phase 8 Amendment 5, `docs/nlp/phase8_analysis_plan.md`),
+LLMs build both references. The models are listed in
+`scripts/nlp/llm/annotation_roles.json`. Run each `freeze` step and commit
+its output before anything else. Every step resumes after a free-tier
+daily cap.
+
+```powershell
+python -m scripts.nlp.llm.roles smoke                    # one tiny call per model, no project data
+python -m scripts.nlp.llm.roles estimate                 # expected calls and tokens per model, no API call
+python -m scripts.nlp.silver_set freeze                  # then: annotate --annotator A / B, agree, adjudicate, finalize
+python -m scripts.nlp.transformers.extraction.generate_challenge_b freeze   # then: plan, generate, verify, select
+python -m scripts.nlp.llm.roles usage                    # tokens actually used, per model and day
+```
+
+The silver set and Challenge-B are independent, so they can run at the
+same time in two terminals, as can silver annotators A and B. Reports and
+items go to each model in batches; each one is still checked and kept on its
+own. A pilot (`annotate --limit 2`, `generate --max-batches 2`) shows the
+real token use before the full run.
+
 ### Rule-based parser
 
 `liversira_ai.nlp.parser_v1_1` is v1.1 (organ-scoped clauses, largest-lesion
