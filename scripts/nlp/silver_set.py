@@ -61,6 +61,11 @@ FROZEN_FILES = [
     Path("results/nlp/gold_set/gold_set_sample_manifest.json"),
 ]
 ROLE = {"A": "silver_a", "B": "silver_b"}
+# Amendment 7 (tooling): Groq rejects a request (413) when its input plus max_tokens exceeds 8,000 tokens per
+# minute. Adjudication batches of 5 with max_tokens 6,000 were rejected for 12 of 21 batches. Four reports per
+# request and max_tokens 4,000 keep a request under the limit; a batch still rejected is asked report by report.
+ADJUDICATION_BATCH = 4
+ADJUDICATOR_MAX_TOKENS = 4000
 SEED = 20261124
 UNANSWERED = {"review_presence": "UNCLEAR", "quotes": {}, "review_notes": "no valid answer"}
 
@@ -172,8 +177,13 @@ def ask_batch(task: str, client, system_batch: str, system_single: str, cases: d
     ids = list(cases)
     out: dict[str, tuple[dict[str, Any] | None, str]] = {}
     if len(ids) > 1:
-        result = call(task, client, system_batch, batch_text, ss.BATCH_SCHEMA, ss.validate_batch(ids), CACHE)
-        if result.obj is not None:
+        try:
+            result = call(task, client, system_batch, batch_text, ss.BATCH_SCHEMA, ss.validate_batch(ids), CACHE)
+        except Exception as exc:  # noqa: BLE001
+            if getattr(exc, "status_code", None) != 413:  # 413: the batch is too large for one request
+                raise
+            result = None  # Amendment 7: ask each report alone instead
+        if result is not None and result.obj is not None:
             out = {rid: (row, "ok") for rid, row in ss.split_batch(result.obj, ids).items() if row is not None}
     for rid in ids:
         if rid not in out:
@@ -274,10 +284,11 @@ def cmd_adjudicate(args: argparse.Namespace) -> None:
     adj_meta = load_json(ADJ_META)
     role = load_roles()["silver_adjudicator"]
     client = build(role)
+    client.max_tokens = ADJUDICATOR_MAX_TOKENS  # Amendment 7: Groq counts max_tokens in its per-request TPM check
     system = prompts()
     todo = [s for s, i in row_of.items() if sheet.at[i, "needs_clinician"] == "YES"
             and not sheet.at[i, "reviewer_id"].strip() and s not in adj_meta]
-    units = batches(todo, load_settings()["batch"]["silver_adjudicate"])
+    units = batches(todo, ADJUDICATION_BATCH)
     if args.limit:
         units = units[: args.limit]
 

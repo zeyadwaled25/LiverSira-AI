@@ -387,3 +387,25 @@ def test_run_pool_stops_on_a_daily_cap_and_skips_transport_errors():
     assert outcome.skipped == 1 and outcome.stopped is None and sorted(seen) == [1, 3]
     outcome = run_pool(range(4, 9), work, lambda u, v: seen.append(v), workers=1)
     assert outcome.stopped == "daily cap reached" and outcome.done == 0
+
+
+def test_a_batch_too_large_for_one_request_is_asked_report_by_report(monkeypatch, tmp_path):
+    from scripts.nlp import silver_set as script
+    from scripts.nlp.llm import roles as roles_module
+
+    monkeypatch.setattr(roles_module, "USAGE", tmp_path / "usage.jsonl")
+    monkeypatch.setattr(script, "CACHE", JsonCache(tmp_path / "cache"))
+
+    class TooLarge(Exception):
+        status_code = 413
+
+    def answer(system, messages):
+        if "=== report_id: " in messages[-1]["content"]:
+            raise TooLarge("request too large")
+        return GOOD
+
+    client = FakeClient("m", answer)
+    out = script.ask_batch("t", client, "sys-batch", "sys-single", {"r1": REPORT, "r2": REPORT},
+                           "=== report_id: r1 ===", lambda rid: f"Report:\n{REPORT}")
+    # the rejected batch, then one single call (the second report has the same text: a cache hit)
+    assert {k: v[1] for k, v in out.items()} == {"r1": "ok", "r2": "ok"} and client.calls == 2

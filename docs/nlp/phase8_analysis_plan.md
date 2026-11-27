@@ -369,3 +369,17 @@ The developer saw only what the scripts print: the pilot plan's subtype names, c
 **Unchanged.** The 400 items and their split, the acceptance rules (case consistency and blind agreement), the label rules, the candidates, and the decision rule. No candidate output is used anywhere.
 
 **Timing.** Made on 27 November 2026, after the pilot and before the full run. No Challenge-B item is frozen, and no candidate read Challenge-B or Test. The candidates were re-frozen after this amendment, because the plan changed (`candidates_freeze.json`, `amendment` = 6).
+
+### Amendment 7 (27 November 2026): adjudication requests under Groq's per-request limit (tooling only)
+
+**Reason.** In the full run, 12 of the 21 silver adjudication batches failed with error 413. Groq counts a request's input plus its `max_tokens` against 8,000 tokens per minute, and a batch of 5 reports with `max_tokens` 6,000 asked for up to 8,272. No answer was lost: the failed batches were left for the next run. The 9 batches that went through (43 rows resolved, 1 unresolved) are kept.
+
+**Change.** In `scripts/nlp/silver_set.py`:
+
+- The adjudicator gets 4 reports per request and `max_tokens` 4,000.
+- If a batch is still rejected with 413, each of its reports is asked alone.
+
+Nothing else changes: the model, the prompts, the rules, the quote check, the other roles and settings, and Challenge-B. Only the silver set-up is re-frozen (`--amend 7`), and so are the candidates, because the plan changed.
+
+**Timing.** Made on 27 November 2026, during the full run, before the silver standard was finalized. No candidate read Challenge-B or Test.
+
