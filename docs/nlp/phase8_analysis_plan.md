@@ -309,3 +309,63 @@ Hybrid H gives the same Validation accuracy with either model (count 1.000, segm
 - In a batch, a model sees several reports or items at once. It is told to treat each one alone, and each answer is checked alone. Some influence between neighbours cannot be ruled out. Batches are drawn in a random order so that this influence is not tied to a stratum or a subtype.
 
 **Timing.** Made on 24 November 2026, before any Challenge-B item exists (no `results/nlp/phase8/challenge_b_freeze.json`), before any silver-set annotation, and before any candidate read Test. The candidates were re-frozen after this amendment, because the plan changed (`candidates_freeze.json`, `amendment` = 5).
+
+### Amendment 6 (27 November 2026): changes after the Amendment 5 pilot
+
+**Reason.** A small pilot ran on the frozen Amendment 5 set-up (commit `89914d7`), as the team required before the full run. No candidate was run.
+
+| Step | What ran | Result |
+|---|---|---|
+| Silver, annotators A and B | 2 batches each, 12 reports | 12/12 valid answers each |
+| Challenge-B plan | gpt-oss, one call | a valid plan |
+| Challenge-B generation | 2 batches, 20 items | 20/20 consistent with their cases |
+| Challenge-B verification | 2 batches, 10 items | 10/10 accepted |
+
+What the pilot showed:
+
+1. **The plan was too concentrated.**
+   - It had 12 subtypes, and five of them held 50 items each: 250 of the 280 targeted items.
+   - Every field was tested by exactly 80 items, the minimum.
+   - The planner's prompt had asked it to spread the targeted items over many constructions.
+2. **The models write segment pairs with a slash.** Both annotators wrote locations such as "4/8", which the sheet format rejects. Each such row was asked again alone and then answered validly, so nothing was lost. The cost was extra requests: annotator B needed 9 requests for 2 batches.
+3. **The load on gpt-oss is higher than estimated.**
+   - 7 of the 12 rows would go to adjudication (58%), against the 25% assumed.
+   - gpt-oss returned about 3.3 times the expected output tokens, because its reasoning counts as output on Groq.
+4. **The quote check worked.** It caught 7 real model errors:
+   - a missing quote;
+   - a quote showing another segment;
+   - "multiple" given as the quote for a count of 7;
+   - a value copied in place of a quote.
+
+The developer saw only what the scripts print: the pilot plan's subtype names, categories, sizes and targets. They did not see its descriptions, any item or any label.
+
+**Changes.**
+
+1. **Plan structure.** A plan now needs at least 12 targeted subtypes, each with at most 30 items (`challenge_b_generation.validate_plan`, and the same rule in the planner's prompt). These bounds only enforce what the prompt already asked. They name no phrasing. Everything else is unchanged:
+   - 60 clean, 60 negative and 280 targeted items;
+   - at least 10 items per subtype;
+   - at least 80 targeted items per field.
+
+   The planner writes a new plan from scratch.
+2. **Location notation.** In the silver set, a location made only of segment numbers 1–8 joined by "/" or "," is read with commas: "4/8" becomes "4,8", and "1/3,8" becomes "1,3,8" (`silver_set.normalize_location`). Nothing else changes:
+   - Values such as "4a/4b", "4/8 or 5" and "4/9" are left as written, so the value check still rejects them.
+   - Quotes are never changed, and the quote check is unchanged.
+   - Challenge-B labels are JSON lists and are not affected.
+3. **First reads of Challenge-B items.** Qwen now reads three quarters of the items first and gpt-oss one quarter (two thirds and one third before). The second verifier reads an item only when the first one disagrees. So gpt-oss now reads a quarter of the items, plus the disagreements among Qwen's items. This is a change in who reads first, and it saves little. The load on gpt-oss is mostly silver adjudication, and this change does not touch it.
+4. **Revised estimate (`roles estimate`).**
+   - It now uses the 58% adjudication share (rounded to 60%) and the 3.3× output factor from the pilot.
+   - gpt-oss needs about 370,000 tokens against Groq's 190,000-a-day client cap, so the full run takes about two days. Every step stops cleanly at a cap and resumes from its checkpoint.
+5. **Re-freeze.** Both set-ups are re-frozen with `--amend 6`. Each new record keeps the old one under `previous`.
+
+**Pilot data.**
+
+- **Challenge-B.** The pilot plan, its 20 items, their verdicts and their cached model answers are moved out of the working folder to `data/processed/nlp/challenge/challenge_b/pilot_amendment5/` (untracked; nobody reads them). None of them can enter the final 400:
+  - the re-freeze refuses while they are still in place;
+  - the new run starts with an empty cache.
+
+  Their hashes and counts, with no text, are kept in `results/nlp/phase8/challenge_b_pilot_amendment5.json`.
+- **Silver set.** The 12 pilot rows of each sheet stay. Their prompts and models are unchanged, and their quote checks were run again under the new code, with the same result.
+
+**Unchanged.** The 400 items and their split, the acceptance rules (case consistency and blind agreement), the label rules, the candidates, and the decision rule. No candidate output is used anywhere.
+
+**Timing.** Made on 27 November 2026, after the pilot and before the full run. No Challenge-B item is frozen, and no candidate read Challenge-B or Test. The candidates were re-frozen after this amendment, because the plan changed (`candidates_freeze.json`, `amendment` = 6).

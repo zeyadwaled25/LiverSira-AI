@@ -115,9 +115,22 @@ def workers(role: dict[str, Any]) -> int:
 
 
 # ── freeze ──────────────────────────────────────────────────────────────────
-def cmd_freeze(_: argparse.Namespace) -> None:
-    if FREEZE.exists():
-        sys.exit(f"{FREEZE} exists; the silver-set setup is already frozen")
+def previous_freeze(path: Path, args: argparse.Namespace) -> dict[str, Any] | None:
+    """A re-freeze needs --amend N and --reason, and an amendment N in the analysis plan; the old record is
+    kept inside the new one ("previous"), and in git history."""
+    if not path.exists():
+        return None
+    if not args.amend or not args.reason:
+        sys.exit(f"{path} exists; re-freeze only with --amend N --reason \"...\" after amending the plan")
+    if f"### Amendment {args.amend} " not in Path("docs/nlp/phase8_analysis_plan.md").read_text(encoding="utf-8"):
+        sys.exit(f"the analysis plan has no Amendment {args.amend}")
+    old = load_json(path)
+    return {"amendment": old.get("amendment"), "git_commit": old["git_commit"], "frozen_on": old["frozen_on"],
+            "record_sha256": sha256_str(path.read_text(encoding="utf-8")), "record": old}
+
+
+def cmd_freeze(args: argparse.Namespace) -> None:
+    previous = previous_freeze(FREEZE, args)
     roles = roles_used()
     if len({r["family"] for r in roles.values()}) != 3:
         sys.exit("annotator A, annotator B and the adjudicator must be three different model families")
@@ -131,6 +144,9 @@ def cmd_freeze(_: argparse.Namespace) -> None:
         "seed": SEED,
         "prompts_sha256": {k: sha256_str(v) for k, v in prompts().items()},
         "files_sha256": {f.as_posix(): freeze_hash(f) for f in FROZEN_FILES},
+        "amendment": args.amend or 5,
+        "amendment_reason": args.reason,
+        "previous": previous,
     }
     save_json(record, FREEZE)
     print(f"Frozen -> {FREEZE}. Commit it before running annotate.")
@@ -391,7 +407,7 @@ def cmd_status(_: argparse.Namespace) -> None:
 # ── load estimate (no API call) ─────────────────────────────────────────────
 TOKENS_PER_CHAR = 0.25
 ROW_OUTPUT_TOKENS = 260  # values, five short quotes, notes
-ADJUDICATION_SHARE = 0.25  # expected share of rows sent to the adjudicator (an assumption, not a result)
+ADJUDICATION_SHARE = 0.6  # share of rows sent to the adjudicator: 7 of 12 in the pilot (Amendment 6)
 
 
 def estimate() -> list[tuple[str, dict[str, Any], float, float, float]]:
@@ -406,7 +422,7 @@ def estimate() -> list[tuple[str, dict[str, Any], float, float, float]]:
     n = len(texts) * ADJUDICATION_SHARE
     calls = -(-int(n) // settings["silver_adjudicate"])
     mean_text = sum(texts) / len(texts) * TOKENS_PER_CHAR
-    rows.append(("silver adjudicate (25% assumed)", roles["silver_adjudicator"], calls,
+    rows.append(("silver adjudicate (60%, pilot)", roles["silver_adjudicator"], calls,
                  calls * system + n * (mean_text + 2 * ROW_OUTPUT_TOKENS), n * ROW_OUTPUT_TOKENS))
     return rows
 
@@ -414,7 +430,10 @@ def estimate() -> list[tuple[str, dict[str, Any], float, float, float]]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("freeze").set_defaults(run=cmd_freeze)
+    freeze = sub.add_parser("freeze")
+    freeze.add_argument("--amend", type=int, help="amendment number in the analysis plan this re-freeze follows")
+    freeze.add_argument("--reason", help="one line, required with --amend")
+    freeze.set_defaults(run=cmd_freeze)
     annotate = sub.add_parser("annotate")
     annotate.add_argument("--annotator", choices=["A", "B"], required=True)
     annotate.add_argument("--limit", type=int, help="number of batches (a pilot)")

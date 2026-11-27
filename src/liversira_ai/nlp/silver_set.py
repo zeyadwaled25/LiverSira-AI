@@ -11,6 +11,7 @@ The result is a silver standard, not a clinical gold standard: no person reads t
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from liversira_ai.nlp import llm_extraction as le
@@ -85,8 +86,28 @@ def _json(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=1)
 
 
+_SLASHED_SEGMENTS = re.compile(r"[1-8](?:\s*[,/]\s*[1-8])+")
+
+
+def normalize_location(value: Any) -> Any:
+    """Amendment 6: "4/8" (segments 4 and 8, as reports write "IV/VIII") becomes "4,8". Only a location made of
+    segment numbers 1-8 joined by "/" or "," changes; anything else ("4a/4b", "4/8 or 5", words) is left as it is,
+    so the value check still rejects it. Quotes are never touched."""
+    if isinstance(value, str) and "/" in value and _SLASHED_SEGMENTS.fullmatch(value.strip()):
+        return ",".join(re.findall(r"[1-8]", value))
+    return value
+
+
+def normalize(obj: dict[str, Any]) -> dict[str, Any]:
+    """A copy with the location notation normalized; every other field, and every quote, unchanged."""
+    if not isinstance(obj, dict) or "reviewed_location" not in obj:
+        return obj
+    return {**obj, "reviewed_location": normalize_location(obj["reviewed_location"])}
+
+
 def validate(obj: dict[str, Any]) -> str | None:
-    """Shape and value checks. The message names fields only, never content."""
+    """Shape and value checks, after ``normalize``. The message names fields only, never content."""
+    obj = normalize(obj)
     missing = [k for k in (*VALUE_KEYS, "quotes", "review_notes") if k not in obj]
     if missing:
         return f"missing keys: {missing}"
@@ -111,6 +132,7 @@ def validate(obj: dict[str, Any]) -> str | None:
 
 def evidence_failures(obj: dict[str, Any], text: str) -> list[str]:
     """Fields whose quote is not in the report or does not show the value (empty list = all verified)."""
+    obj = normalize(obj)
     presence = obj["review_presence"].strip()
     if presence == "UNCLEAR":
         return []
@@ -142,6 +164,7 @@ def normalized_values(obj: dict[str, Any]) -> dict[str, str]:
     """Sheet values; UNCLEAR rows carry UNDOCUMENTED elsewhere (the sheet parser ignores them)."""
     if obj["review_presence"].strip() == "UNCLEAR":
         return {"review_presence": "UNCLEAR", **{k: UNDOCUMENTED for k in VALUE_KEYS[1:]}}
+    obj = normalize(obj)
     return {k: obj[k].strip() for k in VALUE_KEYS}
 
 
@@ -215,12 +238,13 @@ def validate_batch(ids: list[str]):
 
 def split_batch(obj: dict[str, Any], ids: list[str]) -> dict[str, dict[str, Any] | None]:
     """report_id -> its row if the row is valid on its own, else None (asked again alone)."""
-    rows = {str(r.get("report_id")): {k: v for k, v in r.items() if k != "report_id"} for r in obj["rows"]}
+    rows = {str(r.get("report_id")): normalize({k: v for k, v in r.items() if k != "report_id"}) for r in obj["rows"]}
     return {rid: (rows[rid] if rid in rows and validate(rows[rid]) is None else None) for rid in ids}
 
 
 __all__ = [
     "BATCH_SCHEMA", "NOT_APPLICABLE", "SCHEMA", "UNDOCUMENTED", "adjudicator_batch_user", "adjudicator_user",
-    "annotator_user", "batch_system", "batch_user", "evidence_failures", "normalized_values", "sheet_row",
+    "annotator_user", "batch_system", "batch_user", "evidence_failures", "normalize", "normalize_location",
+    "normalized_values", "sheet_row",
     "split_batch", "system_prompt", "validate", "validate_batch",
 ]

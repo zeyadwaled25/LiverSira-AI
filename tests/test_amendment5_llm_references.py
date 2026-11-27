@@ -141,7 +141,7 @@ def test_silver_pipeline_end_to_end(tmp_path, monkeypatch):
     }.items():
         monkeypatch.setattr(script, name, value)
 
-    ns = type("NS", (), {"limit": None})
+    ns = type("NS", (), {"limit": None, "amend": None, "reason": None})
     script.cmd_freeze(ns)
     for label in "AB":
         ns.annotator = label
@@ -171,9 +171,9 @@ def full_plan():
              "min_lesions": 1, "max_lesions": 3, "description": "ordinary routine description of lesions"},
             {"name": "negative_plain", "category": "negative", "targets": ["count"], "n_items": 60,
              "min_lesions": 0, "max_lesions": 0, "description": "explicitly normal liver without lesions"}]
-    plan += [{"name": f"targeted_{k}", "category": "targeted", "targets": list(p), "n_items": 70,
+    plan += [{"name": f"targeted_{k}", "category": "targeted", "targets": list(pairs[k % 4]), "n_items": 20,
               "min_lesions": 1, "max_lesions": 12, "description": "a construction under test for these fields"}
-             for k, p in enumerate(pairs)]
+             for k in range(14)]
     return plan
 
 
@@ -181,7 +181,7 @@ def test_validate_plan():
     plan = full_plan()
     assert gen.validate_plan({"subtypes": plan}) is None
     short = json.loads(json.dumps(plan))
-    short[-1]["n_items"] = 60
+    short[-1]["n_items"] = 10
     assert "exactly 280" in gen.validate_plan({"subtypes": short})
     one_field = json.loads(json.dumps(plan))
     for s in one_field[2:]:
@@ -296,7 +296,7 @@ def test_generation_pipeline_end_to_end(tmp_path, monkeypatch, capsys):
         monkeypatch.setattr(script, name, value)
     monkeypatch.setattr(vcb, "TAXONOMY", ROOT / "docs/nlp/extraction_train_aug_taxonomy.json")
 
-    ns = type("NS", (), {"limit": None, "max_batches": 1000})
+    ns = type("NS", (), {"limit": None, "max_batches": 1000, "amend": None, "reason": None})
     script.cmd_freeze(ns)
     script.cmd_plan(ns)
     script.cmd_generate(ns)
@@ -322,6 +322,40 @@ def test_first_reads_follow_the_weights_and_never_the_generator_family():
     orders = [[v["model"] for v in gen.verifier_order("google", verifiers, k)] for k in range(300)]
     assert all(set(o) == {"q", "o"} for o in orders)
     assert sum(o[0] == "q" for o in orders) == 200
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("4/8", "4,8"), ("4 / 8", "4,8"), ("1/3,8", "1,3,8"), ("5,6", "5,6"), ("7", "7"),
+    ("4a/4b", "4a/4b"), ("4/8 or 5", "4/8 or 5"), ("4/9", "4/9"), ("right lobe/4", "right lobe/4"),
+    ("UNDOCUMENTED", "UNDOCUMENTED"), ("NOT_APPLICABLE", "NOT_APPLICABLE"), (None, None),
+])
+def test_location_slash_normalization(raw, expected):
+    assert ss.normalize_location(raw) == expected
+
+
+def test_normalization_touches_the_location_value_only():
+    row = {**GOOD, "reviewed_location": "4/8", "quotes": {**GOOD["quotes"], "location": "segments IV/VIII"}}
+    out = ss.normalize(row)
+    assert out["reviewed_location"] == "4,8" and out["quotes"]["location"] == "segments IV/VIII"
+    assert ss.validate(row) is None  # accepted in a batch, no retry
+    assert ss.normalized_values(row)["reviewed_location"] == "4,8"
+    text = "Liver: 2.1 cm hypoattenuating lesion spanning segments IV/VIII."
+    row = {**row, "quotes": {**row["quotes"], "presence": "2.1 cm hypoattenuating lesion", "count": "lesion",
+                             "diameter": "2.1 cm", "attenuation": "hypoattenuating", "location": "segments IV/VIII"},
+           "reviewed_count": "1", "reviewed_diameter_cm": "2.1"}
+    assert ss.evidence_failures(row, text) == []
+    assert ss.validate({**row, "reviewed_location": "4a/4b"})  # still rejected
+
+
+def test_plan_needs_twelve_targeted_subtypes_of_at_most_thirty():
+    plan = full_plan()
+    assert gen.validate_plan({"subtypes": plan}) is None
+    big = json.loads(json.dumps(plan))
+    big[2]["n_items"], big[3]["n_items"] = 40, 0  # 0 fails the minimum first; use two edits that keep 280
+    big = [s for s in big if s["n_items"]]
+    assert "at most 30" in gen.validate_plan({"subtypes": big})
+    few = plan[:2] + [{**s, "n_items": 28} for s in plan[2:12]]  # ten targeted subtypes of 28 = 280
+    assert "at least 12" in gen.validate_plan({"subtypes": few})
 
 
 def test_batch_split_keeps_valid_rows_and_drops_bad_ones():

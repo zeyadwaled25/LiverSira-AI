@@ -124,9 +124,18 @@ def interleave(groups: list[list[Any]]) -> list[Any]:
 
 
 # ── freeze ──────────────────────────────────────────────────────────────────
-def cmd_freeze(_: argparse.Namespace) -> None:
+def cmd_freeze(args: argparse.Namespace) -> None:
+    previous = None
     if RECORD.exists():
-        sys.exit(f"{RECORD} exists; the generation set-up is already frozen")
+        if not args.amend or not args.reason:
+            sys.exit(f"{RECORD} exists; re-freeze only with --amend N --reason \"...\" after amending the plan")
+        if f"### Amendment {args.amend} " not in Path("docs/nlp/phase8_analysis_plan.md").read_text(encoding="utf-8"):
+            sys.exit(f"the analysis plan has no Amendment {args.amend}")
+        if PLAN.exists() or CANDIDATES.exists():
+            sys.exit(f"{WORK} still holds items made under the old set-up; archive them first (Amendment 6)")
+        old = load_json(RECORD)
+        previous = {"amendment": old.get("amendment"), "git_commit": old["git_commit"], "frozen_on": old["frozen_on"],
+                    "record_sha256": sha256_str(RECORD.read_text(encoding="utf-8")), "record": old}
     if vcb.FREEZE.exists():
         sys.exit("Challenge-B is already frozen")
     roles = roles_used()
@@ -147,6 +156,9 @@ def cmd_freeze(_: argparse.Namespace) -> None:
         "generator_families": sorted({g["family"] for g in roles["cb_generators"]}),
         "prompts_sha256": {k: sha256_str(v) for k, v in prompts().items()},
         "files_sha256": {f.as_posix(): freeze_hash(f) for f in FROZEN_FILES},
+        "amendment": args.amend or 5,
+        "amendment_reason": args.reason,
+        "previous": previous,
         "generation": None,
     }
     save_json(record, RECORD)
@@ -524,7 +536,10 @@ def estimate() -> list[tuple[str, dict[str, Any], float, float, float]]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("freeze").set_defaults(run=cmd_freeze)
+    freeze = sub.add_parser("freeze")
+    freeze.add_argument("--amend", type=int, help="amendment number in the analysis plan this re-freeze follows")
+    freeze.add_argument("--reason", help="one line, required with --amend")
+    freeze.set_defaults(run=cmd_freeze)
     sub.add_parser("plan").set_defaults(run=cmd_plan)
     g = sub.add_parser("generate")
     g.add_argument("--max-batches", type=int, default=1000, help="a pilot runs a few")

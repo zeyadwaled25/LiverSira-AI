@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "frozen_on": "2026-11-24",
-  "git_commit_at_freeze": "3cfce8c9a276182c2fdd7ae746c5424bc1e38a7d",
+  "frozen_on": "2026-11-27",
+  "git_commit_at_freeze": "89914d7bb09aa31caf5e1ddb6a7f8b61c59e97ff",
   "note": "The hashes are the freeze. git_commit_at_freeze is HEAD when this was written; the frozen files may have been uncommitted at that moment. No candidate had read Test or Challenge-B.",
   "analysis_plan": "docs/nlp/phase8_analysis_plan.md",
-  "amendment": 5,
-  "amendment_reason": "Amendment 5: no human reference; LLM silver set and LLM-written Challenge-B (plan text changed, candidates unchanged)",
+  "amendment": 6,
+  "amendment_reason": "Amendment 6: post-pilot changes to the Amendment 5 pipelines (plan text changed, candidates unchanged)",
   "challenge_b_frozen_at_this_freeze": false,
   "hash_method": "sha256; text files (by suffix) after CRLF->LF normalization, other files raw bytes",
   "original_freeze": {
@@ -13,7 +13,7 @@
     "hash_method": "sha256 of raw bytes for every file (before .gitattributes)"
   },
   "supersedes": {
-    "freeze_file_sha256": "b53d597d17b90efeb05456611687f026b9a1112bbd3ea3a14bbee6422072b130",
+    "freeze_file_sha256": "920747ca2b714122cef42372634feef3618953cfd9f56f33d6004c25c806647f",
     "frozen_on": "2026-11-24",
     "git_commit_at_freeze": "3cfce8c9a276182c2fdd7ae746c5424bc1e38a7d",
     "amendment": 5,
@@ -149,7 +149,7 @@
     "docs/nlp/challenge_b_brief.md": "ccbebac4fba6fa2cabf394811929da9d2e696d123c6d49b2c031735465f6c405",
     "docs/nlp/extraction_train_aug_taxonomy.json": "b2a61c0fb53e764f9a0d22ef71d768fa18260471f36a05325ad8f3ced59852e9",
     "docs/nlp/extraction_train_aug_taxonomy.md": "d45be19d7fffd72342192bdc0d842ea7643562dca904f2a4cd87d109f4849b12",
-    "docs/nlp/phase8_analysis_plan.md": "bae0f360088781fb25dadb8802f3af91f2727f86387485a5d9924e7d92f01621",
+    "docs/nlp/phase8_analysis_plan.md": "243a4cce297904d7454fcb23d41d5e27fab2565863a7a7955c88998396f9073a",
     "models/transformers/extraction/clinicalbert/seed13/model.safetensors": "4c79074aa33e7432f079983797030a2c77d989704e88f962f0260d71ea18f866",
     "models/transformers/extraction/clinicalbert/seed13/tokenizer.json": "cb26b43c98e8266ae3e99c2a583cf8315d73b33a17e6b20b4df7ff1f22392d34",
     "models/transformers/extraction/clinicalbert/seed13/tokenizer_config.json": "f2798e35c25f42f2183aa52a2f9ad1cb28509c09744b862298ba7633fce54d91",

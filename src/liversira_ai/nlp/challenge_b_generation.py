@@ -25,6 +25,10 @@ FIELDS = ("count", "segments", "attenuation", "diameter_cm")
 CATEGORIES = {"clean": 60, "negative": 60, "targeted": 280}
 MIN_PER_SUBTYPE = 10
 MIN_PER_FIELD = 80
+# Amendment 6: the pilot plan put 250 of 280 targeted items in five subtypes of 50, although the prompt asked
+# for many constructions. These bounds enforce that instruction by structure only, without naming any phrasing.
+MAX_PER_TARGETED_SUBTYPE = 30
+MIN_TARGETED_SUBTYPES = 12
 SUBTYPE_RE = re.compile(r"^[a-z][a-z0-9_]{1,40}$")
 ATTENUATION = ("hypoattenuating", "isoattenuating", "hyperattenuating")
 ATTENUATION_WEIGHTS = (0.6, 0.2, 0.2)
@@ -53,6 +57,7 @@ Return one JSON object:
 
 Constraints (all checked by code):
 - Item totals per category: clean 60, negative 60, targeted 280. At least 10 items per subtype.
+- At least 12 targeted subtypes, each with at most 30 items.
 - Each field is tested by at least 80 targeted items (an item may test several fields).
 - clean subtypes target all four fields; negative subtypes target ["count"] with min_lesions = max_lesions = 0.
 - Other subtypes: 1 <= min_lesions <= max_lesions <= 20 (the number of liver lesions in each item's case).
@@ -111,10 +116,15 @@ def validate_plan(obj: dict[str, Any]) -> str | None:
             return f"{name}: need 1 <= min_lesions <= max_lesions <= 20"
         if category == "clean" and hi > MAX_DESCRIBED:
             return f"{name}: a clean subtype has at most {MAX_DESCRIBED} lesions so every one can be described"
+        if category == "targeted" and n > MAX_PER_TARGETED_SUBTYPE:
+            return f"{name}: a targeted subtype has at most {MAX_PER_TARGETED_SUBTYPE} items"
         totals[category] += n
         if category == "targeted":
             for f in targets:
                 per_field[f] += n
+    n_targeted = sum(s["category"] == "targeted" for s in subtypes)
+    if n_targeted < MIN_TARGETED_SUBTYPES:
+        return f"there are {n_targeted} targeted subtypes, there must be at least {MIN_TARGETED_SUBTYPES}"
     for category, want in CATEGORIES.items():
         if totals[category] != want:
             return f"category {category} has {totals[category]} items in total, it must have exactly {want}"

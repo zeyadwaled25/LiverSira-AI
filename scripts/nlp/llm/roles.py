@@ -219,8 +219,8 @@ def estimate() -> None:
         print(f"{task:34} {role['model']:26} {calls:6.0f} {tokens_in:9.0f} {tokens_out:8.0f}")
         m = per_model.setdefault(role["model"], {"calls": 0, "tokens": 0, "role": role})
         m["calls"] += calls
-        m["tokens"] += tokens_in + tokens_out
-    print("\nper model (tokens are approximate: characters / 4; reasoning tokens are not included)")
+        m["tokens"] += tokens_in + tokens_out * role.get("output_factor", 1)
+    print("\nper model (tokens are approximate: characters / 4; output x the role's output_factor from the pilot)")
     for model, m in per_model.items():
         limits = role_spec(m["role"]).get("limits", {})
         days = max(m["calls"] / limits["rpd"] if limits.get("rpd") else 0,
