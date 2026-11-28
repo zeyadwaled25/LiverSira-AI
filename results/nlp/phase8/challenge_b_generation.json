@@ -904,5 +904,193 @@
     "batches.jsonl": "e1172582902f41f610947322ed84191274f9e1372d280a279114001776d9482a",
     "verdicts.json": "151541ea47ff88650d2804fbc6b17b1421e43e498101a908f33afc68b89afe4d"
   },
-  "generation": null
+  "generation": {
+    "plan_sha256": "4c44874e2b65f049994e42a296cf5b9c8886f4584430e08f21e652d29ca1fe33",
+    "candidates_sha256": "4c224c477068599505a79502486abe5201f0a28c4a0b8fc99b98fd8f55573b55",
+    "subtypes": {
+      "clean_simple": {
+        "category": "clean",
+        "targets": [
+          "count",
+          "segments",
+          "attenuation",
+          "diameter_cm"
+        ],
+        "n_items": 30
+      },
+      "clean_multiple": {
+        "category": "clean",
+        "targets": [
+          "count",
+          "segments",
+          "attenuation",
+          "diameter_cm"
+        ],
+        "n_items": 30
+      },
+      "negative_phrase": {
+        "category": "negative",
+        "targets": [
+          "count"
+        ],
+        "n_items": 30
+      },
+      "negative_unremarkable": {
+        "category": "negative",
+        "targets": [
+          "count"
+        ],
+        "n_items": 30
+      },
+      "count_in_digits": {
+        "category": "targeted",
+        "targets": [
+          "count"
+        ],
+        "n_items": 20
+      },
+      "count_in_words": {
+        "category": "targeted",
+        "targets": [
+          "count"
+        ],
+        "n_items": 20
+      },
+      "segments_roman_numerals": {
+        "category": "targeted",
+        "targets": [
+          "count",
+          "segments"
+        ],
+        "n_items": 20
+      },
+      "segments_word_names": {
+        "category": "targeted",
+        "targets": [
+          "count",
+          "segments"
+        ],
+        "n_items": 20
+      },
+      "segments_mixed": {
+        "category": "targeted",
+        "targets": [
+          "count",
+          "segments"
+        ],
+        "n_items": 20
+      },
+      "segments_with_attenuation": {
+        "category": "targeted",
+        "targets": [
+          "count",
+          "segments",
+          "attenuation"
+        ],
+        "n_items": 20
+      },
+      "attenuation_hypo_phrases": {
+        "category": "targeted",
+        "targets": [
+          "count",
+          "attenuation"
+        ],
+        "n_items": 20
+      },
+      "attenuation_iso_phrases": {
+        "category": "targeted",
+        "targets": [
+          "count",
+          "attenuation"
+        ],
+        "n_items": 20
+      },
+      "attenuation_hyper_phrases": {
+        "category": "targeted",
+        "targets": [
+          "count",
+          "attenuation"
+        ],
+        "n_items": 20
+      },
+      "attenuation_with_diameter": {
+        "category": "targeted",
+        "targets": [
+          "count",
+          "attenuation",
+          "diameter_cm"
+        ],
+        "n_items": 20
+      },
+      "diameter_cm_digits": {
+        "category": "targeted",
+        "targets": [
+          "count",
+          "diameter_cm"
+        ],
+        "n_items": 20
+      },
+      "diameter_cm_millimetres": {
+        "category": "targeted",
+        "targets": [
+          "count",
+          "diameter_cm"
+        ],
+        "n_items": 20
+      },
+      "diameter_cm_range": {
+        "category": "targeted",
+        "targets": [
+          "count",
+          "diameter_cm"
+        ],
+        "n_items": 20
+      },
+      "full_combo": {
+        "category": "targeted",
+        "targets": [
+          "count",
+          "segments",
+          "attenuation",
+          "diameter_cm"
+        ],
+        "n_items": 20
+      }
+    },
+    "candidates": 600,
+    "inconsistent_with_case": 14,
+    "inconsistency_reasons": {
+      "contradicts_case:segments": 1,
+      "contradicts_case:attenuation": 13
+    },
+    "verdicts": {
+      "accepted": 582,
+      "rejected": 4
+    },
+    "accepted_by_first_verifier": 573,
+    "accepted_by_second_verifier": 9,
+    "first_verifier_field_agreement": {
+      "count": 0.9983,
+      "segments": 0.7986,
+      "attenuation": 0.7969,
+      "diameter_cm": 0.7065
+    },
+    "first_verifier_full_agreement": 0.5973,
+    "by_generator": {
+      "gemini-3.5-flash-lite / accepted": 582,
+      "gemini-3.5-flash-lite / inconsistent": 14,
+      "gemini-3.5-flash-lite / rejected": 4
+    },
+    "near_duplicates_dropped": 0,
+    "selected_by_generator": {
+      "gemini-3.5-flash-lite": 400
+    },
+    "label_noise_note": "1 - first_verifier_full_agreement estimates how often a consistent item's labels were read differently by an independent model before filtering.",
+    "acceptance_rule": "Amendment 8: agreement on the fields each item is scored on",
+    "verdicts_redecided_by_amendment_8": 225,
+    "accepted_under_the_amendment_5_rule": 359,
+    "items_sha256": "c9f79c140706a95c1bcb3fc2a5a1c4f9711b51c3a607b58a8502bd661f832848",
+    "validator_warnings": 0,
+    "selected_on": "2026-11-28"
+  }
 }
