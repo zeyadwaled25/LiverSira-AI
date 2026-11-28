@@ -498,7 +498,7 @@ def cmd_coverage(args: argparse.Namespace) -> None:
         if len(unit) == 1:
             single = call("cb_coverage", client, system["coverage_system"], gen.coverage_user(unit[0]),
                           gen.COVERAGE_SCHEMA, gen.validate_coverage(families), CACHE)
-            return {ids[0]: single.obj}
+            return {ids[0]: gen.normalize_coverage_entry(single.obj) if single.obj else None}
         try:
             result = call("cb_coverage", client, system["coverage_batch_system"], gen.coverage_batch_user(unit),
                           gen.COVERAGE_BATCH_SCHEMA, gen.validate_coverage_batch(ids), CACHE)

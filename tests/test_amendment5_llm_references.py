@@ -463,3 +463,14 @@ def test_coverage_answers_need_a_basis_and_a_reason():
     assert split["B0001"]["coverage"] == "segment/roman" and split["B0002"] is None
     rules = gen.COVERAGE_RULES
     assert "only after that comparison" in rules and "unsure" in rules and "no_family" in rules
+
+
+def test_coverage_mixups_are_read_without_changing_their_meaning():
+    fams = {"segment/roman"}
+    assert gen.normalize_coverage_entry({"coverage": "new", "basis": "new", "reason": "x"})["basis"] == "unspecified"
+    moved = gen.normalize_coverage_entry({"coverage": "no_family", "basis": "no_family", "reason": "x"})
+    assert (moved["coverage"], moved["basis"]) == ("new", "no_family")
+    assert gen.coverage_entry_error({"coverage": "unsure", "basis": "new", "reason": "x"}, fams) is None
+    kept = {"coverage": "segment/roman", "basis": "family", "reason": "x"}
+    assert gen.normalize_coverage_entry(kept) == kept
+    assert gen.coverage_entry_error({"coverage": "segment/roman", "basis": "new", "reason": "x"}, fams)  # still wrong

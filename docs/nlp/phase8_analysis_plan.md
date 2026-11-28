@@ -453,3 +453,10 @@ On the tested fields, the blind verifiers agree with the generator almost every 
 
 **Timing.** Made on 28 November 2026, after the items freeze and before the coverage freeze. No candidate read Challenge-B or Test. The candidates were re-frozen after this amendment, because the plan changed (`candidates_freeze.json`, `amendment` = 9).
 
+**Correction during the coverage run (28 November 2026).** The first 90 items took about 175,000 tokens instead of about 60,000. Qwen often wrote the basis of a `new` answer as `new` (21 answers), or wrote `no_family` as the value (6 answers). Each such answer was asked again alone, with the whole taxonomy. Both mix-ups are now read without changing their meaning:
+
+- `no_family` or `unsure` given as the value becomes `new` with that basis.
+- `new` given as the basis becomes basis `unspecified`.
+
+The taxonomy counts every kind of `new` the same, so the coverage value is unaffected. Only the descriptive basis is unspecified. A family id with a wrong basis is still rejected. The prompt is unchanged, so the 90 answers already saved stand. The set-up was re-frozen under this amendment.
+

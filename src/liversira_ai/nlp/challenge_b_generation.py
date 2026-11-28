@@ -509,14 +509,31 @@ COVERAGE_BATCH_SCHEMA: dict[str, Any] = {
 }
 
 
+def normalize_coverage_entry(entry: Any) -> Any:
+    """Amendment 9 correction: two mix-ups seen in the run, read without changing their meaning.
+    "no_family" or "unsure" written as the coverage value is "new" with that basis; "new" written as the basis of
+    a "new" answer is "new" with basis "unspecified" (the taxonomy counts every kind of new the same)."""
+    if not isinstance(entry, dict):
+        return entry
+    entry = dict(entry)
+    if entry.get("coverage") in {"no_family", "unsure"} and entry.get("basis") in {None, "", "new", entry["coverage"]}:
+        entry["basis"], entry["coverage"] = entry["coverage"], "new"
+    if entry.get("coverage") == "new" and entry.get("basis") in {None, "", "new"}:
+        entry["basis"] = "unspecified"
+    return entry
+
+
 def coverage_entry_error(entry: Any, families: set[str]) -> str | None:
-    """One coverage answer: a family id with basis "family", or "new" with basis "no_family" or "unsure"."""
+    """One coverage answer (after ``normalize_coverage_entry``): a family id with basis "family", or "new" with
+    basis "no_family", "unsure" or "unspecified"."""
+    entry = normalize_coverage_entry(entry)
     if not isinstance(entry, dict):
         return "each answer must be an object"
     value, basis = entry.get("coverage"), entry.get("basis")
     if value != "new" and value not in families:
         return "coverage must be a family id from the taxonomy or \"new\""
-    if (value == "new") != (basis in {"no_family", "unsure"}) or basis not in {"family", "no_family", "unsure"}:
+    new_bases = {"no_family", "unsure", "unspecified"}
+    if (value == "new") != (basis in new_bases) or basis not in {"family"} | new_bases:
         return "basis must be \"family\" for a family id, and \"no_family\" or \"unsure\" for \"new\""
     if not isinstance(entry.get("reason"), str) or not entry["reason"].strip():
         return "reason must be a short sentence"
@@ -541,6 +558,6 @@ def validate_coverage_batch(ids: list[str]):
 
 def split_coverage_batch(obj: dict[str, Any], ids: list[str], families: set[str]) -> dict[str, dict[str, Any] | None]:
     """item_id -> its answer if valid on its own, else None (asked again alone)."""
-    rows = {str(r.get("item_id")): r for r in obj["coverage"] if isinstance(r, dict)}
+    rows = {str(r.get("item_id")): normalize_coverage_entry(r) for r in obj["coverage"] if isinstance(r, dict)}
     return {i: ({k: rows[i][k] for k in ("coverage", "basis", "reason")}
                 if i in rows and coverage_entry_error(rows[i], families) is None else None) for i in ids}
