@@ -340,6 +340,26 @@ def field_agreement(a: dict[str, Any], b: dict[str, Any]) -> dict[str, bool]:
     return out
 
 
+def tested_fields(category: str, targets: list[str]) -> list[str]:
+    """The fields an item is scored on (§5): all four for clean, count for negative, its targets otherwise."""
+    if category == "clean":
+        return list(FIELDS)
+    if category == "negative":
+        return ["count"]
+    return list(targets)
+
+
+def decide(reads: list[dict[str, Any]], tested: list[str], n_verifiers: int) -> tuple[str, str | None]:
+    """Amendment 8: an item is accepted when a blind read agrees with the generator on every field the item is
+    scored on. Untargeted fields are not scored (§5) and no longer decide acceptance. Returns (status,
+    verifier): "accepted", "second_pending" (a second verifier may still read it) or "rejected"."""
+    for read in reads:
+        agreement = read.get("agreement")
+        if agreement and all(agreement[f] for f in tested):
+            return "accepted", read["verifier"]
+    return ("second_pending" if len(reads) < min(2, n_verifiers) else "rejected"), None
+
+
 def verifier_order(generator_family: str, verifiers: list[dict[str, Any]], rotation: int = 0) -> list[dict[str, Any]]:
     """The verifiers an item may have, never the generator's family, first reader first. ``rotation`` (the
     candidate's number) spreads first reads over them in proportion to each one's ``first_read_weight``
@@ -444,7 +464,10 @@ def select(plan: list[dict[str, Any]], accepted: list[dict[str, Any]], seed: int
         "labels": c["labels"],
         "base_id": None,
         "notes": f"LLM-generated (Phase 8 Amendment 5): written by {c['generator']}, "
-                 f"verified blind by {c['verified_by']}",
+                 f"verified blind by {c['verified_by']} on "
+                 f"{', '.join(tested_fields(subtype['category'], subtype['targets']))}"
+                 + ("" if subtype["category"] != "targeted" else
+                    "; the other fields are the generator's labels, not verified and not scored (Amendment 8)"),
     } for k, (subtype, c) in enumerate(chosen, start=1)]
     return Selection(items, shortfall, dropped)
 

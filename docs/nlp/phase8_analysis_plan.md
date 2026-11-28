@@ -383,3 +383,38 @@ Nothing else changes: the model, the prompts, the rules, the quote check, the ot
 
 **Timing.** Made on 27 November 2026, during the full run, before the silver standard was finalized. No candidate read Challenge-B or Test.
 
+### Amendment 8 (28 November 2026): Challenge-B acceptance on the fields each item is scored on
+
+**Status: post hoc.** This amendment was made after the blind reads of the full run were seen: their counts and their field-by-field agreement. It was made before any item was selected or frozen. No candidate has been run, and no candidate result exists.
+
+**Reason.** The full run generated 600 candidates, and 586 of them were consistent with their cases. Every one was read blind. Under the Amendment 5 rule (all four labels must agree), 359 were accepted and 227 rejected, and 8 subtypes fell short of their size. Three examples:
+
+| Subtype | Accepted |
+|---|---|
+| `count_in_words` | 1 of 30 |
+| `segments_roman_numerals` | 0 of 29 |
+| `diameter_cm_range` | 0 of 30 |
+
+Almost every rejection was on a field the subtype does not test: segments, attenuation or diameter on a count subtype, and so on. The second verifier rescued only 9 of 236. The generator labels the fields an item does not test less reliably. §5 never scores those fields: a targeted item is scored on its `targets`, a clean item on all four fields, and a negative item on count. The Amendment 5 rule therefore dropped items for labels that are never used. Generating more items would not help: the same subtypes fail the same way.
+
+**Change.**
+
+- **Acceptance.** A candidate is accepted when a blind read agrees with the generator on every field the item is scored on (`challenge_b_generation.tested_fields` and `decide`):
+  - for a clean item, that is still all four fields;
+  - for a negative item, it is still count;
+  - for a targeted item, it is now its targets only.
+
+  The other conditions are unchanged:
+  - the case-consistency check, on every stated label;
+  - the verifier families;
+  - the order of the two reads;
+  - the selection by fixed seed;
+  - the near-duplicate rule.
+- **Existing verdicts.** They are re-decided from the reads already stored. Nothing is read again, and the reads are not edited. The freeze record keeps the hashes of the plan, the candidates, the batches and the reads (`--keep-work`), and the generation record counts how many verdicts changed and how many the Amendment 5 rule had accepted.
+- **Untargeted labels.** In a targeted item, the labels of the fields it does not test stay as the generator wrote them. The item's `notes` say so: they are not verified and must not be scored. §5 already scores only the targets.
+
+**Effect, counted before selection.** Under the new rule, 582 of the 586 consistent candidates are accepted, and every subtype reaches its size.
+
+On the tested fields, the blind verifiers agree with the generator almost every time. The targeted items are therefore unambiguous to the LLM readers. Whether they are hard for the candidates is unknown until Phase 8, which is by design. This is stated now, before any candidate reads Challenge-B.
+
+**Timing.** Made on 28 November 2026, before selection, before the Challenge-B freeze, and before any candidate read Challenge-B or Test. The candidates were re-frozen after this amendment, because the plan changed (`candidates_freeze.json`, `amendment` = 8).

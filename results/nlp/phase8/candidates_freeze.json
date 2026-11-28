@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "frozen_on": "2026-11-27",
-  "git_commit_at_freeze": "8d3a72d463887dfb0d1766443db45cc144c0297f",
+  "frozen_on": "2026-11-28",
+  "git_commit_at_freeze": "4a906ee50c91b9789ca900586e12a98e62d1d707",
   "note": "The hashes are the freeze. git_commit_at_freeze is HEAD when this was written; the frozen files may have been uncommitted at that moment. No candidate had read Test or Challenge-B.",
   "analysis_plan": "docs/nlp/phase8_analysis_plan.md",
-  "amendment": 7,
-  "amendment_reason": "Amendment 7: adjudication requests under Groq's per-request limit (tooling; candidates unchanged)",
+  "amendment": 8,
+  "amendment_reason": "Amendment 8: Challenge-B acceptance on the fields each item is scored on (post hoc, before selection; candidates unchanged)",
   "challenge_b_frozen_at_this_freeze": false,
   "hash_method": "sha256; text files (by suffix) after CRLF->LF normalization, other files raw bytes",
   "original_freeze": {
@@ -13,10 +13,10 @@
     "hash_method": "sha256 of raw bytes for every file (before .gitattributes)"
   },
   "supersedes": {
-    "freeze_file_sha256": "d49e2862f5ce5514654cf3d00e9cc95df7ef0ef71976e188fae7fd40dae4b1e5",
+    "freeze_file_sha256": "ccc6481cb661b8d730ef88ce6191a7b32933a2fa7bfa9e2264a8eecf72976d3b",
     "frozen_on": "2026-11-27",
-    "git_commit_at_freeze": "89914d7bb09aa31caf5e1ddb6a7f8b61c59e97ff",
-    "amendment": 6,
+    "git_commit_at_freeze": "8d3a72d463887dfb0d1766443db45cc144c0297f",
+    "amendment": 7,
     "hash_method": "sha256; text files (by suffix) after CRLF->LF normalization, other files raw bytes"
   },
   "candidates": {
@@ -149,7 +149,7 @@
     "docs/nlp/challenge_b_brief.md": "ccbebac4fba6fa2cabf394811929da9d2e696d123c6d49b2c031735465f6c405",
     "docs/nlp/extraction_train_aug_taxonomy.json": "b2a61c0fb53e764f9a0d22ef71d768fa18260471f36a05325ad8f3ced59852e9",
     "docs/nlp/extraction_train_aug_taxonomy.md": "d45be19d7fffd72342192bdc0d842ea7643562dca904f2a4cd87d109f4849b12",
-    "docs/nlp/phase8_analysis_plan.md": "f4116af94d3c9135413edcb80f5803e840ab8667fcfe5b3da631c0913c99689d",
+    "docs/nlp/phase8_analysis_plan.md": "90610388ab2748a02e6bb76e162d5f0e3ae942cb5ce7d73716add5f26371e308",
     "models/transformers/extraction/clinicalbert/seed13/model.safetensors": "4c79074aa33e7432f079983797030a2c77d989704e88f962f0260d71ea18f866",
     "models/transformers/extraction/clinicalbert/seed13/tokenizer.json": "cb26b43c98e8266ae3e99c2a583cf8315d73b33a17e6b20b4df7ff1f22392d34",
     "models/transformers/extraction/clinicalbert/seed13/tokenizer_config.json": "f2798e35c25f42f2183aa52a2f9ad1cb28509c09744b862298ba7633fce54d91",

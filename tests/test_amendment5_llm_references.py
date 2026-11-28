@@ -296,7 +296,7 @@ def test_generation_pipeline_end_to_end(tmp_path, monkeypatch, capsys):
         monkeypatch.setattr(script, name, value)
     monkeypatch.setattr(vcb, "TAXONOMY", ROOT / "docs/nlp/extraction_train_aug_taxonomy.json")
 
-    ns = type("NS", (), {"limit": None, "max_batches": 1000, "amend": None, "reason": None})
+    ns = type("NS", (), {"limit": None, "max_batches": 1000, "amend": None, "reason": None, "keep_work": False})
     script.cmd_freeze(ns)
     script.cmd_plan(ns)
     script.cmd_generate(ns)
@@ -409,3 +409,32 @@ def test_a_batch_too_large_for_one_request_is_asked_report_by_report(monkeypatch
                            "=== report_id: r1 ===", lambda rid: f"Report:\n{REPORT}")
     # the rejected batch, then one single call (the second report has the same text: a cache hit)
     assert {k: v[1] for k, v in out.items()} == {"r1": "ok", "r2": "ok"} and client.calls == 2
+
+
+
+def test_acceptance_needs_agreement_on_the_tested_fields_only():
+    assert gen.tested_fields("clean", ["count"]) == list(gen.FIELDS)
+    assert gen.tested_fields("negative", ["count"]) == ["count"]
+    assert gen.tested_fields("targeted", ["count"]) == ["count"]
+    off_target = {"count": True, "segments": False, "attenuation": False, "diameter_cm": True}
+    reads = [{"verifier": "q", "agreement": off_target}]
+    assert gen.decide(reads, ["count"], 2) == ("accepted", "q")  # targeted on count: segments do not matter
+    assert gen.decide(reads, list(gen.FIELDS), 2) == ("second_pending", None)  # clean: every field matters
+    wrong = [{"verifier": "q", "agreement": {**off_target, "count": False}},
+             {"verifier": "o", "agreement": {**off_target, "count": False}}]
+    assert gen.decide(wrong, ["count"], 2) == ("rejected", None)
+    assert gen.decide([{"verifier": "q", "agreement": None}], ["count"], 2) == ("second_pending", None)
+    second = [wrong[0], {"verifier": "o", "agreement": off_target}]
+    assert gen.decide(second, ["count"], 2) == ("accepted", "o")
+
+
+def test_selected_targeted_items_say_their_other_fields_are_unverified():
+    plan = [{"name": "t", "category": "targeted", "targets": ["count"], "n_items": 1},
+            {"name": "c", "category": "clean", "targets": list(gen.FIELDS), "n_items": 1}]
+    accepted = [{"candidate_id": "c1", "subtype": "t", "text": "a b c", "labels": {}, "generator": "g",
+                 "verified_by": "q"},
+                {"candidate_id": "c2", "subtype": "c", "text": "x y z", "labels": {}, "generator": "g",
+                 "verified_by": "q"}]
+    notes = {i["subtype"]: i["notes"] for i in gen.select(plan, accepted, 1).items}
+    assert "on count; the other fields" in notes["t"] and "not scored" in notes["t"]
+    assert "on count, segments, attenuation, diameter_cm" in notes["c"] and "not scored" not in notes["c"]

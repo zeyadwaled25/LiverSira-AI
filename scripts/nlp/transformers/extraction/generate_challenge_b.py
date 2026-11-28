@@ -131,8 +131,9 @@ def cmd_freeze(args: argparse.Namespace) -> None:
             sys.exit(f"{RECORD} exists; re-freeze only with --amend N --reason \"...\" after amending the plan")
         if f"### Amendment {args.amend} " not in Path("docs/nlp/phase8_analysis_plan.md").read_text(encoding="utf-8"):
             sys.exit(f"the analysis plan has no Amendment {args.amend}")
-        if PLAN.exists() or CANDIDATES.exists():
-            sys.exit(f"{WORK} still holds items made under the old set-up; archive them first (Amendment 6)")
+        if (PLAN.exists() or CANDIDATES.exists()) and not args.keep_work:
+            sys.exit(f"{WORK} still holds items made under the old set-up; archive them first (Amendment 6), "
+                     "or pass --keep-work if the amendment keeps them (Amendment 8)")
         old = load_json(RECORD)
         previous = {"amendment": old.get("amendment"), "git_commit": old["git_commit"], "frozen_on": old["frozen_on"],
                     "record_sha256": sha256_str(RECORD.read_text(encoding="utf-8")), "record": old}
@@ -159,6 +160,8 @@ def cmd_freeze(args: argparse.Namespace) -> None:
         "amendment": args.amend or 5,
         "amendment_reason": args.reason,
         "previous": previous,
+        "kept_work_sha256": {p.name: sha256_str(p.read_text(encoding="utf-8"))
+                             for p in (PLAN, CANDIDATES, BATCHES, VERDICTS) if p.exists()} if args.keep_work else None,
         "generation": None,
     }
     save_json(record, RECORD)
@@ -310,6 +313,8 @@ def cmd_verify(args: argparse.Namespace) -> None:
     size = batch_size("cb_verify")
     verdicts = load_json(VERDICTS, {})
     candidates = {c["candidate_id"]: c for c in read_jsonl(CANDIDATES) if not c["problems"]}
+    plan_by_name = {s["name"]: s for s in plan}
+    rescore(verdicts, candidates, plan_by_name, verifiers)
 
     for phase in (0, 1):
         wanted = "pending" if phase == 0 else "second_pending"
@@ -357,12 +362,9 @@ def cmd_verify(args: argparse.Namespace) -> None:
                 verdict = verdicts.setdefault(cid, {"status": "pending", "verified_by": None, "reads": []})
                 agreement = gen.field_agreement(c["labels"], read) if read else None
                 verdict["reads"].append({"verifier": model, "status": status, "agreement": agreement})
-                if agreement and all(agreement.values()):
-                    verdict.update(status="accepted", verified_by=model)
-                elif len(verdict["reads"]) < min(2, len(gen.verifier_order(c["generator_family"], verifiers))):
-                    verdict["status"] = "second_pending"
-                else:
-                    verdict["status"] = "rejected"
+                status_now, by = gen.decide(verdict["reads"], tested_of(c, plan_by_name),
+                                            len(gen.verifier_order(c["generator_family"], verifiers)))
+                verdict.update(status=status_now, verified_by=by)
             save_json(verdicts, VERDICTS)
 
         outcome = run_pool(units, work, save, workers_for([v for v in verifiers if v["model"] in groups]))
@@ -406,11 +408,36 @@ def generation_stats(plan, candidates, verdicts, selection) -> dict[str, Any]:
     }
 
 
+def tested_of(c: dict[str, Any], plan_by_name: dict[str, dict[str, Any]]) -> list[str]:
+    s = plan_by_name[c["subtype"]]
+    return gen.tested_fields(s["category"], s["targets"])
+
+
+def rescore(verdicts: dict[str, Any], candidates: dict[str, dict[str, Any]], plan_by_name, verifiers) -> int:
+    """Amendment 8: re-decide every verdict from its stored reads under the tested-fields rule. The reads
+    themselves (who read what, field by field) are never changed. Returns how many verdicts changed."""
+    changed = 0
+    for cid, verdict in verdicts.items():
+        if cid not in candidates:
+            continue
+        c = candidates[cid]
+        status, by = gen.decide(verdict["reads"], tested_of(c, plan_by_name),
+                                len(gen.verifier_order(c["generator_family"], verifiers)))
+        if (status, by) != (verdict["status"], verdict["verified_by"]):
+            verdict.update(status=status, verified_by=by)
+            changed += 1
+    return changed
+
+
 def cmd_select(_: argparse.Namespace) -> None:
     record = check_freeze()
     check_not_frozen()
     plan = load_plan()
     candidates, verdicts = read_jsonl(CANDIDATES), load_json(VERDICTS, {})
+    full_rule_accepted = sum(v["status"] == "accepted" for v in verdicts.values())
+    changed = rescore(verdicts, {c["candidate_id"]: c for c in candidates if not c["problems"]},
+                      {s["name"]: s for s in plan}, load_roles()["cb_verifiers"])
+    print(f"Amendment 8: {changed} verdicts re-decided from their stored reads (tested fields only)")
     pending = [c for c in candidates if not c["problems"]
                and verdicts.get(c["candidate_id"], {}).get("status", "pending") in {"pending", "second_pending"}]
     if pending:
@@ -428,6 +455,9 @@ def cmd_select(_: argparse.Namespace) -> None:
     vcb.ITEMS.parent.mkdir(parents=True, exist_ok=True)
     vcb.ITEMS.write_text("".join(json.dumps(i, ensure_ascii=False) + "\n" for i in selection.items), encoding="utf-8")
     record["generation"] = {**generation_stats(plan, candidates, verdicts, selection),
+                            "acceptance_rule": "Amendment 8: agreement on the fields each item is scored on",
+                            "verdicts_redecided_by_amendment_8": changed,
+                            "accepted_under_the_amendment_5_rule": full_rule_accepted,
                             "items_sha256": vcb.sha256(vcb.ITEMS), "validator_warnings": len(warnings),
                             "selected_on": date.today().isoformat()}
     save_json(record, RECORD)
@@ -539,6 +569,8 @@ def main() -> None:
     freeze = sub.add_parser("freeze")
     freeze.add_argument("--amend", type=int, help="amendment number in the analysis plan this re-freeze follows")
     freeze.add_argument("--reason", help="one line, required with --amend")
+    freeze.add_argument("--keep-work", action="store_true",
+                        help="keep the plan, candidates and reads already made (their hashes are recorded)")
     freeze.set_defaults(run=cmd_freeze)
     sub.add_parser("plan").set_defaults(run=cmd_plan)
     g = sub.add_parser("generate")
