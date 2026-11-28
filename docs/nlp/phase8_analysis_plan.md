@@ -418,3 +418,5 @@ Almost every rejection was on a field the subtype does not test: segments, atten
 On the tested fields, the blind verifiers agree with the generator almost every time. The targeted items are therefore unambiguous to the LLM readers. Whether they are hard for the candidates is unknown until Phase 8, which is by design. This is stated now, before any candidate reads Challenge-B.
 
 **Timing.** Made on 28 November 2026, before selection, before the Challenge-B freeze, and before any candidate read Challenge-B or Test. The candidates were re-frozen after this amendment, because the plan changed (`candidates_freeze.json`, `amendment` = 8).
+
+**Correction before the items freeze (28 November 2026).** The pre-freeze audit found that the 20 targeted items testing all four fields were also marked as having unverified fields. They have none. The notes rule was corrected, the set-up was re-frozen under this amendment, and the selection was run again. The selection is deterministic: same seed, candidates and reads, so the same 400 items with the same labels. Only those 20 notes changed, and the items hash with them.

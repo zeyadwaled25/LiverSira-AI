@@ -466,7 +466,7 @@ def select(plan: list[dict[str, Any]], accepted: list[dict[str, Any]], seed: int
         "notes": f"LLM-generated (Phase 8 Amendment 5): written by {c['generator']}, "
                  f"verified blind by {c['verified_by']} on "
                  f"{', '.join(tested_fields(subtype['category'], subtype['targets']))}"
-                 + ("" if subtype["category"] != "targeted" else
+                 + ("" if set(tested_fields(subtype["category"], subtype["targets"])) == set(FIELDS) else
                     "; the other fields are the generator's labels, not verified and not scored (Amendment 8)"),
     } for k, (subtype, c) in enumerate(chosen, start=1)]
     return Selection(items, shortfall, dropped)

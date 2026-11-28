@@ -430,11 +430,15 @@ def test_acceptance_needs_agreement_on_the_tested_fields_only():
 
 def test_selected_targeted_items_say_their_other_fields_are_unverified():
     plan = [{"name": "t", "category": "targeted", "targets": ["count"], "n_items": 1},
-            {"name": "c", "category": "clean", "targets": list(gen.FIELDS), "n_items": 1}]
+            {"name": "c", "category": "clean", "targets": list(gen.FIELDS), "n_items": 1},
+            {"name": "f", "category": "targeted", "targets": list(gen.FIELDS), "n_items": 1}]
     accepted = [{"candidate_id": "c1", "subtype": "t", "text": "a b c", "labels": {}, "generator": "g",
                  "verified_by": "q"},
                 {"candidate_id": "c2", "subtype": "c", "text": "x y z", "labels": {}, "generator": "g",
-                 "verified_by": "q"}]
+                 "verified_by": "q"},
+                {"candidate_id": "c3", "subtype": "f", "text": "p q r", "labels": {}, "generator": "g",
+                 "verified_by": "o"}]
     notes = {i["subtype"]: i["notes"] for i in gen.select(plan, accepted, 1).items}
     assert "on count; the other fields" in notes["t"] and "not scored" in notes["t"]
     assert "on count, segments, attenuation, diameter_cm" in notes["c"] and "not scored" not in notes["c"]
+    assert "not scored" not in notes["f"]  # a targeted item testing all four fields has no unverified field
