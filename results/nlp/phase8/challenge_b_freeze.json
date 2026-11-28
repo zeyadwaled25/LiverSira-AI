@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "items_file": "data/processed/nlp/challenge/challenge_b/challenge_b_items.jsonl",
+  "items_sha256": "c9f79c140706a95c1bcb3fc2a5a1c4f9711b51c3a607b58a8502bd661f832848",
+  "items_frozen_on": "2026-11-28",
+  "author": "LLM pipeline, Phase 8 Amendments 5-8: planner openai/gpt-oss-120b, generator gemini-3.5-flash-lite, blind verifiers qwen/qwen3.8-27b and openai/gpt-oss-120b",
+  "author_declaration": {
+    "seen_train_aug": false,
+    "seen_parser_rules": false,
+    "seen_challenge_sets_v1_v3": false,
+    "taxonomy_opened_before_this_freeze": false
+  },
+  "validator_sha256": "900cc48a19472aac8db51e1967374645657e8720f5d44b616687864ef5b934a2",
+  "summary": {
+    "items": 400,
+    "by_category": {
+      "negative": 60,
+      "targeted": 280,
+      "clean": 60
+    },
+    "by_subtype": {
+      "clean/clean_multiple": 30,
+      "clean/clean_simple": 30,
+      "negative/negative_phrase": 30,
+      "negative/negative_unremarkable": 30,
+      "targeted/attenuation_hyper_phrases": 20,
+      "targeted/attenuation_hypo_phrases": 20,
+      "targeted/attenuation_iso_phrases": 20,
+      "targeted/attenuation_with_diameter": 20,
+      "targeted/count_in_digits": 20,
+      "targeted/count_in_words": 20,
+      "targeted/diameter_cm_digits": 20,
+      "targeted/diameter_cm_millimetres": 20,
+      "targeted/diameter_cm_range": 20,
+      "targeted/full_combo": 20,
+      "targeted/segments_mixed": 20,
+      "targeted/segments_roman_numerals": 20,
+      "targeted/segments_with_attenuation": 20,
+      "targeted/segments_word_names": 20
+    },
+    "targeted_items_per_field": {
+      "count": 280,
+      "segments": 100,
+      "attenuation": 120,
+      "diameter_cm": 100
+    },
+    "count_labels": {
+      "0": 60,
+      "1": 68,
+      "2": 66,
+      "3": 82,
+      "4": 76,
+      "5": 28,
+      "6": 7,
+      "7": 5,
+      "8": 5,
+      "9": 3
+    },
+    "unstated_targets": {
+      "count": 0,
+      "segments": 0,
+      "attenuation": 10,
+      "diameter_cm": 0
+    },
+    "items_with_base_id": 0
+  },
+  "coverage": null
+}
