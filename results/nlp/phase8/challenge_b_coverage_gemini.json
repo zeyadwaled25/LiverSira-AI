@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "purpose": "First Challenge-B coverage run (Gemini Flash-Lite), replaced by Amendment 9; never frozen",
+  "model": "gemini-3.5-flash-lite",
+  "coverage_file_sha256": "6dc598b3c1ec30d6a7e6cce69efb086fef6912dfc79d58c7caa077bc0a86cbb9",
+  "answers_sha256": "67cb1b7ca78daf4769811e77464d8779a4d0bd5a8385a93ef48501cb2cc43a92",
+  "by_value": {
+    "new": 396,
+    "count/only_one": 4
+  },
+  "archived_to": "data/processed/nlp/challenge/challenge_b/coverage_gemini_amendment5 (untracked)"
+}
