@@ -137,8 +137,10 @@ def cmd_freeze(args: argparse.Namespace) -> None:
         old = load_json(RECORD)
         previous = {"amendment": old.get("amendment"), "git_commit": old["git_commit"], "frozen_on": old["frozen_on"],
                     "record_sha256": sha256_str(RECORD.read_text(encoding="utf-8")), "record": old}
-    if vcb.FREEZE.exists():
-        sys.exit("Challenge-B is already frozen")
+    items_frozen = load_json(vcb.FREEZE)
+    if items_frozen is not None and (items_frozen["coverage"] is not None or not args.keep_work or previous is None):
+        sys.exit("Challenge-B is frozen; only the coverage set-up may be re-frozen, with --amend N --keep-work, "
+                 "before the coverage freeze (Amendment 9)")
     roles = roles_used()
     for g in roles["cb_generators"]:
         if len(gen.verifier_order(g["family"], roles["cb_verifiers"])) < 2:
@@ -162,7 +164,9 @@ def cmd_freeze(args: argparse.Namespace) -> None:
         "previous": previous,
         "kept_work_sha256": {p.name: sha256_str(p.read_text(encoding="utf-8"))
                              for p in (PLAN, CANDIDATES, BATCHES, VERDICTS) if p.exists()} if args.keep_work else None,
-        "generation": None,
+        # After the items freeze the selection is final: its record is carried over unchanged (Amendment 9).
+        "generation": previous["record"]["generation"] if items_frozen is not None else None,
+        "coverage_run": None,
     }
     save_json(record, RECORD)
     print(f"Frozen -> {RECORD}. Commit it before running plan.")
@@ -468,6 +472,9 @@ def cmd_select(_: argparse.Namespace) -> None:
 
 # ── coverage ────────────────────────────────────────────────────────────────
 def cmd_coverage(args: argparse.Namespace) -> None:
+    """Amendment 9: each answer carries a basis ("family", "no_family" or "unsure") and a short reason; both are
+    kept in the working folder (untracked), and only counts go to the record. A batch too large for one request
+    (413) is split in half until it fits."""
     record = check_freeze()
     frozen = load_json(vcb.FREEZE)
     if frozen is None or frozen["coverage"] is not None:
@@ -479,40 +486,57 @@ def cmd_coverage(args: argparse.Namespace) -> None:
     client = build(role)
     system = prompts()
     items, _ = vcb.read_jsonl(vcb.ITEMS)
-    partial = WORK / "coverage_partial.json"
+    by_id = {i["id"]: i for i in items}
+    partial = WORK / "coverage_answers.json"
     done = load_json(partial, {})
     todo = [i for i in items if i["id"] not in done]
     size = batch_size("cb_coverage")
     units = [todo[k:k + size] for k in range(0, len(todo), size)]
 
-    def work(unit):
+    def ask(unit):
         ids = [i["id"] for i in unit]
-        answers: dict[str, str | None] = {}
-        if len(unit) > 1:
+        if len(unit) == 1:
+            single = call("cb_coverage", client, system["coverage_system"], gen.coverage_user(unit[0]),
+                          gen.COVERAGE_SCHEMA, gen.validate_coverage(families), CACHE)
+            return {ids[0]: single.obj}
+        try:
             result = call("cb_coverage", client, system["coverage_batch_system"], gen.coverage_batch_user(unit),
                           gen.COVERAGE_BATCH_SCHEMA, gen.validate_coverage_batch(ids), CACHE)
-            if result.obj is not None:
-                answers = gen.split_coverage_batch(result.obj, ids, families)
+        except Exception as exc:  # noqa: BLE001
+            if getattr(exc, "status_code", None) != 413:
+                raise
+            half = len(unit) // 2
+            return {**ask(unit[:half]), **ask(unit[half:])}
+        answers = gen.split_coverage_batch(result.obj, ids, families) if result.obj is not None else {}
         for item in unit:
             if answers.get(item["id"]) is None:
-                single = call("cb_coverage", client, system["coverage_system"], gen.coverage_user(item),
-                              gen.COVERAGE_SCHEMA, gen.validate_coverage(families), CACHE)
-                answers[item["id"]] = single.obj["coverage"] if single.obj else None
+                answers.update(ask([item]))
         return answers
 
     def save(unit, answers) -> None:
-        done.update({k: v for k, v in answers.items() if v is not None})
+        done.update({k: {**v, "model": client.model} for k, v in answers.items() if v is not None})
         save_json(done, partial)
 
-    outcome = run_pool(units, work, save, workers_for([role]))
+    outcome = run_pool(units, ask, save, workers_for([role]))
     report_outcome("coverage, batches", outcome)
     missing = [i["id"] for i in items if i["id"] not in done]
     if missing:
         sys.exit(f"{len(missing)} items have no coverage yet; run coverage again")
-    vcb.COVERAGE.write_text("".join(json.dumps({"id": i["id"], "coverage": done[i["id"]]}) + "\n" for i in items),
-                            encoding="utf-8")
-    print(f"{vcb.COVERAGE}: new {sum(v == 'new' for v in done.values())}, "
-          f"Train-aug family {sum(v != 'new' for v in done.values())}. Next: validate_challenge_b coverage.")
+    vcb.COVERAGE.write_text("".join(json.dumps({"id": i["id"], "coverage": done[i["id"]]["coverage"]}) + "\n"
+                                    for i in items), encoding="utf-8")
+    stats = {
+        "model": client.model,
+        "coverage_file_sha256": vcb.sha256(vcb.COVERAGE),
+        "answers_sha256": sha256_str(partial.read_text(encoding="utf-8")),
+        "by_value": dict(Counter(a["coverage"] for a in done.values())),
+        "by_basis": dict(Counter(a["basis"] for a in done.values())),
+        "family_by_subtype": dict(Counter(f"{by_id[k]['subtype']} / {a['coverage']}" for k, a in done.items())),
+    }
+    record["coverage_run"] = stats
+    save_json(record, RECORD)
+    print(f"{vcb.COVERAGE}: {stats['by_value'].get('new', 0)} new, "
+          f"{sum(v for k, v in stats['by_value'].items() if k != 'new')} Train-aug family; basis {stats['by_basis']}.")
+    print("Next: review the counts, then validate_challenge_b coverage.")
 
 
 def cmd_status(_: argparse.Namespace) -> None:

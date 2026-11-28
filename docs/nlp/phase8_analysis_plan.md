@@ -420,3 +420,36 @@ On the tested fields, the blind verifiers agree with the generator almost every 
 **Timing.** Made on 28 November 2026, before selection, before the Challenge-B freeze, and before any candidate read Challenge-B or Test. The candidates were re-frozen after this amendment, because the plan changed (`candidates_freeze.json`, `amendment` = 8).
 
 **Correction before the items freeze (28 November 2026).** The pre-freeze audit found that the 20 targeted items testing all four fields were also marked as having unverified fields. They have none. The notes rule was corrected, the set-up was re-frozen under this amendment, and the selection was run again. The selection is deterministic: same seed, candidates and reads, so the same 400 items with the same labels. Only those 20 notes changed, and the items hash with them.
+
+### Amendment 9 (28 November 2026): Challenge-B coverage written again, by Qwen, with a stated basis
+
+**Status: post hoc.** This amendment was made after the first coverage run was seen (its counts only). It was made after the items freeze (`results/nlp/phase8/challenge_b_freeze.json`, items hash `c9f79c14…`) and before the coverage freeze. No candidate has been run.
+
+**Reason.** Gemini 3.5 Flash-Lite marked 396 of the 400 items `new` and 4 `count/only_one`.
+
+- The taxonomy has a `segment/roman` family, yet all 29 items of `segments_roman_numerals` were marked `new` or `count/only_one`.
+- The taxonomy says "if unsure, `new`", and the model appears to have used `new` by default instead of comparing the families.
+- Coverage is descriptive (§5) and never decides anything. Frozen like this, though, it would make the `new` vs Train-aug comparison meaningless.
+
+**Change.**
+
+- **Model.** Coverage is written by Qwen3.8-27B (Alibaba, Groq) instead of Gemini Flash-Lite. Qwen also verifies items, but it does not decide coverage there. It sees the taxonomy and one batch of items, as Gemini did.
+- **Prompt.** For each item the model now does three things:
+  - it compares the families that carry a tested field;
+  - it gives a family id only when the item uses that construction;
+  - it gives `new` only after that comparison, with a basis: `no_family`, or `unsure`, which the taxonomy counts as `new`.
+
+  Each answer carries a one-sentence reason. The taxonomy and its rules are unchanged.
+- **What is kept.**
+  - The basis and reasons stay in the working folder, which is untracked.
+  - The generation record (`coverage_run`) keeps the counts by value, by basis, and by subtype × family.
+  - The coverage file keeps the format the validator requires (family id or `new`).
+- **Batches.** Ten items per request. A batch that Groq rejects as too large (413) is split in half until it fits.
+- **The first run.** Gemini's coverage file and answers are moved out of the working folder to `data/processed/nlp/challenge/challenge_b/coverage_gemini_amendment5/`. Their hashes and counts are in `results/nlp/phase8/challenge_b_coverage_gemini.json`.
+- **Re-freeze.** Only the Challenge-B set-up is re-frozen (`--amend 9 --keep-work`). After the items freeze this is allowed only before the coverage freeze. The selection record is carried over unchanged. The items, their labels, the plan, the candidates and the reads are not touched.
+- **The silver set is final.** `silver_standard.jsonl` exists, and `finalize` refuses to overwrite it. Its freeze record keeps the roles-file hash from Amendment 7. The roles file now differs from it only in `cb_coverage` and one note, and no silver step runs again.
+
+**Cost.** Each request carries the taxonomy (about 3,300 tokens). Forty requests therefore need about 250,000 tokens, against Qwen's 190,000-a-day client cap, so the run may finish on the next day. It stops cleanly at the cap and resumes from its saved answers.
+
+**Timing.** Made on 28 November 2026, after the items freeze and before the coverage freeze. No candidate read Challenge-B or Test. The candidates were re-frozen after this amendment, because the plan changed (`candidates_freeze.json`, `amendment` = 9).
+

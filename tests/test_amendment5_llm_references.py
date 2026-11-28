@@ -446,3 +446,20 @@ def test_selected_targeted_items_say_their_other_fields_are_unverified():
     assert "on count, segments, attenuation, diameter_cm" in notes["c"] and "not scored" not in notes["c"]
     assert "not scored" not in notes["n"]  # negative: the other labels are null by the category rule
     assert "not scored" not in notes["f"]  # a targeted item testing all four fields has no unverified field
+
+
+def test_coverage_answers_need_a_basis_and_a_reason():
+    fams = {"segment/roman", "count/present"}
+    ok = {"coverage": "segment/roman", "basis": "family", "reason": "Roman numeral segment, as in the family."}
+    assert gen.coverage_entry_error(ok, fams) is None
+    assert gen.coverage_entry_error({**ok, "coverage": "new", "basis": "unsure"}, fams) is None
+    assert gen.coverage_entry_error({**ok, "coverage": "new"}, fams)  # new needs no_family or unsure
+    assert gen.coverage_entry_error({**ok, "basis": "unsure"}, fams)  # a family id needs basis family
+    assert gen.coverage_entry_error({**ok, "coverage": "segment/arabic"}, fams)  # not in the taxonomy
+    assert gen.coverage_entry_error({**ok, "reason": " "}, fams)
+    batch = {"coverage": [{"item_id": "B0001", **ok}, {"item_id": "B0002", **ok, "basis": "no_family"}]}
+    assert gen.validate_coverage_batch(["B0001", "B0002"])(batch) is None
+    split = gen.split_coverage_batch(batch, ["B0001", "B0002"], fams)
+    assert split["B0001"]["coverage"] == "segment/roman" and split["B0002"] is None
+    rules = gen.COVERAGE_RULES
+    assert "only after that comparison" in rules and "unsure" in rules and "no_family" in rules

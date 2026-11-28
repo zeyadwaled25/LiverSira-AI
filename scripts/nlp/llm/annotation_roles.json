@@ -15,6 +15,7 @@
     "batch_note": "A batch is one request with several reports or items, each with its own id. Each is answered, checked and kept on its own; one missing or invalid in a batch is asked again alone.",
     "workers": {"gemini": 3, "groq": 1, "nvidia": 2},
     "output_factor_note": "Pilot, 27 November 2026: gpt-oss-120b returned about 3.3 times the expected output tokens (its reasoning counts as output on Groq). Used by `roles estimate` only.",
+    "coverage_note": "Amendment 9: coverage moved from Gemini Flash-Lite (396 of 400 marked new, all 29 Roman-numeral segment items among them) to Qwen3.8-27B. 10 items per request: the taxonomy (about 3,300 tokens) + 10 items + max_tokens 2,000 stays under Groq's 8,000 tokens per request; a batch still too large is split in half.",
     "workers_note": "Concurrent requests per provider within one run. Gemini answers slowly (30-60 s), so three requests overlap; Groq is bound by tokens per minute, so one."
   },
   "roles": {
@@ -32,6 +33,7 @@
        "limits": {"rpm": 2, "rpd": 1000, "tpd": 190000}},
       {"provider": "groq", "model": "openai/gpt-oss-120b", "family": "openai", "max_tokens": 3000, "first_read_weight": 1, "output_factor": 3.3}
     ],
-    "cb_coverage": {"provider": "gemini", "model": "gemini-3.5-flash-lite", "family": "google"}
+    "cb_coverage": {"provider": "groq", "model": "qwen/qwen3.8-27b", "family": "alibaba", "max_tokens": 2000,
+                    "limits": {"rpm": 2, "rpd": 1000, "tpd": 190000}}
   }
 }

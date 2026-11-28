@@ -474,29 +474,53 @@ def select(plan: list[dict[str, Any]], accepted: list[dict[str, Any]], seed: int
 
 # ── 6. Coverage (after the items are frozen) ────────────────────────────────
 COVERAGE_RULES = """\
-Above is the Train-aug taxonomy. Below is one Challenge-B item and the field(s) it tests. Decide whether the
-construction the item uses for the field(s) it tests is one of the taxonomy's families (give the family id
-exactly as written there) or not ("new"), following the taxonomy's own guidance on how to decide.
+Above is the Train-aug taxonomy. Below is a Challenge-B item and the field(s) it tests. Mark it as the taxonomy says,
+in three steps:
 
-Return one JSON object: {"coverage": "<family id>" | "new"}
+1. Take the families whose "Fields it carries" include a tested field. Compare each one's construction with the
+   wording the item uses for that field.
+2. If one family's construction is the one the item uses (other values, numbers or surrounding words are fine), give
+   that family id exactly as written. If the item tests several fields, mark the first tested field that a family
+   describes.
+3. Give "new" only after that comparison: "no_family" if no family describes the construction, or "unsure" if you
+   cannot decide (the taxonomy counts unsure as new).
+
+Return one JSON object:
+{"coverage": "<family id>" | "new", "basis": "family" | "no_family" | "unsure",
+ "reason": "<one short sentence: which family construction the wording matches, or why none does>"}
 """
 
 
 COVERAGE_BATCH_RULES = """\
-This request holds several items, each with an item_id. Decide each one on its own.
+This request holds several items, each with an item_id. Mark each one on its own, with the three steps above.
 
-Return one JSON object: {"coverage": [{"item_id": "<as given>", "coverage": "<family id>" | "new"}, ...]}
+Return one JSON object: {"coverage": [{"item_id": "<as given>", "coverage": ..., "basis": ..., "reason": ...}, ...]}
 with one entry per item.
 """
 
-COVERAGE_SCHEMA: dict[str, Any] = {"type": "object", "properties": {"coverage": {"type": "string"}},
-                                   "required": ["coverage"]}
+_COVERAGE_ITEM = {"coverage": {"type": "string"}, "basis": {"type": "string"}, "reason": {"type": "string"}}
+COVERAGE_SCHEMA: dict[str, Any] = {"type": "object", "properties": dict(_COVERAGE_ITEM),
+                                   "required": ["coverage", "basis", "reason"]}
 COVERAGE_BATCH_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {"coverage": {"type": "array", "items": {"type": "object", "properties": {
-        "item_id": {"type": "string"}, "coverage": {"type": "string"}}, "required": ["item_id", "coverage"]}}},
+        "item_id": {"type": "string"}, **_COVERAGE_ITEM}, "required": ["item_id", "coverage", "basis", "reason"]}}},
     "required": ["coverage"],
 }
+
+
+def coverage_entry_error(entry: Any, families: set[str]) -> str | None:
+    """One coverage answer: a family id with basis "family", or "new" with basis "no_family" or "unsure"."""
+    if not isinstance(entry, dict):
+        return "each answer must be an object"
+    value, basis = entry.get("coverage"), entry.get("basis")
+    if value != "new" and value not in families:
+        return "coverage must be a family id from the taxonomy or \"new\""
+    if (value == "new") != (basis in {"no_family", "unsure"}) or basis not in {"family", "no_family", "unsure"}:
+        return "basis must be \"family\" for a family id, and \"no_family\" or \"unsure\" for \"new\""
+    if not isinstance(entry.get("reason"), str) or not entry["reason"].strip():
+        return "reason must be a short sentence"
+    return None
 
 
 def coverage_user(item: dict[str, Any]) -> str:
@@ -508,16 +532,15 @@ def coverage_batch_user(items: list[dict[str, Any]]) -> str:
 
 
 def validate_coverage(families: set[str]):
-    def check(obj: dict[str, Any]) -> str | None:
-        value = obj.get("coverage")
-        return None if value == "new" or value in families else "coverage must be a family id from the taxonomy or \"new\""
-    return check
+    return lambda obj: coverage_entry_error(obj, families)
 
 
 def validate_coverage_batch(ids: list[str]):
     return _batch_shape("coverage", "item_id", ids)
 
 
-def split_coverage_batch(obj: dict[str, Any], ids: list[str], families: set[str]) -> dict[str, str | None]:
-    rows = {str(r.get("item_id")): r.get("coverage") for r in obj["coverage"]}
-    return {i: (rows.get(i) if rows.get(i) == "new" or rows.get(i) in families else None) for i in ids}
+def split_coverage_batch(obj: dict[str, Any], ids: list[str], families: set[str]) -> dict[str, dict[str, Any] | None]:
+    """item_id -> its answer if valid on its own, else None (asked again alone)."""
+    rows = {str(r.get("item_id")): r for r in obj["coverage"] if isinstance(r, dict)}
+    return {i: ({k: rows[i][k] for k in ("coverage", "basis", "reason")}
+                if i in rows and coverage_entry_error(rows[i], families) is None else None) for i in ids}
