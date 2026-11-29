@@ -460,3 +460,4 @@ On the tested fields, the blind verifiers agree with the generator almost every 
 
 The taxonomy counts every kind of `new` the same, so the coverage value is unaffected. Only the descriptive basis is unspecified. A family id with a wrong basis is still rejected. The prompt is unchanged, so the 90 answers already saved stand. The set-up was re-frozen under this amendment.
 
+**Second correction during the coverage run (29 November 2026, tooling only).** The run stopped with a rate-limit error after 120 more items (210 of 400 done). This was Groq's per-minute limit, not the daily cap: a coverage request is about 5,600 tokens with the taxonomy, so two requests a minute exceed 8,000 tokens per minute. The coverage role is now paced at one request a minute (`annotation_roles.json`, `cb_coverage.limits.rpm` = 1). Nothing else changes, and the saved answers stand. The set-up was re-frozen under this amendment.

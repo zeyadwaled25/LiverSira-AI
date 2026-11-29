@@ -34,6 +34,6 @@
       {"provider": "groq", "model": "openai/gpt-oss-120b", "family": "openai", "max_tokens": 3000, "first_read_weight": 1, "output_factor": 3.3}
     ],
     "cb_coverage": {"provider": "groq", "model": "qwen/qwen3.8-27b", "family": "alibaba", "max_tokens": 2000,
-                    "limits": {"rpm": 2, "rpd": 1000, "tpd": 190000}}
+                    "limits": {"rpm": 1, "rpd": 1000, "tpd": 190000}}
   }
 }

@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "frozen_on": "2026-11-28",
-  "git_commit_at_freeze": "ec48b277e284d3fd6c4a6af5c3ee10883a27319d",
+  "frozen_on": "2026-11-29",
+  "git_commit_at_freeze": "ea82eeeab7c04258049691346dead6519a9eec9a",
   "note": "The hashes are the freeze. git_commit_at_freeze is HEAD when this was written; the frozen files may have been uncommitted at that moment. No candidate had read Test or Challenge-B.",
   "analysis_plan": "docs/nlp/phase8_analysis_plan.md",
   "amendment": 9,
-  "amendment_reason": "Amendment 9 correction: coverage mix-ups read without changing meaning (candidates unchanged)",
+  "amendment_reason": "Amendment 9 second correction: coverage paced at one request a minute (candidates unchanged)",
   "challenge_b_frozen_at_this_freeze": true,
   "hash_method": "sha256; text files (by suffix) after CRLF->LF normalization, other files raw bytes",
   "original_freeze": {
@@ -13,9 +13,9 @@
     "hash_method": "sha256 of raw bytes for every file (before .gitattributes)"
   },
   "supersedes": {
-    "freeze_file_sha256": "4db39f8bbb2ffecfb03d50ed74edfae5f93186740ae8f67ae08d568fb6813395",
+    "freeze_file_sha256": "ced30cbbcd63911562674910dd29d7c284259cd0a7b0a26fcb368930cc307f14",
     "frozen_on": "2026-11-28",
-    "git_commit_at_freeze": "1ae13e1a9003af4c46fb00b3e9814187e27bb160",
+    "git_commit_at_freeze": "ec48b277e284d3fd6c4a6af5c3ee10883a27319d",
     "amendment": 9,
     "hash_method": "sha256; text files (by suffix) after CRLF->LF normalization, other files raw bytes"
   },
@@ -149,7 +149,7 @@
     "docs/nlp/challenge_b_brief.md": "ccbebac4fba6fa2cabf394811929da9d2e696d123c6d49b2c031735465f6c405",
     "docs/nlp/extraction_train_aug_taxonomy.json": "b2a61c0fb53e764f9a0d22ef71d768fa18260471f36a05325ad8f3ced59852e9",
     "docs/nlp/extraction_train_aug_taxonomy.md": "d45be19d7fffd72342192bdc0d842ea7643562dca904f2a4cd87d109f4849b12",
-    "docs/nlp/phase8_analysis_plan.md": "9940ad1574ffffdfee851cd5d075a85f85eb24c0c95eabad1b91ee168cbfb95c",
+    "docs/nlp/phase8_analysis_plan.md": "da0d7132ad3f5f7d52d584b3322392202c81fd8b313c4152e0cbd42d4523804b",
     "models/transformers/extraction/clinicalbert/seed13/model.safetensors": "4c79074aa33e7432f079983797030a2c77d989704e88f962f0260d71ea18f866",
     "models/transformers/extraction/clinicalbert/seed13/tokenizer.json": "cb26b43c98e8266ae3e99c2a583cf8315d73b33a17e6b20b4df7ff1f22392d34",
     "models/transformers/extraction/clinicalbert/seed13/tokenizer_config.json": "f2798e35c25f42f2183aa52a2f9ad1cb28509c09744b862298ba7633fce54d91",
