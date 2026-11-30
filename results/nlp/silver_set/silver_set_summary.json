@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0",
+  "reference": "silver standard (LLM annotators, Phase 8 Amendment 5); not a clinical gold standard",
+  "freeze": "results/nlp/silver_set/silver_set_freeze.json",
+  "roles": {
+    "silver_a": {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "family": "google"
+    },
+    "silver_b": {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "family": "nvidia"
+    },
+    "silver_adjudicator": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "family": "openai",
+      "max_tokens": 6000,
+      "output_factor": 3.3
+    }
+  },
+  "finalized_on": "2026-11-28",
+  "studies": 234,
+  "resolved": 233,
+  "unresolved": 1,
+  "unresolved_by_split": {
+    "test": 1
+  },
+  "unresolved_by_stratum": {
+    "label_conflict": 1
+  },
+  "by_method": {
+    "llm_adjudication": 103,
+    "llm_consensus": 130
+  },
+  "by_split": {
+    "test": 116,
+    "val": 117
+  },
+  "lesion_positive_by_split": {
+    "val": 71,
+    "test": 72
+  },
+  "agreement_file": "results/nlp/silver_set/inter_annotator_agreement.json",
+  "source_label_agreement": {
+    "val": {
+      "all": {
+        "has_lesion": {
+          "n": 117,
+          "agree": 117,
+          "disagree": 0
+        },
+        "largest_lesion.attenuation": {
+          "n": 71,
+          "agree": 66,
+          "disagree": 5
+        },
+        "largest_lesion.location_segments": {
+          "n": 71,
+          "agree": 70,
+          "disagree": 1
+        },
+        "largest_lesion.source_diameter_cm": {
+          "n": 71,
+          "agree": 70,
+          "disagree": 1
+        },
+        "lesion_count": {
+          "n": 117,
+          "agree": 98,
+          "disagree": 19
+        }
+      },
+      "label_conflict_stratum": {
+        "has_lesion": {
+          "n": 37,
+          "agree": 37,
+          "disagree": 0
+        },
+        "largest_lesion.attenuation": {
+          "n": 31,
+          "agree": 28,
+          "disagree": 3
+        },
+        "largest_lesion.location_segments": {
+          "n": 31,
+          "agree": 31,
+          "disagree": 0
+        },
+        "largest_lesion.source_diameter_cm": {
+          "n": 31,
+          "agree": 31,
+          "disagree": 0
+        },
+        "lesion_count": {
+          "n": 37,
+          "agree": 28,
+          "disagree": 9
+        }
+      }
+    },
+    "test": {
+      "all": {
+        "has_lesion": {
+          "n": 116,
+          "agree": 116,
+          "disagree": 0
+        },
+        "largest_lesion.attenuation": {
+          "n": 72,
+          "agree": 71,
+          "disagree": 1
+        },
+        "largest_lesion.location_segments": {
+          "n": 72,
+          "agree": 70,
+          "disagree": 2
+        },
+        "largest_lesion.source_diameter_cm": {
+          "n": 72,
+          "agree": 70,
+          "disagree": 2
+        },
+        "lesion_count": {
+          "n": 116,
+          "agree": 96,
+          "disagree": 20
+        }
+      },
+      "label_conflict_stratum": {
+        "has_lesion": {
+          "n": 36,
+          "agree": 36,
+          "disagree": 0
+        },
+        "largest_lesion.attenuation": {
+          "n": 32,
+          "agree": 31,
+          "disagree": 1
+        },
+        "largest_lesion.location_segments": {
+          "n": 32,
+          "agree": 30,
+          "disagree": 2
+        },
+        "largest_lesion.source_diameter_cm": {
+          "n": 32,
+          "agree": 30,
+          "disagree": 2
+        },
+        "lesion_count": {
+          "n": 36,
+          "agree": 26,
+          "disagree": 10
+        }
+      }
+    }
+  },
+  "silver_standard_sha256": "44bee5876ecd07185974d904812c532e0c39dbddd9f685a20fda8a757ed95eec"
+}

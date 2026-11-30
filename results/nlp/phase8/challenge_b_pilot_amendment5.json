@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Audit record of the Amendment 5 pilot (Phase 8 Amendment 6). No item text, plan description or label.",
+  "pilot_on": "2026-11-27",
+  "frozen_setup_commit": "89914d7",
+  "excluded_from_final_set": true,
+  "archived_to": "data/processed/nlp/challenge/challenge_b/pilot_amendment5 (untracked; nobody reads it)",
+  "files_sha256": {
+    "batches.jsonl": "3ecd305432d686633734f91a2a1b65a016c77fbf5c94662167a4b72383cec775",
+    "candidates.jsonl": "2708f1f6a87955bfa454855811ab3e20465b855345eabf37249d8db43c914b3f",
+    "plan.json": "92d5e9529d48bddcdcef6b9ca0cb8dc9f4305a78a0e0e156ac477c8ebe651aa2",
+    "verdicts.json": "3453063cb28e05a7e5e868e356aca2840f95f23bf2397959886b7a067a4f74b6"
+  },
+  "cached_model_answers": 5,
+  "plan": {
+    "planner": "openai/gpt-oss-120b",
+    "subtypes": [
+      {
+        "name": "clean_standard",
+        "category": "clean",
+        "targets": [
+          "count",
+          "segments",
+          "attenuation",
+          "diameter_cm"
+        ],
+        "n_items": 60
+      },
+      {
+        "name": "negative_unremarkable",
+        "category": "negative",
+        "targets": [
+          "count"
+        ],
+        "n_items": 60
+      },
+      {
+        "name": "count_word",
+        "category": "targeted",
+        "targets": [
+          "count"
+        ],
+        "n_items": 50
+      },
+      {
+        "name": "count_roman",
+        "category": "targeted",
+        "targets": [
+          "count"
+        ],
+        "n_items": 10
+      },
+      {
+        "name": "segments_roman",
+        "category": "targeted",
+        "targets": [
+          "segments"
+        ],
+        "n_items": 50
+      },
+      {
+        "name": "segments_word",
+        "category": "targeted",
+        "targets": [
+          "segments"
+        ],
+        "n_items": 10
+      },
+      {
+        "name": "attenuation_hypo",
+        "category": "targeted",
+        "targets": [
+          "attenuation"
+        ],
+        "n_items": 50
+      },
+      {
+        "name": "attenuation_hyper",
+        "category": "targeted",
+        "targets": [
+          "attenuation"
+        ],
+        "n_items": 10
+      },
+      {
+        "name": "diameter_numeric",
+        "category": "targeted",
+        "targets": [
+          "diameter_cm"
+        ],
+        "n_items": 50
+      },
+      {
+        "name": "diameter_range",
+        "category": "targeted",
+        "targets": [
+          "diameter_cm"
+        ],
+        "n_items": 10
+      },
+      {
+        "name": "combo_count_diameter",
+        "category": "targeted",
+        "targets": [
+          "count",
+          "diameter_cm"
+        ],
+        "n_items": 20
+      },
+      {
+        "name": "combo_segments_attenuation",
+        "category": "targeted",
+        "targets": [
+          "segments",
+          "attenuation"
+        ],
+        "n_items": 20
+      }
+    ]
+  },
+  "candidates": 20,
+  "consistent": 20,
+  "verdicts": {
+    "accepted": 10
+  },
+  "silver_pilot": {
+    "rows_per_annotator": 12,
+    "kept": true,
+    "quote_check_rerun_under_amendment_6": "24 of 24 unchanged",
+    "would_go_to_adjudication": "7 of 12"
+  },
+  "usage_tokens": {
+    "cb_plan / openai/gpt-oss-120b": {
+      "calls": 1,
+      "input": 2254,
+      "output": 4418
+    },
+    "silver_annotate_A / gemini-3.5-flash-lite": {
+      "calls": 4,
+      "input": 11788,
+      "output": 2323
+    },
+    "silver_annotate_B / nvidia/nemotron-3.5-lightning-30b-a3b": {
+      "calls": 9,
+      "input": 22359,
+      "output": 3063
+    },
+    "cb_generate / gemini-3.5-flash-lite": {
+      "calls": 2,
+      "input": 8091,
+      "output": 2632
+    },
+    "cb_verify / openai/gpt-oss-120b": {
+      "calls": 1,
+      "input": 1189,
+      "output": 744
+    },
+    "cb_verify / qwen/qwen3.8-27b": {
+      "calls": 1,
+      "input": 1117,
+      "output": 215
+    }
+  }
+}

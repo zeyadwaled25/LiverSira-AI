@@ -126,13 +126,15 @@ Implemented and backed by committed results:
   (`results/nlp/phase8/candidates_freeze.json`).
 - ✅ CV patient-level split materialization and two preprocessing
   implementations.
+- ✅ **Challenge-B** (400 items) and the **silver set** (233 of 234 gold-set
+  studies), both built by LLMs without people and frozen (Phase 8
+  Amendments 5–9; `results/nlp/phase8/challenge_b_freeze.json`,
+  `results/nlp/silver_set/`).
 
 Waiting, not implemented, or without recorded results:
 
-- ⏳ **Challenge-B**, the held-out extraction test, is waiting for its author
-  (brief and validator are ready: `docs/nlp/challenge_b_brief.md`).
-- ⏳ The human gold standard for NLP is supported by scripts, but
-  `gold_standard.jsonl` is produced only once annotators complete it.
+- ⏳ No human or clinical reference exists: the human gold-set scripts are
+  ready, but no annotator or clinician has filled them.
 - ⏳ The **Phase 8** final evaluation has not run. Extraction has not been
   evaluated on Test.
 - ❌ The canonical native-aspect CV pipeline has **no recorded results yet** (see
@@ -264,9 +266,15 @@ system.
    plan are hashed before the final run. Each Test evaluation runs once and
    is never re-run, and changes after a result are recorded as dated
    amendments.
-6. **Check against humans.** A gold set annotated by two blinded annotators
-   and adjudicated by a clinician is the only clinical reference
-   (`scripts/nlp/gold_set.py`).
+6. **Build the held-out references without people** (Phase 8 Amendment 5).
+   Two LLMs annotate the gold-set sample with code-checked quotes and a third
+   adjudicates (`scripts/nlp/silver_set.py`). Challenge-B is written
+   label-first: code samples each case, one model writes the item, and models
+   of other families read it blind
+   (`scripts/nlp/transformers/extraction/generate_challenge_b.py`). Nobody on
+   the team reads the items. These are LLM-built references, not a clinical
+   gold standard; the human workflow (`scripts/nlp/gold_set.py`) stays
+   available.
 
 Scripts live in `scripts/nlp/`; those that import each other run as modules
 (`python -m scripts.nlp.…`). Each script's docstring explains how to run it,
