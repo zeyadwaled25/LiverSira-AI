@@ -1,0 +1,13 @@
+{
+  "started_at": "2026-11-30T18:59:49+00:00",
+  "git_commit": "274245f282d9edf3909ec083d2259b512e78054b",
+  "script": "D:/University/Graduation Project/LiverSira AI/scripts/nlp/transformers/extraction/phase8_run.py",
+  "script_sha256": "7217f011a84e642c8a3d5d601e407cdc6fba3fe075662fa6a1a22d4c04e6ae9a",
+  "liver_text_version": "1.0.1",
+  "note": "The Phase 8 run started (plan \u00a71, \u00a72). The candidate list is closed. The script may be uncommitted at this moment: script_sha256 is its record.",
+  "candidates_freeze_sha256": "aa0f5a766c3ef426f22fe5cc006924a4d06c6b573f8837481914d32d17da6ddd",
+  "candidates_freeze_amendment": 9,
+  "silver_standard_sha256": "44bee5876ecd07185974d904812c532e0c39dbddd9f685a20fda8a757ed95eec",
+  "challenge_b_items_sha256": "c9f79c140706a95c1bcb3fc2a5a1c4f9711b51c3a607b58a8502bd661f832848",
+  "challenge_b_coverage_sha256": "217a1005c431045affbe188fa8e122950922e9a4582841531217239234b82c64"
+}
