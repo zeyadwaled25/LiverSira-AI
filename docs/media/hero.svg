@@ -33,7 +33,7 @@
     </clipPath>
     <clipPath id="typeClip">
       <rect x="470" y="196" width="0" height="34">
-        <animate attributeName="width" values="0;0;690;690;0" keyTimes="0;0.08;0.55;0.92;1" dur="9s" repeatCount="indefinite"/>
+        <animate attributeName="width" values="0;0;560;560;0" keyTimes="0;0.08;0.55;0.92;1" dur="9s" repeatCount="indefinite"/>
       </rect>
     </clipPath>
     <style>
@@ -99,7 +99,7 @@
       <path d="M137 96 H163" stroke-dasharray="2 3"/>
       <path d="M150 82 L120 60 H88"/>
     </g>
-    <text x="86" y="54" class="mono" font-size="12" fill="#fecdd3">seg 7 · 3.2 cm</text>
+    <text x="86" y="54" class="mono" font-size="12" fill="#fecdd3">2 lesions</text>
   </g>
 
   <!-- title block -->
@@ -109,25 +109,25 @@
 
   <!-- typed structured output -->
   <g clip-path="url(#typeClip)">
-    <text x="472" y="219" class="mono" font-size="16" fill="#5eead4">{ has_lesion: true, lesion_count: 2, segments: [7], diameter_cm: 3.2 }</text>
+    <text x="472" y="219" class="mono" font-size="16" fill="#5eead4">{ has_lesion: true, lesion_count: 2, needs_review: false }</text>
   </g>
   <rect class="caret" x="470" y="203" width="9" height="20" fill="#5eead4" opacity="0.8">
-    <animate attributeName="x" values="470;470;1160;1160;470" keyTimes="0;0.08;0.55;0.92;1" dur="9s" repeatCount="indefinite"/>
+    <animate attributeName="x" values="470;470;1030;1030;470" keyTimes="0;0.08;0.55;0.92;1" dur="9s" repeatCount="indefinite"/>
   </rect>
 
   <!-- chips -->
   <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600">
     <g class="chip c1">
-      <rect x="472" y="244" width="150" height="28" rx="14" fill="#5eead4" fill-opacity="0.12" stroke="#5eead4" stroke-opacity="0.5"/>
-      <text x="547" y="263" text-anchor="middle" fill="#99f6e4">NLP · AbdomenAtlas</text>
+      <rect x="472" y="244" width="174" height="28" rx="14" fill="#5eead4" fill-opacity="0.12" stroke="#5eead4" stroke-opacity="0.5"/>
+      <text x="559" y="263" text-anchor="middle" fill="#99f6e4">NLP · Phase 9 pipeline</text>
     </g>
     <g class="chip c2">
-      <rect x="634" y="244" width="140" height="28" rx="14" fill="#93c5fd" fill-opacity="0.12" stroke="#93c5fd" stroke-opacity="0.5"/>
-      <text x="704" y="263" text-anchor="middle" fill="#bfdbfe">CV · SMC-LUD</text>
+      <rect x="658" y="244" width="140" height="28" rx="14" fill="#93c5fd" fill-opacity="0.12" stroke="#93c5fd" stroke-opacity="0.5"/>
+      <text x="728" y="263" text-anchor="middle" fill="#bfdbfe">CV · SMC-LUD</text>
     </g>
     <g class="chip c3">
-      <rect x="786" y="244" width="196" height="28" rx="14" fill="#c4b5fd" fill-opacity="0.12" stroke="#c4b5fd" stroke-opacity="0.5"/>
-      <text x="884" y="263" text-anchor="middle" fill="#ddd6fe">evidence-backed · frozen</text>
+      <rect x="810" y="244" width="196" height="28" rx="14" fill="#c4b5fd" fill-opacity="0.12" stroke="#c4b5fd" stroke-opacity="0.5"/>
+      <text x="908" y="263" text-anchor="middle" fill="#ddd6fe">frozen · evaluated once</text>
     </g>
   </g>
 </svg>

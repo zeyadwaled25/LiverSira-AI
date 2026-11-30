@@ -33,58 +33,88 @@ LiverSira AI is a graduation project with two separate pipelines:
 
 | | Pipeline | Input | Output |
 |---|---|---|---|
-| 🧾 | **NLP** | Radiology reports from AbdomenAtlas 3.0 Mini (CSV + PDF) | Structured liver-lesion features: presence, count, Couinaud segments, largest diameter, attenuation, each backed by an evidence span in the report |
+| 🧾 | **NLP** | Radiology report text (AbdomenAtlas 3.0 Mini) | One validated `PipelineRecord` per report: lesion presence and count, evidence spans, review flags, and the version of every component that ran |
 | 🩻 | **CV** | SMC-LUD liver ultrasound images | A patient-level split, native-aspect preprocessing and a ResNet18 baseline notebook for HCC vs Hemangioma |
 
 The NLP side compares a rule-based parser (v1.0 → v1.1 → v1.2), a classical
 learned presence model (TF-IDF + logistic regression), transformer models
 (BERT, BioBERT, ClinicalBERT) for presence and for field extraction, a hybrid
-of parser and model, and API LLMs as references. Every candidate is frozen and
-hashed before its single final evaluation.
+of parser and model, and API LLMs as references. Every candidate was frozen
+and hashed, then evaluated once in **Phase 8**, which routed each field to one
+system. The **Phase 9 pipeline** runs that routing on report text.
 
 > [!IMPORTANT]
 > Every score in this repository is measured against **source-derived
-> labels** or labels set by construction, not a clinical gold standard.
+> labels**, **LLM-built references** or labels set by construction, not a
+> clinical gold standard.
 > Nothing here is clinical validation, and nothing here justifies autonomous
 > clinical use.
 
 ## How it works
 
-### From report text to structured features
+### One report in, one record out
 
 <p align="center">
-  <img src="docs/media/report_to_json.svg" alt="Animation on a synthetic report: other-organ sentences are dropped, then count, attenuation, segment and diameter are highlighted and appear as JSON fields" width="100%">
+  <img src="docs/media/report_to_json.svg" alt="Animation on a synthetic report: P1 sets presence, the liver-only filter drops other organs, parser v1.2 finds the count with its evidence span, and the three fields that are not ready get no value" width="100%">
 </p>
 
-1. **Liver-only text** (`liversira_ai.nlp.liver_text`, v1.0.1) cuts the report
-   into sections, units and clauses and keeps only the clauses about the
-   liver, with offsets back into the source text.
-2. **Extraction** reads that text. Parser v1.2 is deterministic and returns an
-   evidence span for every value; the ClinicalBERT extractor (C3) predicts
-   count, segments, attenuation and diameter; hybrid **H** takes the parser's
-   value and falls back to the model only when the parser leaves a field
-   empty (`liversira_ai.nlp.hybrid.hybrid_h`).
-3. **Output** follows the Pydantic schemas in `liversira_ai.nlp.schemas`:
-   ternary presence (true / false / unknown), the largest-lesion fields, and
-   evidence spans with character offsets.
+The Phase 9 pipeline (`liversira_ai.nlp.pipeline`) runs, for each field, the
+frozen system that Phase 8 chose for it, and passes its values through
+unchanged:
 
-The report in the animation is synthetic; it is not taken from the dataset.
+<p align="center">
+  <img src="docs/media/phase9_routing.svg" alt="Animated diagram of the Phase 9 routing: full text to P1 for presence; liver-only text to parser v1.2 for the count, with C3 as fallback; segments, attenuation and diameter not ready; all into one PipelineRecord" width="100%">
+</p>
+
+| Field | System | What runs |
+|---|---|---|
+| presence | **P1** | the frozen TF-IDF + LR model on the full report text |
+| count | **C5, hybrid H** | parser v1.2 on the liver-only text; where it finds no count, C3 (ClinicalBERT, seed 42) |
+| segments, attenuation, diameter | **not ready** | nothing: no candidate passed the Phase 8 control, so the record gives no value |
+
+- **Liver-only text** (`liver_text` v1.0.1) keeps only the clauses about the
+  liver, so a lesion in another organ is not counted as a liver lesion.
+- **Evidence:** when the parser supplies the count, its verbatim spans are
+  returned with offsets into the input text.
+- **Review flags** mark reports a person should check, for example when P1
+  and the count disagree (`presence_count_conflict`) or no count was found.
+  The two are never reconciled by a new rule.
+- **Frozen at load:** the pipeline refuses to run if any routed file differs
+  from its hash in the Phase 8 freeze.
+
+Run it on text (C3 uses the GPU when there is one):
+
+```powershell
+python -m scripts.nlp.run_pipeline --text "The liver shows two hypoattenuating lesions ..."
+python -m scripts.nlp.run_pipeline --input reports.jsonl --output records.jsonl
+```
+
+```python
+from liversira_ai.nlp.pipeline import Pipeline
+
+record = Pipeline.load().run_one(text, report_id="study-1")
+```
+
+The frozen model files are gitignored, so the pipeline needs a local copy of
+them, and the base ClinicalBERT checkpoint in the local Hugging Face cache
+(or `--allow-download`). The report in the animation is synthetic. Design, decisions and limits:
+[`docs/nlp/phase9_pipeline.md`](docs/nlp/phase9_pipeline.md).
 
 ### Pipelines
 
 <p align="center">
-  <img src="docs/media/pipeline_flow.svg" alt="Animated diagram of the NLP and CV pipelines, from raw data to frozen candidates and the single Phase 8 evaluation" width="100%">
+  <img src="docs/media/pipeline_flow.svg" alt="Animated diagram of the NLP and CV pipelines, from raw data to frozen candidates, Phase 8 and Phase 9" width="100%">
 </p>
 
-| Id | Frozen candidate | Code |
+| Id | Frozen candidate | Phase 8 verdict |
 |---|---|---|
-| C1 | Parser v1.1 | `liversira_ai.nlp.parser_v1_1` |
-| C2 | Parser v1.2 (14 rules, each justified by a Train-aug item) | `liversira_ai.nlp.parser_v1_2`, `parser_v1_2_rules` |
-| C3 | First extraction model (ClinicalBERT, seeds 13 / 42 / 87) | `liversira_ai.nlp.extraction_model` |
-| C5 | Hybrid H = C2, with C3 filling empty fields | `liversira_ai.nlp.hybrid` |
-| P1 | Presence: frozen TF-IDF + LR (default) | `liversira_ai.nlp.learned_presence` |
-| P2 | Presence: ClinicalBERT, seeds 13 / 42 / 87 | `liversira_ai.nlp.transformer_models` |
-| R1, R2 | Phase 7 API LLMs (Nemotron 3.5 Lightning, Gemini 3.5 Flash-Lite): **references only**, not deployable, not run in Phase 8 | `liversira_ai.nlp.llm_extraction` |
+| C1 | Parser v1.1 (`parser_v1_1`) | not routed |
+| C2 | Parser v1.2, 14 rules each justified by a Train-aug item (`parser_v1_2`) | not routed; runs inside C5 |
+| C3 | ClinicalBERT extraction model, seeds 13 / 42 / 87 (`extraction_model`) | not eligible alone; count fallback inside C5 |
+| C5 | Hybrid H = C2, with C3 filling empty fields (`hybrid`) | **count** |
+| P1 | Presence: frozen TF-IDF + LR (`learned_presence`) | **presence** |
+| P2 | Presence: ClinicalBERT, seeds 13 / 42 / 87 | did not beat P1 in every seed |
+| R1, R2 | Phase 7 API LLMs (Nemotron 3.5 Lightning, Gemini 3.5 Flash-Lite) | references only, not deployable |
 
 C4 (per-lesion model) and C6 (hybrid H2) were retired by Amendment 3 of the
 [Phase 8 analysis plan](docs/nlp/phase8_analysis_plan.md); their results stay
@@ -155,33 +185,31 @@ Waiting, not implemented, or without recorded results:
 
 ## Key results
 
-All numbers are against source-derived labels; 95% intervals in brackets.
+No person read any report or item for these numbers: references are source
+labels or LLM-built sets. None of them is clinical accuracy.
 
-**Single-use Test runs (1390 studies, run once, never re-run):**
+**Phase 8, the single final run** ([report](docs/nlp/phase8_report.md)):
 
-| System | Metric | Test |
-|---|---|---|
-| Parser v1.1 | Presence selective F1 (on answered studies) | 1.000 [1.000, 1.000] |
-| Parser v1.1 | Presence coverage | 0.445 [0.419, 0.471] |
-| Parser v1.1 | Diameter within 0.5 cm (where predicted) | 0.991 [0.977, 1.000] |
-| Parser v1.1 | Count exact (where predicted) | 0.980 [0.960, 0.995] |
-| Frozen TF-IDF + LR | Presence F1 (coverage 1.000) | 0.998 |
-| Frozen TF-IDF + LR | Presence specificity | 1.000 |
-
-Sources: [`parser_v1_1/test_evaluation.md`](results/nlp/parser_v1_1/test_evaluation.md),
-[`final_test/learned_presence_test_report.md`](results/nlp/final_test/learned_presence_test_report.md).
-
-**Extraction on Validation (220 lesion-positive reports, verifiable fields only, development data):**
-
-| System | count | segments | attenuation | diameter |
+| Field → system | Challenge-B targeted (E1) | Challenge-B control (E2, needs ≥ 0.98) | Test (E3) | Verdict |
 |---|---|---|---|---|
-| C2 parser v1.2 | 1.000 | 0.990 | 0.977 | 1.000 |
-| C3 ClinicalBERT extractor | 1.000 | 0.974 | 1.000 | 1.000 |
-| C5 hybrid H | 1.000 | 0.995 | 0.986 | 1.000 |
+| count → hybrid H | **1.000** (280 items) | 0.992 | 1.000 | routed to H |
+| segments, best (H) | 0.89–0.90 | 0.850 | 0.990 | not ready |
+| attenuation, best (H) | 0.900–0.917 | 0.950 | 1.000 | not ready |
+| diameter, best (H) | 0.88–0.89 | 0.850 | 0.995 | not ready |
 
-Source: [`phase8/validation_rescored.md`](results/nlp/phase8/validation_rescored.md).
-Which system extracts each field was decided by the single Phase 8 run
-([report](docs/nlp/phase8_report.md)).
+| Presence | Test (1,390) | Challenge-B (400) | Verdict |
+|---|---|---|---|
+| P1 TF-IDF + LR | 0.999 [0.996, 1.000] | 0.830 [0.790, 0.864] | stays |
+| P2 ClinicalBERT (seeds) | 1.000 | 0.870 / 0.870 / 0.903 | not significant in every seed |
+
+Ranges are over the three C3 seeds. Both presence models are near perfect on
+real reports and weaker on the LLM-written Challenge-B text.
+
+**Earlier single-use Test runs** (parser v1.1 and the frozen LR, run once and
+never re-run): parser v1.1 presence selective F1 1.000 at 0.445 coverage;
+frozen LR presence F1 0.998 at full coverage
+([`parser_v1_1/test_evaluation.md`](results/nlp/parser_v1_1/test_evaluation.md),
+[`final_test/learned_presence_test_report.md`](results/nlp/final_test/learned_presence_test_report.md)).
 
 ## Structure
 
@@ -190,17 +218,17 @@ LiverSira AI/
 ├── src/liversira_ai/          # reusable package (installed in editable mode)
 │   ├── common/                # paths, hashing and Git provenance helpers
 │   ├── cv/data/               # split materialization, preprocessing, letterbox
-│   └── nlp/                   # parsers, liver-only text, models, hybrid, LLM client, metrics
+│   └── nlp/                   # parsers, liver-only text, models, hybrid, Phase 9 pipeline, metrics
 │       ├── data/              # raw CSV, audit, gold set, adjudication
-│       └── schemas/           # Pydantic schemas (master, ground truth, inference, gold standard)
+│       └── schemas/           # Pydantic schemas (inference, pipeline record, gold standard, ...)
 ├── scripts/                   # complete workflows, run from the repository root
 │   ├── cv/
-│   └── nlp/                   # data preparation, parser and baseline evaluation
+│   └── nlp/                   # data preparation, run_pipeline, silver set, evaluation
 │       ├── learned_presence/  # classical presence model experiments
-│       ├── llm/               # Phase 7 API LLM extraction
+│       ├── llm/               # Phase 7 API LLMs and the LLM annotator roles
 │       └── transformers/
 │           ├── presence/      # BERT / BioBERT / ClinicalBERT presence
-│           └── extraction/    # 6.2 extraction, parser v1.2, Phase 8 freeze, Challenge-B
+│           └── extraction/    # 6.2 extraction, parser v1.2, Challenge-B, Phase 8 run
 ├── notebooks/                 # exploration and visual inspection
 │   ├── cv/
 │   └── nlp/
