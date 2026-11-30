@@ -100,10 +100,12 @@ flowchart LR
     D --> E[6.2 extraction<br/>and parser v1.2]
     E --> F[Phase 7<br/>API LLMs]
     F --> G{{Phase 8<br/>single run}}
+    G --> H[Phase 9<br/>text pipeline]
+    H --> I[PDF, OCR,<br/>review]
     classDef done fill:#0f766e,stroke:#5eead4,color:#fff
     classDef wait fill:#78350f,stroke:#fbbf24,color:#fff
-    class A,B,C,D,E,F done
-    class G wait
+    class A,B,C,D,E,F,G,H done
+    class I wait
 ```
 
 Implemented and backed by committed results:
@@ -130,13 +132,22 @@ Implemented and backed by committed results:
   studies), both built by LLMs without people and frozen (Phase 8
   Amendments 5–9; `results/nlp/phase8/challenge_b_freeze.json`,
   `results/nlp/silver_set/`).
+- ✅ **Phase 8** ran once on 30 November 2026
+  ([report](docs/nlp/phase8_report.md)): presence stays P1 (TF-IDF + LR),
+  count goes to hybrid H, and segments, attenuation and diameter are
+  **not ready** (no candidate passed the control).
+- ✅ **Phase 9 text pipeline**: report text in, one validated record out,
+  running the Phase 8 routing on the frozen files
+  ([design](docs/nlp/phase9_pipeline.md); `python -m scripts.nlp.run_pipeline`).
+  It reproduces the stored predictions on all 1,389 Validation studies.
 
 Waiting, not implemented, or without recorded results:
 
 - ⏳ No human or clinical reference exists: the human gold-set scripts are
   ready, but no annotator or clinician has filled them.
-- ⏳ The **Phase 8** final evaluation has not run. Extraction has not been
-  evaluated on Test.
+- ⏳ Phase 9 deferred items: PDF ingestion, OCR, end-to-end PDF evaluation
+  and the human-review workflow. The pipeline gives no segments, attenuation
+  or diameter until a new candidate passes its own registered evaluation.
 - ❌ The canonical native-aspect CV pipeline has **no recorded results yet** (see
   [CV workflow](#cv-workflow)).
 - ❌ There is no CV evaluation pipeline and no CV evaluation on Test.
@@ -169,7 +180,8 @@ Sources: [`parser_v1_1/test_evaluation.md`](results/nlp/parser_v1_1/test_evaluat
 | C5 hybrid H | 1.000 | 0.995 | 0.986 | 1.000 |
 
 Source: [`phase8/validation_rescored.md`](results/nlp/phase8/validation_rescored.md).
-Which system extracts each field is decided only by the single Phase 8 run.
+Which system extracts each field was decided by the single Phase 8 run
+([report](docs/nlp/phase8_report.md)).
 
 ## Structure
 

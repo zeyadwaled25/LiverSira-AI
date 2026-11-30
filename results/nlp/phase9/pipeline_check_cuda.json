@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "git_commit": "b71a582bb8cfe19a1798779253fd9c1c1987113e",
+  "split": "validation",
+  "studies": 1389,
+  "versions": {
+    "pipeline": "1.0.0",
+    "liver_text": "1.0.1",
+    "parser": "1.2.0",
+    "presence_model_sha256": "333d4e2aed0c93e3add9934e662b4461ae0db6bf6c8de49eb04f3a61f49ea19a",
+    "count_fallback_model": "clinicalbert seed 42, weights 8145de7fcecf",
+    "routing_source_sha256": "c043195f83eee88886397d1bcb837780be5eedc9b1c5da47c8be5d651b88ebfb",
+    "device": "cuda"
+  },
+  "checks": {
+    "liver_text_equal": 1389,
+    "c3_all_fields_equal": 1389,
+    "c3_field_equal": {
+      "count": 1389,
+      "segments": 1389,
+      "attenuation": 1389,
+      "diameter_cm": 1389
+    },
+    "count_equal_to_h_from_stored_c3": 1389
+  },
+  "passed": true,
+  "descriptive": {
+    "count_source": {
+      "C3": 740,
+      "None": 20,
+      "parser_v1_2": 629
+    },
+    "review_flags": {
+      "count_abstained": 20
+    },
+    "needs_review": 20,
+    "presence_positive": 220
+  },
+  "seconds_for_checks_2_and_3": 25.1
+}
