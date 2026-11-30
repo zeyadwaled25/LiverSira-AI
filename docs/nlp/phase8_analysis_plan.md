@@ -461,3 +461,20 @@ On the tested fields, the blind verifiers agree with the generator almost every 
 The taxonomy counts every kind of `new` the same, so the coverage value is unaffected. Only the descriptive basis is unspecified. A family id with a wrong basis is still rejected. The prompt is unchanged, so the 90 answers already saved stand. The set-up was re-frozen under this amendment.
 
 **Second correction during the coverage run (29 November 2026, tooling only).** The run stopped with a rate-limit error after 120 more items (210 of 400 done). This was Groq's per-minute limit, not the daily cap: a coverage request is about 5,600 tokens with the taxonomy, so two requests a minute exceed 8,000 tokens per minute. The coverage role is now paced at one request a minute (`annotation_roles.json`, `cb_coverage.limits.rpm` = 1). Nothing else changes, and the saved answers stand. The set-up was re-frozen under this amendment.
+
+**Result and what the coverage measures (30 November 2026, recorded before the coverage freeze).** Qwen marked all 400 items:
+
+| Coverage | Items |
+|---|---|
+| A Train-aug family | 44, spread over 17 families |
+| `new`, basis `no_family` | 330 |
+| `new`, basis `unspecified` | 22 |
+| `new`, basis `unsure` | 4 |
+
+The counts by subtype are in `challenge_b_generation.json` (`coverage_run`).
+
+- **What it measures.** The prompt asks the model to mark the first tested field that a family describes, and every targeted subtype lists `count` first in its `targets`. In practice, therefore, the coverage of a targeted item says whether the wording of its first tested field with a family, mostly the count, matches a Train-aug template. It does not describe the field the subtype is named after. For example, the 20 `segments_roman_numerals` items have no `segment/roman` mark (17 `new`, 2 count families and 1 order family).
+- **How it is reported.** It is reported under that definition only.
+- **Its limits.** The `new` vs Train-aug comparison (§5, descriptive) rests on 44 family items and mostly reflects count wording, so it is weak. It is reported with that caveat, and no conclusion about the named field of a subtype is drawn from it.
+- **Effect on the decision.** None: coverage never enters the decision rule.
+

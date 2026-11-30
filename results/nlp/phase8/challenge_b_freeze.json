@@ -64,5 +64,17 @@
     },
     "items_with_base_id": 0
   },
-  "coverage": null
+  "coverage": {
+    "file": "data/processed/nlp/challenge/challenge_b/challenge_b_coverage.jsonl",
+    "sha256": "217a1005c431045affbe188fa8e122950922e9a4582841531217239234b82c64",
+    "frozen_on": "2026-11-30",
+    "taxonomy_sha256": "b2a61c0fb53e764f9a0d22ef71d768fa18260471f36a05325ad8f3ced59852e9",
+    "new": 356,
+    "train_aug_family": 44,
+    "new_by_category": {
+      "negative": 60,
+      "targeted": 243,
+      "clean": 53
+    }
+  }
 }
