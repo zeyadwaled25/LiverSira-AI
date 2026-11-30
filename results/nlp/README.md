@@ -29,6 +29,8 @@ standard.
 | What is frozen for the Phase 8 final evaluation? | `phase8/candidates_freeze.json` (plan: `docs/nlp/phase8_analysis_plan.md`) |
 | How do all frozen candidates do per subtype on the seen Challenge Sets (diagnosis only)? | `phase8/challenge_a_diagnostics.md` |
 | Did hybrid H2 (Amendment 1) beat H on Train-aug? | `phase8/amendment1_train_aug.md` |
+| What did the single Phase 8 run decide? | `phase8/phase8_results.md` (report: `docs/nlp/phase8_report.md`) |
+| Does the Phase 9 pipeline run exactly the Phase 8 systems? | `phase9/pipeline_check_{cuda,cpu}.md` (design: `docs/nlp/phase9_pipeline.md`) |
 | Where does 6.2 stand? | `docs/nlp/phase6_2_status.md` |
 
 ## Folders
@@ -47,6 +49,7 @@ standard.
 | `parser_v1_2/` | Parser v1.2 vs v1.1 on 6.2 Train-aug, and the ablation evidence for each v1.2 rule | `transformers/extraction/parser_v1_2_report.py` |
 | `llm/` | Phase 7 LLM extraction: subsample, prompt versions and freeze, per-model predictions (`<provider>/<model>/<set>_<prompt>/`, with liver-sentence quotes as evidence), transport-error logs, and the Step 7 report numbers | `scripts/nlp/llm/` |
 | `phase8/` | Hashes of every frozen Phase 8 candidate and the Challenge-A diagnostics (Challenge-B's freeze record goes here too) | `freeze_candidates.py`, `challenge_a_diagnostics.py`, `validate_challenge_b.py` |
+| `phase9/` | The pipeline's reproduction check on Validation, with C3 on the GPU and on the CPU (aggregates only) | `scripts/nlp/pipeline_check.py` |
 | `transformers/` | Token lengths, the presence and extraction Challenge Set manifests, the BERT / BioBERT / ClinicalBERT presence runs and comparison, and parser v1.1 on the extraction Challenge Set | `scripts/nlp/transformers/` |
 
 `baseline_manifest.json` records the input and output hashes of
@@ -57,4 +60,5 @@ standard.
 Test results exist for parser v1.0 (`baseline/`), parser v1.1
 (`parser_v1_1/test_evaluation.*`) and the frozen LR model (`final_test/`).
 None of them may be re-run.
-The transformers have not been evaluated on Test.
+The Phase 8 run evaluated every frozen extraction and presence candidate on
+Test once (`phase8/phase8_results.md`); it may not be re-run either.
