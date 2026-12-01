@@ -17,6 +17,17 @@ Input variants, all built from the same Train/Validation files:
 - ``letterbox``    the trimmed image letterboxed to 224 x 224 with black bars,
                    so it differs from ``native`` only in the square resize
                    and padding.
+- ``rect_224x278``  every image resized to cover 224 x 278 (H x W) and
+                   center-cropped to it. Hemangioma frames are already close
+                   to this shape, so here HCC frames lose their edges: the
+                   mirror of ``fixed_shape``.
+- ``reflect_square`` the whole trimmed frame fitted inside 224 x 224 and
+                   reflection-padded to it: same input shape, no content lost.
+                   Only non-square frames get padding, so this cue is still
+                   class-linked.
+- ``corners``      four 32 x 32 patches at the native image's corners,
+                   mostly outside the ultrasound fan: a probe for acquisition
+                   and export fingerprints rather than anatomy.
 """
 
 import io
@@ -42,11 +53,17 @@ from liversira_ai.cv.data.preprocessing import (
 )
 
 WINDOW = 224
-# IJG quality 50 gives a mean luminance quantization step of 57.6, coarser than
-# both classes' originals on Train (HCC JPEGs 5.8, Hemangioma 29.0; 531 of the
-# 930 HCC images are lossless PNG, and no Hemangioma image is).
+# IJG quality 50 is coarser than both classes' originals on Train. Mean
+# luminance step: 57.6 vs HCC 5.8, Hemangioma 29.0; mean over all tables (the
+# statistic in notebook 04): HCC 7.2, Hemangioma 36.2. 531 of the 930 Train
+# HCC images are lossless PNG; no Hemangioma image is.
 JPEG_QUALITY = 50
-VARIANTS = ("native", "shape_only", "fixed_shape", f"jpeg_q{JPEG_QUALITY}", "letterbox")
+RECT = (224, 278)  # (height, width): the most common Hemangioma native shape
+CORNER = 32
+VARIANTS = (
+    "native", "shape_only", "fixed_shape", f"jpeg_q{JPEG_QUALITY}", "letterbox",
+    "rect_224x278", "reflect_square", "corners",
+)
 
 
 def window_offsets(long_side, window=WINDOW, max_stride=WINDOW // 2):
@@ -55,6 +72,17 @@ def window_offsets(long_side, window=WINDOW, max_stride=WINDOW // 2):
         return [0]
     k = math.ceil((long_side - window) / max_stride) + 1
     return [round(i * (long_side - window) / (k - 1)) for i in range(k)]
+
+
+def _trimmed(path):
+    with Image.open(path) as opened:
+        trimmed, _ = trim_uniform_black_border(opened)
+    return trimmed
+
+
+def _resize(image, scale):
+    size = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
+    return image.resize(size, resample=Image.Resampling.BILINEAR)
 
 
 def variant_tensors(path, variant):
@@ -70,16 +98,32 @@ def variant_tensors(path, variant):
         return [image_to_normalized_tensor(image)]
 
     if variant == "letterbox":
-        with Image.open(path) as opened:
-            trimmed, _ = trim_uniform_black_border(opened)
-        boxed, _ = legacy_black_letterbox(trimmed, target=WINDOW)
+        boxed, _ = legacy_black_letterbox(_trimmed(path), target=WINDOW)
         return [image_to_normalized_tensor(boxed)]
+
+    if variant == "rect_224x278":
+        trimmed = _trimmed(path)
+        height, width = RECT
+        cover = _resize(trimmed, max(height / trimmed.height, width / trimmed.width))
+        left, top = (cover.width - width) // 2, (cover.height - height) // 2
+        return [image_to_normalized_tensor(cover.crop((left, top, left + width, top + height)))]
+
+    if variant == "reflect_square":
+        trimmed = _trimmed(path)
+        tensor = image_to_normalized_tensor(_resize(trimmed, WINDOW / max(trimmed.size)))
+        pad_h, pad_w = WINDOW - tensor.shape[1], WINDOW - tensor.shape[2]
+        padding = (pad_w // 2, pad_w - pad_w // 2, pad_h // 2, pad_h - pad_h // 2)
+        return [torch.nn.functional.pad(tensor.unsqueeze(0), padding, mode="reflect")[0]]
 
     image, _ = preprocess_image(path)
     if variant == "native":
         return [image_to_normalized_tensor(image)]
     if variant == "shape_only":
         return [torch.zeros(3, image.height, image.width)]
+    if variant == "corners":
+        tensor = image_to_normalized_tensor(image)
+        c = CORNER
+        return [tensor[:, :c, :c], tensor[:, :c, -c:], tensor[:, -c:, :c], tensor[:, -c:, -c:]]
     if variant == "fixed_shape":
         tensor = image_to_normalized_tensor(image)
         height, width = tensor.shape[1:]
@@ -117,7 +161,7 @@ def extract_features(paths, variant, device, progress=None):
 def cached_features(frame, variant, cache_dir, device, progress=None):
     """Load ``{variant}.npz`` from ``cache_dir`` or build it. ``frame`` needs ``path`` and ``destination_rel_path``."""
     cache_path = Path(cache_dir) / f"{variant}.npz"
-    keys = frame["destination_rel_path"].astype(str).to_numpy()
+    keys = frame["destination_rel_path"].to_numpy(dtype=str)  # str, not object: loads without pickle
     if cache_path.is_file():
         data = np.load(cache_path, allow_pickle=False)
         if not np.array_equal(data["keys"], keys):
@@ -202,3 +246,32 @@ def grouped_cv_auc(features, image_index, is_hcc, patients, train_images, seeds=
         ]
         aucs.append(patient_metrics(pd.concat(out_of_fold), is_hcc, patients, n_boot=0)["auc"])
     return np.asarray(aucs)
+
+
+def paired_auc_difference(image_p_a, image_p_b, is_hcc, patients, n_boot=2000, seed=0):
+    """Patient-level AUC(a) - AUC(b) on the same patients, with a paired bootstrap.
+
+    Both series hold per-image HCC probabilities for the same images. Returns
+    the difference, its 95% percentile interval, and the share of resamples in
+    which b scores at least as well as a.
+    """
+    images = image_p_a.index.to_numpy()
+    if not np.array_equal(images, image_p_b.index.to_numpy()):
+        raise ValueError("Both variants must be scored on the same images.")
+    frame = pd.DataFrame({
+        "a": image_p_a.to_numpy(), "b": image_p_b.to_numpy(),
+        "hcc": is_hcc[images], "patient": patients[images],
+    }).groupby("patient").agg(a=("a", "mean"), b=("b", "mean"), hcc=("hcc", "first"))
+    y, a, b = frame["hcc"].to_numpy(), frame["a"].to_numpy(), frame["b"].to_numpy()
+
+    rng = np.random.default_rng(seed)
+    diffs = np.asarray([
+        roc_auc_score(y[s], a[s]) - roc_auc_score(y[s], b[s])
+        for s in rng.integers(0, len(y), size=(n_boot, len(y)))
+        if y[s].min() != y[s].max()
+    ])
+    return {
+        "auc_difference": roc_auc_score(y, a) - roc_auc_score(y, b),
+        "ci": tuple(np.percentile(diffs, [2.5, 97.5])),
+        "share_b_not_worse": float((diffs <= 0).mean()),
+    }

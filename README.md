@@ -150,9 +150,9 @@ Waiting, not implemented, or without recorded results:
   or diameter until a new candidate passes its own registered evaluation.
 - ⏳ CV native-aspect ResNet18 baseline: one run on Train and Validation
   (seed 42, frozen backbone), patient-level Validation accuracy 0.933. The
-  first shortcut audit found that image shape alone separates the classes,
-  so native aspect is not the final preprocessing; follow-up checks are open
-  (see [CV workflow](#cv-workflow)).
+  shortcut audit found that image shape alone, and even black background
+  with no tissue, separates the classes; no preprocessing tested removes
+  this, so it is a dataset-level confound (see [CV workflow](#cv-workflow)).
 - ❌ There is no CV evaluation pipeline and no CV evaluation on Test.
 - ❌ There is no API, service or user interface in this repository.
 
@@ -340,14 +340,29 @@ The CV side rests on two ideas: **split by patient, never by image**, and
    | fixed_shape (224×224 windows) | 0.964 [0.934, 0.986] | 0.964 |
    | jpeg_q50 (one JPEG re-encode) | 0.991 [0.974, 1.000] | 0.998 |
    | letterbox | 1.000 | 0.999 |
+   | rect_224x278 (one shape; HCC cropped instead) | 0.9995 [0.998, 1.000] | 0.992 |
+   | reflect_square (whole frame, reflection-padded) | 1.000 | 0.9995 |
+   | corners (four 32×32 corner patches) | 0.9996 [0.998, 1.000] | 0.998 |
+   | near-black top corners only (no tissue) | 0.880 [0.811, 0.937] | — |
 
-   Shape alone classifies every Validation patient, and removing it
-   (`fixed_shape`) lowers AUC to 0.964, so native aspect does not pass the
-   decision rule. `fixed_shape` is the candidate base but is not adopted yet:
-   the drop may partly come from the windows showing only part of each
-   Hemangioma frame, and a device fingerprint may remain. One re-encode does
-   not erase the original compression, so `jpeg_q50` does not clear it either.
-   The final Test evaluation will be notebook 07.
+   - **Shape alone** classifies every Validation patient.
+   - **The `fixed_shape` drop comes from cropping, not from removing shape.**
+     `fixed_shape` is the only variant that drops (paired ΔAUC 0.032
+     [0.010, 0.060]). `rect_224x278` also gives every input one shape but
+     crops HCC instead of Hemangioma, and it does not drop.
+   - **Regions with no anatomy still separate the classes:** corner patches
+     give AUC 0.9996, and near-black background alone gives 0.880. That is an
+     acquisition or export fingerprint.
+   - **The dataset has no device or date field.** Every HCC image is 512×512
+     (JPG or PNG); every Hemangioma image is JPG in one of 16 other sizes.
+   - **No preprocessing tested here removes the class signal**, so
+     Validation scores on SMC-LUD alone cannot show that a model recognizes
+     the lesion. This needs external data with both classes from the same
+     devices, or must be stated as a limit of the study.
+   - One JPEG re-encode changes nothing measurable (ΔAUC 0.004
+     [−0.002, 0.016]), but it cannot erase the original compression either.
+
+   Final Test evaluation, when it happens, will be notebook 07.
 
 Why the shape matters: the earlier letterbox pipeline (kept in
 `letterbox.py` for reference) padded every Hemangioma image with black bars
