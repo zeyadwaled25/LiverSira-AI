@@ -148,8 +148,11 @@ Waiting, not implemented, or without recorded results:
 - ⏳ Phase 9 deferred items: PDF ingestion, OCR, end-to-end PDF evaluation
   and the human-review workflow. The pipeline gives no segments, attenuation
   or diameter until a new candidate passes its own registered evaluation.
-- ❌ The canonical native-aspect CV pipeline has **no recorded results yet** (see
-  [CV workflow](#cv-workflow)).
+- ⏳ CV native-aspect ResNet18 baseline: one run on Train and Validation
+  (seed 42, frozen backbone), patient-level Validation accuracy 0.933. The
+  first shortcut audit found that image shape alone separates the classes,
+  so native aspect is not the final preprocessing; follow-up checks are open
+  (see [CV workflow](#cv-workflow)).
 - ❌ There is no CV evaluation pipeline and no CV evaluation on Test.
 - ❌ There is no API, service or user interface in this repository.
 
@@ -182,6 +185,20 @@ Sources: [`parser_v1_1/test_evaluation.md`](results/nlp/parser_v1_1/test_evaluat
 Source: [`phase8/validation_rescored.md`](results/nlp/phase8/validation_rescored.md).
 Which system extracts each field was decided by the single Phase 8 run
 ([report](docs/nlp/phase8_report.md)).
+
+**CV native-aspect baseline on Validation (149 patients, 629 images, development data):**
+
+| Metric | Patient-level | Image-level |
+|---|---|---|
+| Accuracy | 0.933 [0.881, 0.963] (139/149) | 0.905 |
+| HCC sensitivity | 0.940 [0.868, 0.974] (79/84) | 0.931 |
+| Specificity | 0.923 [0.832, 0.967] (60/65) | 0.875 |
+| ROC-AUC | 0.987 | 0.970 |
+
+Source: [`05_baseline_training.ipynb`](notebooks/cv/05_baseline_training.ipynb)
+(ResNet18, frozen backbone, seed 42, best epoch 15 of 15, Wilson intervals).
+Image shape alone separates the two classes on this data, so these numbers
+do not show that the model learned the lesion; see [CV workflow](#cv-workflow).
 
 ## Structure
 
@@ -305,8 +322,32 @@ The CV side rests on two ideas: **split by patient, never by image**, and
 2. **Native-aspect preprocessing** (`liversira_ai.cv.data.preprocessing`):
    the shorter side is resized to 224 and solid black edge strips are
    trimmed, with no padding, crop or stretching.
-3. **ResNet18 baseline** (notebook 05) on Train and Validation only. It has
-   **no recorded results yet**.
+3. **ResNet18 baseline** (notebook 05) on Train and Validation only: frozen
+   ImageNet backbone, a trained two-class head, patient-balanced loss, and
+   patient probability = mean of that patient's image probabilities. One run
+   (seed 42) reached patient-level Validation accuracy 0.933
+   ([Key results](#key-results)). The weights stay in the gitignored
+   `models/cv/baseline_native_aspect_no_padding_v1/resnet18_best.pt`.
+4. **Shortcut audit** ([`06_shortcut_probes.ipynb`](notebooks/cv/06_shortcut_probes.ipynb),
+   `liversira_ai.cv.shortcut_probes`). The backbone is frozen at ImageNet
+   weights, so its features are cached once per input variant and each probe
+   is a logistic head. Patient-level Validation AUC:
+
+   | Variant | AUC [95% CI] | Train 5-fold CV AUC |
+   |---|---|---|
+   | native | 0.996 [0.988, 1.000] | 0.999 |
+   | shape_only (blank image, native H×W) | 1.000 | 0.999 |
+   | fixed_shape (224×224 windows) | 0.964 [0.934, 0.986] | 0.964 |
+   | jpeg_q50 (one JPEG re-encode) | 0.991 [0.974, 1.000] | 0.998 |
+   | letterbox | 1.000 | 0.999 |
+
+   Shape alone classifies every Validation patient, and removing it
+   (`fixed_shape`) lowers AUC to 0.964, so native aspect does not pass the
+   decision rule. `fixed_shape` is the candidate base but is not adopted yet:
+   the drop may partly come from the windows showing only part of each
+   Hemangioma frame, and a device fingerprint may remain. One re-encode does
+   not erase the original compression, so `jpeg_q50` does not clear it either.
+   The final Test evaluation will be notebook 07.
 
 Why the shape matters: the earlier letterbox pipeline (kept in
 `letterbox.py` for reference) padded every Hemangioma image with black bars
@@ -314,6 +355,9 @@ and no HCC image, because only the HCC images are square. A model could
 learn the padding instead of the lesion, so its historical ResNet18 numbers
 are not evidence of lesion recognition. No CV model has been evaluated on
 Test.
+
+[`results/cv/preprocessing_report.md`](results/cv/preprocessing_report.md)
+describes that legacy letterbox pipeline, not the current native-aspect one.
 
 ## Tests
 
