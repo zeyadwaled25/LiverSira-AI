@@ -148,12 +148,12 @@ Waiting, not implemented, or without recorded results:
 - ⏳ Phase 9 deferred items: PDF ingestion, OCR, end-to-end PDF evaluation
   and the human-review workflow. The pipeline gives no segments, attenuation
   or diameter until a new candidate passes its own registered evaluation.
-- ⏳ CV native-aspect ResNet18 baseline: one run on Train and Validation
-  (seed 42, frozen backbone), patient-level Validation accuracy 0.933. The
-  shortcut audit found that image shape alone, and even black background
-  with no tissue, separates the classes; no preprocessing tested removes
-  this, so it is a dataset-level confound (see [CV workflow](#cv-workflow)).
-- ❌ There is no CV evaluation pipeline and no CV evaluation on Test.
+- ✅ CV on SMC-LUD is closed and documented: patient-level split,
+  preprocessing v1, a ResNet18 baseline, a shortcut audit, and a
+  lesion-vs-tissue comparison. **SMC-LUD alone cannot show that a model
+  learns the lesion** (see [CV conclusion](#cv-conclusion)).
+- ❌ No CV model has been evaluated on Test, by decision: Test stays closed
+  until a next step is chosen.
 - ❌ There is no API, service or user interface in this repository.
 
 ## Key results
@@ -198,7 +198,24 @@ Which system extracts each field was decided by the single Phase 8 run
 Source: [`05_baseline_training.ipynb`](notebooks/cv/05_baseline_training.ipynb)
 (ResNet18, frozen backbone, seed 42, best epoch 15 of 15, Wilson intervals).
 Image shape alone separates the two classes on this data, so these numbers
-do not show that the model learned the lesion; see [CV workflow](#cv-workflow).
+do not show that the model learned the lesion; see [CV conclusion](#cv-conclusion).
+
+### CV conclusion
+
+What each input reaches (patient-level AUC, development data only):
+
+| Input | AUC | What it shows |
+|---|---|---|
+| Whole frame | 0.996 (linear probe, Validation) | Mostly a source fingerprint: a blank image of the same size, or the frame's corners alone, reach 1.000 and 0.9996 |
+| Lesion region (inside the calipers) | about 0.89 (trained, Train 5-fold CV) | |
+| Ordinary tissue from the same frames, no lesion | about 0.90 (trained, Train 5-fold CV) | As good as the lesion |
+
+Tissue that never shows the lesion separates HCC from Hemangioma as well as
+the lesion does. That signal may be real liver disease or an acquisition
+fingerprint, and SMC-LUD cannot tell them apart. **SMC-LUD alone therefore
+cannot show that a model learns the lesion.** No further shortcut
+experiments are planned on it, and Test has not been opened. Showing lesion
+learning needs other data, ideally both classes from the same devices.
 
 ## Structure
 
