@@ -1,6 +1,6 @@
 # Model card: SMC-LUD HCC vs Hemangioma, full image (`square_layer4_rrc`) — DRAFT
 
-Status: **draft, 1 December 2026.** Training and calibration are done. The Test evaluation (notebook 10) has not been run, so this card has no held-out performance yet.
+Status: **draft, 1 December 2026.** Training and calibration are done, and the model is frozen. The Test evaluation (notebook 10) has not been run yet.
 
 ## What it is
 
@@ -15,15 +15,22 @@ Status: **draft, 1 December 2026.** Training and calibration are done. The Test 
 2. Resize to exactly 224 × 224 (stretched, with no crop or padding) and apply ImageNet normalization.
 3. For each seed, compute the margin = logit(HCC) − logit(Hemangioma).
 4. Compute P(HCC) = the mean over the 3 seeds of `sigmoid(margin / T)`, with **T = 0.901**.
-5. Predict **HCC when P(HCC) ≥ 0.243**. The threshold was set for HCC sensitivity ≥ 95% at patient level. For several images of one patient, average P(HCC) first.
+5. Predict **HCC when P(HCC) ≥ 0.362**: the image threshold, used by the app, which scores one uploaded image. It was set on Validation images with this rule: HCC sensitivity ≥ 95%, then the highest specificity, then the higher sensitivity on a tie, midway between two scores. A patient threshold, **0.243**, was set with the same rule on the patient mean of the image probabilities and is kept for reporting only.
 
-Checkpoints (`models/cv/square_layer4_rrc/`, not in git), SHA-256:
+## Frozen model (recorded before Test was loaded)
 
-| file | SHA-256 |
+- **Commit:** `cf55862` ("Freeze the C2 model: checkpoints, temperature and both thresholds"). The checkpoints are stored with Git LFS.
+- T and the thresholds are read from `calibration.json`: `temperature` 0.900821, `thresholds.image` 0.36177550517959856, `thresholds.patient` 0.24291346058696378, `app_threshold` "image".
+
+| file (`models/cv/square_layer4_rrc/`) | SHA-256 |
 |---|---|
 | seed0.pt | `28114d035dd31888661b7b508ec335a081bc80b0e206c787e3c507dafbec9dc5` |
 | seed1.pt | `aac9fe32bbeccda057bd9c43fb42f4b2fc228add7c78924ffb8fac43f791af95` |
 | seed2.pt | `f495eed6bba7fd36eeac7c87e550ab996241fa97aa73d9a7c8dac586d66ae96b` |
+| calibration.json | `006b48fdb250d50680c3b13de4674e26f0e694acc811f787b708ea8f9e15af0b` |
+| config.yaml | `f1dd7db40ba20a8ab1beaca568baa17c007593fe6957a311fbdb5889c5bdbb5f` |
+
+Notebook 10 checks these hashes before it opens Test and stops if any differs.
 
 ## Data
 
@@ -45,21 +52,23 @@ It is a single public dataset, and the source and acquisition protocol are the s
 - **Selection between configurations:** there was a mandatory aspect-swap gate (fewer than 10% of Validation images flip), then the lowest CV log loss. Of the five configurations audited, this was the only one to pass the gate.
 - **Calibration:** temperature scaling on Validation (patient log loss). The threshold was also set on Validation.
 
-## Performance (Validation, in-sample for T and the threshold)
+## Performance (Validation, in-sample for T and the thresholds)
 
 | | value |
 |---|---|
 | Patient AUC (ensemble, T = 1) | 0.9995 [0.997, 1.000] |
 | Patient log loss / ECE (T = 0.901) | 0.088 / 0.052 |
-| Patient HCC sensitivity at 0.243 | 83/84 = 98.8% [96.2%, 100%] |
-| Patient specificity at 0.243 | 65/65 = 100% (with 0 errors, the one-sided 95% lower bound is about 95.4%) |
-| Image HCC sensitivity / specificity at 0.243 | 97.6% / 98.7% |
+| **Image threshold 0.362, on images: HCC sensitivity / specificity** | **321/332 = 96.7% [93.5%, 99.2%] / 295/297 = 99.3% [98.3%, 100%]** |
+| Image threshold 0.362, on patients | 82/84 = 97.6% / 65/65 = 100% |
+| Patient threshold 0.243, on patients | 83/84 = 98.8% [96.2%, 100%] / 65/65 = 100% |
 
-These numbers are optimistic:
-- The threshold sits in a narrow gap: the highest Hemangioma patient is at 0.205 and the lowest HCC patient above the threshold is at 0.281.
-- Both T and the threshold were fitted on these same 149 patients.
+- Intervals are 95% bootstraps that resample patients.
+- With 0 false positives in 65 patients, the one-sided 95% lower bound for patient specificity is about 95.4%.
+- These numbers are optimistic, because T and both thresholds were fitted on these same 149 patients.
 
-**Test results: pending (notebook 10).**
+## Test results
+
+Pending: notebook 10 runs once, with the frozen model above.
 
 ## Known limitations: read before any use
 
@@ -81,7 +90,7 @@ These numbers are optimistic:
    - All results come from SMC-LUD, a single source.
    - On images from another hospital, scanner or protocol, performance is unknown and may collapse, because limitations 1–2 indicate that the model relies on source features.
 5. **It is a two-class model.** A normal liver, metastasis, cyst, FNH or any other lesion still gets an HCC-or-Hemangioma answer.
-6. **The image-level and patient-level operating points differ.** The threshold was set at patient level (mean over a patient's images). The app scores one image, where Validation sensitivity is 97.6% rather than 98.8%.
+6. **The app scores one image.** Its threshold (0.362) was set on single images. Averaging several images of one patient is more accurate on Validation (98.8% against 96.7% sensitivity), but the app does not do it.
 
 ## Intended use
 
@@ -89,6 +98,6 @@ Research and demonstration within the LiverSira AI graduation project only. **It
 
 ## Provenance
 
-- **Training commit:** `2f8e049` (the checkpoints record their own commit).
+- **Training commit:** `2f8e049` (the checkpoints record their own commit). **Frozen model:** `cf55862`.
 - **Calibration:** `models/cv/square_layer4_rrc/calibration.json`.
 - **Test split:** not loaded for training, selection or calibration.
