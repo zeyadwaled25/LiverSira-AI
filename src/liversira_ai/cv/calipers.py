@@ -208,3 +208,27 @@ def dhash(image, size=16):
     """Difference hash of a grayscale thumbnail, as a bool array of size*size bits."""
     gray = np.asarray(image.convert("L").resize((size + 1, size), Image.Resampling.BILINEAR), dtype=np.int16)
     return (gray[:, 1:] > gray[:, :-1]).ravel()
+
+
+def true_marks(caliper, clean, threshold=40):
+    """Mark centres from a caliper frame and its clean twin: the cross-sized blobs where they differ."""
+    changed = np.abs(np.asarray(caliper, np.int16) - np.asarray(clean, np.int16)).max(2) > threshold
+    labelled, _ = ndimage.label(ndimage.binary_dilation(changed, iterations=2), structure=np.ones((3, 3)))
+    marks = []
+    for sl in ndimage.find_objects(labelled):
+        h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+        if 5 <= h <= 30 and 5 <= w <= 30 and 0.5 <= h / w <= 2:  # cross-sized, not measurement text
+            marks.append(((sl[0].start + sl[0].stop) / 2, (sl[1].start + sl[1].stop) / 2))
+    return marks
+
+
+def clean_twin(caliper, cleans, max_changed=0.005, threshold=40):
+    """Index of the same-shape clean frame that differs from ``caliper`` in at most ``max_changed`` of pixels, or None."""
+    caliper = np.asarray(caliper, np.int16)
+    best, best_changed = None, max_changed
+    for i, clean in enumerate(cleans):
+        if clean.shape == caliper.shape:
+            changed = (np.abs(caliper - np.asarray(clean, np.int16)).max(2) > threshold).mean()
+            if changed <= best_changed:
+                best, best_changed = i, changed
+    return best
