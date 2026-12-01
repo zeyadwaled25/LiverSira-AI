@@ -1,0 +1,67 @@
+{
+  "name": "square_layer4_rrc",
+  "epochs": 23,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "val_patient_per_seed": {
+    "0": {
+      "roc_auc": 0.9974358974358974,
+      "loss": 0.2569180806084795,
+      "accuracy": 0.9060402684563759,
+      "hcc_sensitivity": 0.8333333333333334,
+      "specificity": 1.0
+    },
+    "1": {
+      "roc_auc": 0.9998168498168498,
+      "loss": 0.08101357592629907,
+      "accuracy": 0.9664429530201343,
+      "hcc_sensitivity": 0.9404761904761905,
+      "specificity": 1.0
+    },
+    "2": {
+      "roc_auc": 0.9987179487179487,
+      "loss": 0.04437726643763453,
+      "accuracy": 0.9932885906040269,
+      "hcc_sensitivity": 0.9880952380952381,
+      "specificity": 1.0
+    }
+  },
+  "val_patient_ensemble": {
+    "accuracy": 0.9731543624161074,
+    "balanced_accuracy": 0.9761904761904762,
+    "hcc_sensitivity": 0.9523809523809523,
+    "specificity": 1.0,
+    "precision": 1.0,
+    "f1": 0.975609756097561,
+    "roc_auc": 0.9994505494505495,
+    "pr_auc": 0.9995894909688012,
+    "tp": 80,
+    "fn": 4,
+    "fp": 0,
+    "tn": 65,
+    "confusion_matrix": [
+      [
+        80,
+        4
+      ],
+      [
+        0,
+        65
+      ]
+    ],
+    "loss": 0.08799920517917904,
+    "auc_ci": [
+      0.9974719201283652,
+      1.0
+    ],
+    "accuracy_ci": [
+      0.9463087248322147,
+      0.9932885906040269
+    ],
+    "image_auc": 0.998549754573851
+  },
+  "test_loaded": false
+}

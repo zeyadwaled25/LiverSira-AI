@@ -1,7 +1,6 @@
 # Text files are stored and checked out with LF on every platform, so the
 # Phase 8 freeze hashes do not change with core.autocrlf (Windows).
 * text=auto eol=lf
-
 # Binary: never converted.
 *.safetensors binary
 *.bin binary
@@ -23,3 +22,4 @@
 *.xlsx binary
 *.docx binary
 *.pptx binary
+models/cv/square_layer4_rrc/*.pt filter=lfs diff=lfs merge=lfs -text

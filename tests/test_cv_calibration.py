@@ -39,3 +39,16 @@ def test_patient_mean_and_ece() -> None:
     assert np.allclose(p, [0.3, 0.9]) and list(y) == [0, 1]
     ece, table = expected_calibration_error(np.array([0.9, 0.9, 0.1, 0.1]), np.array([1, 1, 0, 0]))
     assert np.isclose(ece, 0.1) and table["count"].sum() == 4
+
+
+def test_binary_metrics_and_patient_intervals() -> None:
+    from liversira_ai.cv.evaluation import binary_metrics, with_intervals
+
+    m = binary_metrics([0.9, 0.6, 0.4, 0.1], [1, 0, 1, 0], 0.5)
+    assert (m["tp"], m["fn"], m["fp"], m["tn"]) == (1, 1, 1, 1) and m["ppv"] == 0.5 and m["auc"] == 0.75
+    p, y = np.array([0.9, 0.8, 0.2, 0.1, 0.7, 0.3]), np.array([1, 1, 0, 0, 1, 0])
+    patients = np.array(["a", "a", "b", "b", "c", "d"])
+    image = with_intervals(p, y, patients, 0.5, "image", n_boot=50)
+    patient = with_intervals(p, y, patients, 0.5, "patient", n_boot=50)
+    assert image["n"] == 6 and patient["n"] == 4
+    assert image["sensitivity"] == 1.0 and image["sensitivity_ci"] == [1.0, 1.0]
