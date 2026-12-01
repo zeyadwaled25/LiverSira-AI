@@ -1,6 +1,8 @@
 # Model card: SMC-LUD HCC vs Hemangioma, full image (`square_layer4_rrc`) — DRAFT
 
-Status: **draft, 1 December 2026.** Training and calibration are done, and the model is frozen. The Test evaluation (notebook 10) has not been run yet.
+Status: **draft, 1 December 2026.** Training and calibration are done, the model is frozen, and the single Test evaluation (notebook 10) has been run.
+
+> **The model failed the aspect-ratio acceptance test on Test: 11.3% of Test images change class under the aspect swap, above the 10% gate.** It passed that gate on Validation (8.3%), which is how it was selected. It is reported as it is; nothing was changed after the Test run.
 
 ## What it is
 
@@ -66,18 +68,37 @@ It is a single public dataset, and the source and acquisition protocol are the s
 - With 0 false positives in 65 patients, the one-sided 95% lower bound for patient specificity is about 95.4%.
 - These numbers are optimistic, because T and both thresholds were fitted on these same 149 patients.
 
-## Test results
+## Test results (single run, 1 December 2026)
 
-Pending: notebook 10 runs once, with the frozen model above.
+[Notebook 10](../../notebooks/cv/10_test_evaluation.ipynb) ran once with the frozen model; the hashes matched. Nothing was changed after the run. Full output: [`results/cv/test_results.json`](../../results/cv/test_results.json).
+
+Test: 257 images, 74 patients (HCC 127 / 42, Hemangioma 130 / 32).
+
+| | value |
+|---|---|
+| **Image level, app threshold 0.362 (primary): HCC sensitivity** | **122/127 = 96.1% [90.8%, 100%]** |
+| **Image level: specificity** | **128/130 = 98.5% [96.9%, 100%]** |
+| Image level: accuracy / PPV / NPV / AUC | 97.3% [94.6%, 99.6%] / 98.4% / 96.2% / 0.998 [0.995, 1.000] |
+| Image log loss / ECE | 0.079 / 0.041 |
+| Patient level, threshold 0.243 | 42/42 HCC, 32/32 Hemangioma, AUC 1.000 |
+| Aspect swap, images flipped (0.5 uncalibrated: the gate's definition) | **11.3%**: above the 10% gate (Validation 8.3%) |
+| Aspect swap, images flipped at the app threshold | 12.1% |
+| Four 32 × 32 corners only, patient AUC | **0.973** [0.938, 0.995] |
+
+- The primary result matches Validation (96.7% / 99.3%). The 95% HCC sensitivity target is met as a point estimate, but its interval reaches down to 90.8%.
+- **Patient-level 100%:** with 0 errors, the one-sided 95% lower bounds are about 92.9% sensitivity and 90.6% specificity.
+- **The model fails the aspect-ratio acceptance test on Test: 11.3% of images flip, above the 10% gate.** It passed narrowly on Validation (8.3%).
+- **The corners still carry the class.** Test comes from the same source as Train and Validation, so its high scores do not rule out source recognition (limitations 1–2).
 
 ## Known limitations: read before any use
 
-1. **The aspect-swap test passed only narrowly.**
+1. **The aspect-swap test passed narrowly on Validation and failed on Test.**
    - In this test, each HCC frame is cropped to the Hemangioma median aspect ratio and each Hemangioma frame to a square.
    - The ensemble's prediction then changes on **8.3%** of Validation images, under the 10% gate.
    - Two of the three seeds alone change on **12.9%** and would fail; the third changes on 8.0%.
+   - **On Test the ensemble flips 11.3% of images, above the gate.** The narrow Validation pass did not hold.
    - Frame shape still carries part of the decision.
-2. **The four 32 × 32 image corners alone separate the classes with patient AUC 0.989.**
+2. **The four 32 × 32 image corners alone separate the classes with patient AUC 0.989 on Validation and 0.973 on Test.**
    - The corners contain no lesion, so the model can identify the class from the image frame (the scanner and acquisition fingerprint), not from the lesion.
    - This is the highest corner score of every model tested; removing the aspect cue did not remove the fingerprint.
    - The Validation AUC therefore cannot be read as evidence that the model recognizes HCC or Hemangioma tissue.
