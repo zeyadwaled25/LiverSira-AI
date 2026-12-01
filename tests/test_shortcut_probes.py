@@ -113,3 +113,5 @@ def test_cache_round_trip_without_pickle(tmp_path, monkeypatch) -> None:
 
     with pytest.raises(ValueError, match="other images"):
         cached_features(frame.iloc[::-1], "native", tmp_path, "cpu")
+    with pytest.raises(ValueError, match="black_clamp"):
+        cached_features(frame, "native", tmp_path, "cpu", black_clamp=10)

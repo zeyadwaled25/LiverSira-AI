@@ -37,7 +37,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
-from PIL import Image, ImageOps
+from PIL import Image
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold
@@ -47,7 +47,9 @@ from torchvision.models import ResNet18_Weights, resnet18
 
 from liversira_ai.cv.data.letterbox import legacy_black_letterbox
 from liversira_ai.cv.data.preprocessing import (
+    BLACK_CLAMP,
     image_to_normalized_tensor,
+    load_rgb,
     preprocess_image,
     trim_uniform_black_border,
 )
@@ -74,9 +76,8 @@ def window_offsets(long_side, window=WINDOW, max_stride=WINDOW // 2):
     return [round(i * (long_side - window) / (k - 1)) for i in range(k)]
 
 
-def _trimmed(path):
-    with Image.open(path) as opened:
-        trimmed, _ = trim_uniform_black_border(opened)
+def _trimmed(path, black_clamp):
+    trimmed, _ = trim_uniform_black_border(load_rgb(path, black_clamp))
     return trimmed
 
 
@@ -85,37 +86,39 @@ def _resize(image, scale):
     return image.resize(size, resample=Image.Resampling.BILINEAR)
 
 
-def variant_tensors(path, variant):
-    """Normalized CHW network inputs for one image (several for fixed_shape)."""
+def variant_tensors(path, variant, black_clamp=BLACK_CLAMP):
+    """Normalized CHW network inputs for one image (several for fixed_shape).
+
+    ``black_clamp`` is passed to the preprocessing: 10 is v1, 0 is v0.
+    """
     if variant.startswith("jpeg_q"):
-        with Image.open(path) as opened:
-            image = ImageOps.exif_transpose(opened).convert("RGB")
+        image = load_rgb(path, black_clamp=0)  # re-encode the original pixels
         buffer = io.BytesIO()
         image.save(buffer, format="JPEG", quality=int(variant[len("jpeg_q"):]))
         buffer.seek(0)
         with Image.open(buffer) as reencoded:
-            image, _ = preprocess_image(reencoded)
+            image, _ = preprocess_image(reencoded, black_clamp=black_clamp)
         return [image_to_normalized_tensor(image)]
 
     if variant == "letterbox":
-        boxed, _ = legacy_black_letterbox(_trimmed(path), target=WINDOW)
+        boxed, _ = legacy_black_letterbox(_trimmed(path, black_clamp), target=WINDOW)
         return [image_to_normalized_tensor(boxed)]
 
     if variant == "rect_224x278":
-        trimmed = _trimmed(path)
+        trimmed = _trimmed(path, black_clamp)
         height, width = RECT
         cover = _resize(trimmed, max(height / trimmed.height, width / trimmed.width))
         left, top = (cover.width - width) // 2, (cover.height - height) // 2
         return [image_to_normalized_tensor(cover.crop((left, top, left + width, top + height)))]
 
     if variant == "reflect_square":
-        trimmed = _trimmed(path)
+        trimmed = _trimmed(path, black_clamp)
         tensor = image_to_normalized_tensor(_resize(trimmed, WINDOW / max(trimmed.size)))
         pad_h, pad_w = WINDOW - tensor.shape[1], WINDOW - tensor.shape[2]
         padding = (pad_w // 2, pad_w - pad_w // 2, pad_h // 2, pad_h - pad_h // 2)
         return [torch.nn.functional.pad(tensor.unsqueeze(0), padding, mode="reflect")[0]]
 
-    image, _ = preprocess_image(path)
+    image, _ = preprocess_image(path, black_clamp=black_clamp)
     if variant == "native":
         return [image_to_normalized_tensor(image)]
     if variant == "shape_only":
@@ -141,12 +144,12 @@ def build_backbone(device):
 
 
 @torch.no_grad()
-def extract_features(paths, variant, device, progress=None):
+def extract_features(paths, variant, device, progress=None, black_clamp=BLACK_CLAMP):
     """GAP features per input; ``image_index`` maps each row to its position in ``paths``."""
     model = build_backbone(device)
     features, image_index, shapes = [], [], []
     for i, path in enumerate(progress(paths) if progress else paths):
-        tensors = variant_tensors(path, variant)
+        tensors = variant_tensors(path, variant, black_clamp)
         batch = torch.stack(tensors).to(device)  # windows share one shape
         features.append(model(batch).cpu().numpy())
         image_index.extend([i] * len(tensors))
@@ -158,7 +161,7 @@ def extract_features(paths, variant, device, progress=None):
     )
 
 
-def cached_features(frame, variant, cache_dir, device, progress=None):
+def cached_features(frame, variant, cache_dir, device, progress=None, black_clamp=BLACK_CLAMP):
     """Load ``{variant}.npz`` from ``cache_dir`` or build it. ``frame`` needs ``path`` and ``destination_rel_path``."""
     cache_path = Path(cache_dir) / f"{variant}.npz"
     keys = frame["destination_rel_path"].to_numpy(dtype=str)  # str, not object: loads without pickle
@@ -166,14 +169,17 @@ def cached_features(frame, variant, cache_dir, device, progress=None):
         data = np.load(cache_path, allow_pickle=False)
         if not np.array_equal(data["keys"], keys):
             raise ValueError(f"{cache_path} was built for other images; delete it to rebuild.")
+        if "black_clamp" not in data or int(data["black_clamp"]) != black_clamp:
+            raise ValueError(f"{cache_path} was built with another black_clamp; use another cache_dir.")
         return data["features"], data["image_index"], data["shapes"]
 
     features, image_index, shapes = extract_features(
-        frame["path"].tolist(), variant, device, progress=progress
+        frame["path"].tolist(), variant, device, progress=progress, black_clamp=black_clamp
     )
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
-        cache_path, features=features, image_index=image_index, shapes=shapes, keys=keys
+        cache_path, features=features, image_index=image_index, shapes=shapes, keys=keys,
+        black_clamp=black_clamp,
     )
     return features, image_index, shapes
 

@@ -319,9 +319,10 @@ The CV side rests on two ideas: **split by patient, never by image**, and
    truth. `scripts/cv/materialize_cv_split.py` copies the images into the
    split and checks every file against its checksum; the originals are never
    moved or modified.
-2. **Native-aspect preprocessing** (`liversira_ai.cv.data.preprocessing`):
-   the shorter side is resized to 224 and solid black edge strips are
-   trimmed, with no padding, crop or stretching.
+2. **Native-aspect preprocessing, frozen as v1**
+   (`liversira_ai.cv.data.preprocessing`): the shorter side is resized to 224
+   and solid black edge strips are trimmed, with no padding, crop or
+   stretching. The audit below lists the shortcuts it leaves in place.
 3. **ResNet18 baseline** (notebook 05) on Train and Validation only: frozen
    ImageNet backbone, a trained two-class head, patient-balanced loss, and
    patient probability = mean of that patient's image probabilities. One run
@@ -368,6 +369,16 @@ The CV side rests on two ideas: **split by patient, never by image**, and
      devices, or must be stated as a limit of the study.
    - One JPEG re-encode changes nothing measurable (ΔAUC 0.004
      [−0.002, 0.016]), but it cannot erase the original compression either.
+
+   **Known shortcuts that remain in preprocessing v1:**
+
+   | Shortcut | Evidence (patient-level Validation AUC) | Removed by preprocessing? |
+   |---|---|---|
+   | Frame shape (HCC square, Hemangioma not) | blank image of the same size: 1.000 | No; one-shape variants keep the signal |
+   | Frame content outside the anatomy (corners, framing) | four 32×32 corners: 0.9996 | No |
+   | Small marks in black background (HCC only) | near-black top corners: 0.880 | No; a black clamp gave 0.858 and was rejected |
+   | File format (HCC 57% PNG in Train, Hemangioma all JPG) and JPEG tables | one re-encode: ΔAUC 0.004 [−0.002, 0.016] | Not measurable with this test |
+   | Diagnosis route (HCC pathology, Hemangioma imaging) | dataset description | No; needs other data |
 
    Final Test evaluation, when it happens, will be notebook 07.
 
