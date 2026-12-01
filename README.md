@@ -380,7 +380,22 @@ The CV side rests on two ideas: **split by patient, never by image**, and
    | File format (HCC 57% PNG in Train, Hemangioma all JPG) and JPEG tables | one re-encode: ΔAUC 0.004 [−0.002, 0.016] | Not measurable with this test |
    | Diagnosis route (HCC pathology, Hemangioma imaging) | dataset description | No; needs other data |
 
-   Final Test evaluation, when it happens, will be notebook 07.
+5. **Caliper feasibility** ([`07_caliper_feasibility.ipynb`](notebooks/cv/07_caliper_feasibility.ipynb),
+   `liversira_ai.cv.calipers`). Could the radiologists' caliper marks give
+   lesion crops without the frame shortcuts? No model is trained. The marks
+   are detected with one rule for both classes; the detector matches the
+   true box (IoU ≥ 0.5) in 94% of Hemangioma frames that have a clean twin.
+   The gate **fails**:
+   - Patches around the repainted marks still separate the classes
+     (AUC 0.987), so the marks and their removal are a new class cue.
+   - On the same frames, lesion crops separate the classes no better than
+     tissue crops from elsewhere in the frame (ΔAUC 0.007 [−0.13, 0.148]).
+   - No frame of the 269 patients outside the split is a near-duplicate of
+     a Train, Validation or Test frame; they stay unused.
+6. **Training code** now lives in `liversira_ai.cv.training` (moved from
+   notebook 05, which stays as the record of the first run).
+
+   Final Test evaluation, when it happens, will be the last CV notebook.
 
 Why the shape matters: the earlier letterbox pipeline (kept in
 `letterbox.py` for reference) padded every Hemangioma image with black bars
