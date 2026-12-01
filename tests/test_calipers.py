@@ -86,3 +86,26 @@ def test_colored_fraction_and_dhash() -> None:
     other = Image.fromarray((128 + 100 * np.cos(xx / 15) * np.sin(yy / 40)).astype(np.uint8))
     assert (dhash(smooth) != dhash(smooth.resize((130, 100)))).sum() <= 10  # same picture, other size
     assert (dhash(smooth) != dhash(other)).sum() > 60
+
+
+def test_inner_box_keeps_marks_out() -> None:
+    from liversira_ai.cv.calipers import inner_box
+
+    marks = [(100, 60), (100, 160)]  # 100 px apart, horizontal
+    top, left, bottom, right = inner_box(marks, fraction=0.7, clearance=10)
+    assert bottom - top == pytest.approx(70) and (left + right) / 2 == 110
+    for y, x in marks:
+        assert x <= left - 10 or x >= right + 10  # clear of the crop
+
+    # a short second diameter forces the square to shrink
+    top, left, bottom, right = inner_box(marks + [(80, 110), (120, 110)], clearance=10, min_side=10)
+    assert bottom - top == pytest.approx(20)  # nearest mark 20 px away, minus 10 clearance, both sides
+    assert inner_box(marks + [(80, 110), (120, 110)], clearance=10) is None  # below min_side 32
+    assert inner_box(marks + [(95, 110), (105, 110)], clearance=10) is None  # too small
+    assert inner_box([(0, 0)]) is None
+
+
+def test_tissue_box_with_another_side() -> None:
+    frame = _tissue()
+    other = tissue_box(frame, (20, 20, 120, 120), seed=0, side=40)
+    assert other is not None and other[2] - other[0] == pytest.approx(40)

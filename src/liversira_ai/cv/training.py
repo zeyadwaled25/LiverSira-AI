@@ -28,6 +28,8 @@ from sklearn.metrics import (
 )
 from torchvision.models import ResNet18_Weights, resnet18
 
+from liversira_ai.cv.data.preprocessing import image_to_normalized_tensor
+
 HCC_INDEX = 0
 HEMANGIOMA_INDEX = 1
 
@@ -42,14 +44,40 @@ def set_seed(seed):
     torch.backends.cudnn.benchmark = False
 
 
-def build_model(device, freeze_backbone=True):
-    """ImageNet ResNet18 with a new two-class head; the backbone is frozen by default."""
+def build_model(device, freeze_backbone=True, train_layer4=False):
+    """ImageNet ResNet18 with a new two-class head.
+
+    The backbone is frozen by default; ``train_layer4`` unfreezes its last block.
+    """
     model = resnet18(weights=ResNet18_Weights.DEFAULT)
     if freeze_backbone:
         for parameter in model.parameters():
             parameter.requires_grad = False
+    if train_layer4:
+        for parameter in model.layer4.parameters():
+            parameter.requires_grad = True
     model.fc = nn.Linear(model.fc.in_features, 2)
     return model.to(device)
+
+
+class ImageListDataset(torch.utils.data.Dataset):
+    """In-memory PIL images -> (normalized tensor, label, patient id, weight).
+
+    ``transform`` (PIL -> PIL) runs before ImageNet normalization, e.g. augmentation.
+    """
+
+    def __init__(self, images, labels, patients, weights=None, transform=None):
+        self.images, self.labels, self.patients = list(images), np.asarray(labels), list(patients)
+        self.weights = np.ones(len(self.images), np.float32) if weights is None else np.asarray(weights, np.float32)
+        self.transform = transform
+
+    def __len__(self):
+        return len(self.images)
+
+    def __getitem__(self, i):
+        image = self.transform(self.images[i]) if self.transform else self.images[i]
+        return (image_to_normalized_tensor(image), torch.tensor(int(self.labels[i])), self.patients[i],
+                torch.tensor(float(self.weights[i])))
 
 
 def keep_frozen_batchnorm(model):
@@ -126,19 +154,22 @@ def evaluate(model, loader, device):
         "image": image_metrics,
         "patient": compute_metrics(y, p, loss=patient_loss),
         "patient_predictions": by_patient,
+        "image_probabilities": np.asarray(probabilities_all),  # HCC probability, in loader order
     }
 
 
 def train_classifier(
     model, train_loader, val_loader, device, *,
     learning_rate=1e-4, weight_decay=1e-4, max_epochs=15, patience=4,
-    accumulation_steps=4, seed=42, progress=None,
+    accumulation_steps=4, seed=42, progress=None, select_best=True,
 ):
     """Train with patient-weighted cross-entropy; keep the epoch with the lowest patient Validation log loss.
 
     The train loader yields (images, labels, patient_ids, sample_weights).
     ``progress(iterable, epoch)`` may wrap the batch loop (e.g. tqdm).
-    Returns the best model (loaded), the history and the best Validation result.
+    With ``select_best=False`` it trains exactly ``max_epochs`` and keeps the
+    last epoch: ``val_loader`` is then only scored, never used to choose.
+    Returns the kept model (loaded), the history and its Validation result.
     """
     set_seed(seed)
     trainable = [p for p in model.parameters() if p.requires_grad]
@@ -182,7 +213,7 @@ def train_classifier(
             "val_patient_hcc_sensitivity": patient["hcc_sensitivity"], "val_patient_specificity": patient["specificity"],
             "val_patient_f1": patient["f1"], "val_patient_roc_auc": patient["roc_auc"],
         })
-        if patient["loss"] < best_loss:
+        if not select_best or patient["loss"] < best_loss:
             best_loss, best_epoch, stale = patient["loss"], epoch, 0
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             best_validation = copy.deepcopy(validation)

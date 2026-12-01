@@ -108,6 +108,26 @@ def lesion_box(marks, margin=BOX_MARGIN):
     return (cy - half, cx - half, cy + half, cx + half)
 
 
+def inner_box(marks, fraction=0.7, clearance=MARK_RADIUS, min_side=32):
+    """Square inside the lesion that no mark reaches, or None.
+
+    Centred on the marks' mean, side = ``fraction`` x the largest distance
+    between marks, then shrunk until every mark centre is at least
+    ``clearance`` pixels outside it. Needs 2 to 4 marks; None if the square
+    would be smaller than ``min_side``.
+    """
+    if not 2 <= len(marks) <= 4:
+        return None
+    points = np.asarray(marks, dtype=float)
+    span = max(np.hypot(*(points[i] - points[j])) for i in range(len(points)) for j in range(i + 1, len(points)))
+    centre = points.mean(0)
+    reach = np.abs(points - centre).max(1).min()  # nearest mark, in square (Chebyshev) distance
+    half = min(fraction * span / 2, reach - clearance)
+    if 2 * half < min_side:
+        return None
+    return (centre[0] - half, centre[1] - half, centre[0] + half, centre[1] + half)
+
+
 def remove_marks(rgb, marks, radius=MARK_RADIUS):
     """Repaint mark pixels near each mark from the surrounding tissue.
 
@@ -158,15 +178,16 @@ def crop_resize(rgb, box, size=224):
     return patch.resize((size, size), resample=Image.Resampling.BILINEAR)
 
 
-def tissue_box(rgb, box, seed=0, tries=300):
-    """A box of the same size elsewhere in the frame: inside the fan and clear of the lesion box.
+def tissue_box(rgb, box, seed=0, tries=300, side=None):
+    """A square elsewhere in the frame: inside the fan and clear of ``box``.
 
-    Inside the fan means mean brightness >= 30 and at most 10% near-black
-    pixels. Returns None when no such place exists.
+    ``side`` defaults to the side of ``box``. Inside the fan means mean
+    brightness >= 30 and at most 10% near-black pixels. Returns None when no
+    such place exists.
     """
     rgb = np.asarray(rgb, dtype=np.int16)
     hi = rgb.max(2)
-    side = box[2] - box[0]
+    side = box[2] - box[0] if side is None else side
     rows, cols = hi.shape
     if side >= min(rows, cols):
         return None

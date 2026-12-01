@@ -394,6 +394,21 @@ The CV side rests on two ideas: **split by patient, never by image**, and
      a Train, Validation or Test frame; they stay unused.
 6. **Training code** now lives in `liversira_ai.cv.training` (moved from
    notebook 05, which stays as the record of the first run).
+7. **Lesion vs tissue, trained** ([`08_lesion_vs_tissue.ipynb`](notebooks/cv/08_lesion_vs_tissue.ipynb)).
+   Crops come from inside the lesion, where no mark reaches (1 of 192
+   Hemangioma twin frames has mark pixels in its crop). Two models are
+   trained with the same recipe (layer4 + head, augmentation, 3 seeds) on
+   the same frames: one on lesion crops, one on same-size tissue crops from
+   elsewhere in the frame. Patient-level AUC:
+
+   | | Lesion | Tissue | Lesion − tissue [95% CI] |
+   |---|---|---|---|
+   | Validation (85 patients, epoch chosen on Validation) | 0.956 | 0.893 | 0.063 [0.002, 0.143] |
+   | Train 5-fold CV (301 patients, fixed epochs) | 0.891 | 0.906 | −0.014 [−0.052, 0.022] |
+
+   Tissue that never shows the lesion reaches about 0.90, and the larger,
+   cleaner CV estimate shows no lesion advantage. SMC-LUD cannot show that a
+   classifier uses the lesion.
 
    Final Test evaluation, when it happens, will be the last CV notebook.
 

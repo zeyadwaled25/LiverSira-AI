@@ -67,3 +67,23 @@ def test_evaluate_and_train_on_a_separable_toy() -> None:
     assert result["best_epoch"] == result["history"]["val_patient_log_loss"].idxmin() + 1
     again = evaluate(result["model"], val, "cpu")["patient"]["loss"]
     assert again == pytest.approx(result["best_patient_log_loss"])  # the best state is the one returned
+
+
+def test_fixed_epochs_keep_the_last_state_and_list_dataset() -> None:
+    from PIL import Image
+    from liversira_ai.cv.training import ImageListDataset, build_model
+
+    data = ImageListDataset([Image.new("RGB", (8, 8), (v, v, v)) for v in (10, 200)], [0, 1], ["a", "b"])
+    image, label, patient, weight = data[1]
+    assert image.shape == (3, 8, 8) and int(label) == 1 and patient == "b" and float(weight) == 1.0
+
+    torch.manual_seed(0)
+    model = nn.Linear(4, 2)
+    train = DataLoader(_Toy(seed=0), batch_size=4, shuffle=True)
+    val = DataLoader(_Toy(seed=1), batch_size=4)
+    result = train_classifier(model, train, val, "cpu", learning_rate=0.05, max_epochs=3, patience=1, select_best=False)
+    assert len(result["history"]) == 3 and result["best_epoch"] == 3
+
+    resnet = build_model("cpu", train_layer4=True)
+    trainable = {n.split(".")[0] for n, p in resnet.named_parameters() if p.requires_grad}
+    assert trainable == {"layer4", "fc"}
