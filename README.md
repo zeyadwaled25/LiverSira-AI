@@ -353,8 +353,15 @@ The CV side rests on two ideas: **split by patient, never by image**, and
    - **Regions with no anatomy still separate the classes:** corner patches
      give AUC 0.9996, and near-black background alone gives 0.880. That is an
      acquisition or export fingerprint.
+   - **Black corners differ in their raw values.** 99.8% of Hemangioma black
+     corners are perfectly flat (a single value, 0 or 1). About 10% of HCC
+     black corners carry noise or marks up to about 8 of 255.
    - **The dataset has no device or date field.** Every HCC image is 512×512
      (JPG or PNG); every Hemangioma image is JPG in one of 16 other sizes.
+     The two classes were also confirmed differently: HCC by pathology,
+     Hemangioma by imaging (as described in a
+     [preprint that uses SMC-LUD](https://www.researchsquare.com/article/rs-10755856)).
+     So cases were likely selected through different routes.
    - **No preprocessing tested here removes the class signal**, so
      Validation scores on SMC-LUD alone cannot show that a model recognizes
      the lesion. This needs external data with both classes from the same
