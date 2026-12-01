@@ -1,0 +1,330 @@
+{
+  "split": "test",
+  "temperature": 0.900821,
+  "thresholds": {
+    "image": 0.36177550517959856,
+    "patient": 0.24291346058696378
+  },
+  "operating": {
+    "image @ image threshold (primary)": {
+      "auc": 0.9980617807389461,
+      "sensitivity": 0.9606299212598425,
+      "specificity": 0.9846153846153847,
+      "accuracy": 0.9727626459143969,
+      "balanced_accuracy": 0.9726226529376136,
+      "ppv": 0.9838709677419355,
+      "npv": 0.9624060150375939,
+      "tp": 122,
+      "fn": 5,
+      "fp": 2,
+      "tn": 128,
+      "auc_ci": [
+        0.9946,
+        1.0
+      ],
+      "sensitivity_ci": [
+        0.9084,
+        1.0
+      ],
+      "specificity_ci": [
+        0.9688,
+        1.0
+      ],
+      "accuracy_ci": [
+        0.9464,
+        0.9961
+      ],
+      "balanced_accuracy_ci": [
+        0.9458,
+        0.9962
+      ],
+      "ppv_ci": [
+        0.9552,
+        1.0
+      ],
+      "npv_ci": [
+        0.8913,
+        1.0
+      ],
+      "n": 257
+    },
+    "patient @ patient threshold": {
+      "auc": 1.0,
+      "sensitivity": 1.0,
+      "specificity": 1.0,
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "ppv": 1.0,
+      "npv": 1.0,
+      "tp": 42,
+      "fn": 0,
+      "fp": 0,
+      "tn": 32,
+      "auc_ci": [
+        1.0,
+        1.0
+      ],
+      "sensitivity_ci": [
+        1.0,
+        1.0
+      ],
+      "specificity_ci": [
+        1.0,
+        1.0
+      ],
+      "accuracy_ci": [
+        1.0,
+        1.0
+      ],
+      "balanced_accuracy_ci": [
+        1.0,
+        1.0
+      ],
+      "ppv_ci": [
+        1.0,
+        1.0
+      ],
+      "npv_ci": [
+        1.0,
+        1.0
+      ],
+      "n": 74
+    },
+    "patient @ image threshold": {
+      "auc": 1.0,
+      "sensitivity": 1.0,
+      "specificity": 1.0,
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "ppv": 1.0,
+      "npv": 1.0,
+      "tp": 42,
+      "fn": 0,
+      "fp": 0,
+      "tn": 32,
+      "auc_ci": [
+        1.0,
+        1.0
+      ],
+      "sensitivity_ci": [
+        1.0,
+        1.0
+      ],
+      "specificity_ci": [
+        1.0,
+        1.0
+      ],
+      "accuracy_ci": [
+        1.0,
+        1.0
+      ],
+      "balanced_accuracy_ci": [
+        1.0,
+        1.0
+      ],
+      "ppv_ci": [
+        1.0,
+        1.0
+      ],
+      "npv_ci": [
+        1.0,
+        1.0
+      ],
+      "n": 74
+    }
+  },
+  "losses": {
+    "image_log_loss": 0.07914461536237694,
+    "image_ece": 0.04131617736143677,
+    "patient_log_loss": 0.04877687439923647,
+    "patient_ece": 0.041537144866752605
+  },
+  "shortcuts": {
+    "aspect_swap_flip_image_at_app_threshold": 0.12062256809338522,
+    "aspect_swap_flip_patient_at_patient_threshold": 0.13513513513513514,
+    "aspect_swap_flip_image_at_0.5_uncalibrated (gate definition)": 0.11284046692607004,
+    "aspect_swap_flip_patient_at_0.5_uncalibrated": 0.02702702702702703
+  },
+  "shortcut_aucs": {
+    "aspect_swap": {
+      "image": {
+        "auc": 0.9466384009691096,
+        "sensitivity": 0.8976377952755905,
+        "specificity": 0.8692307692307693,
+        "accuracy": 0.8832684824902723,
+        "balanced_accuracy": 0.8834342822531799,
+        "ppv": 0.8702290076335878,
+        "npv": 0.8968253968253969,
+        "tp": 114,
+        "fn": 13,
+        "fp": 17,
+        "tn": 113,
+        "auc_ci": [
+          0.899,
+          0.9869
+        ],
+        "sensitivity_ci": [
+          0.8037,
+          0.9802
+        ],
+        "specificity_ci": [
+          0.7971,
+          0.9593
+        ],
+        "accuracy_ci": [
+          0.8235,
+          0.945
+        ],
+        "balanced_accuracy_ci": [
+          0.8241,
+          0.9444
+        ],
+        "ppv_ci": [
+          0.7453,
+          0.9697
+        ],
+        "npv_ci": [
+          0.7742,
+          0.9802
+        ],
+        "n": 257
+      },
+      "patient": {
+        "auc": 0.9933035714285714,
+        "sensitivity": 0.9523809523809523,
+        "specificity": 1.0,
+        "accuracy": 0.972972972972973,
+        "balanced_accuracy": 0.9761904761904762,
+        "ppv": 1.0,
+        "npv": 0.9411764705882353,
+        "tp": 40,
+        "fn": 2,
+        "fp": 0,
+        "tn": 32,
+        "auc_ci": [
+          0.9793,
+          1.0
+        ],
+        "sensitivity_ci": [
+          0.8823,
+          1.0
+        ],
+        "specificity_ci": [
+          1.0,
+          1.0
+        ],
+        "accuracy_ci": [
+          0.9324,
+          1.0
+        ],
+        "balanced_accuracy_ci": [
+          0.9412,
+          1.0
+        ],
+        "ppv_ci": [
+          1.0,
+          1.0
+        ],
+        "npv_ci": [
+          0.8529,
+          1.0
+        ],
+        "n": 74
+      }
+    },
+    "corners": {
+      "image": {
+        "auc": 0.973046638400969,
+        "sensitivity": 0.7952755905511811,
+        "specificity": 0.9692307692307692,
+        "accuracy": 0.8832684824902723,
+        "balanced_accuracy": 0.8822531798909752,
+        "ppv": 0.9619047619047619,
+        "npv": 0.8289473684210527,
+        "tp": 101,
+        "fn": 26,
+        "fp": 4,
+        "tn": 126,
+        "auc_ci": [
+          0.9537,
+          0.9869
+        ],
+        "sensitivity_ci": [
+          0.6937,
+          0.8846
+        ],
+        "specificity_ci": [
+          0.9371,
+          0.9929
+        ],
+        "accuracy_ci": [
+          0.8235,
+          0.9321
+        ],
+        "balanced_accuracy_ci": [
+          0.8303,
+          0.9276
+        ],
+        "ppv_ci": [
+          0.9146,
+          0.9921
+        ],
+        "npv_ci": [
+          0.6864,
+          0.9162
+        ],
+        "n": 257
+      },
+      "patient": {
+        "auc": 0.9724702380952381,
+        "sensitivity": 0.8333333333333334,
+        "specificity": 0.96875,
+        "accuracy": 0.8918918918918919,
+        "balanced_accuracy": 0.9010416666666667,
+        "ppv": 0.9722222222222222,
+        "npv": 0.8157894736842105,
+        "tp": 35,
+        "fn": 7,
+        "fp": 1,
+        "tn": 31,
+        "auc_ci": [
+          0.9377,
+          0.9953
+        ],
+        "sensitivity_ci": [
+          0.7187,
+          0.9318
+        ],
+        "specificity_ci": [
+          0.8947,
+          1.0
+        ],
+        "accuracy_ci": [
+          0.8243,
+          0.9595
+        ],
+        "balanced_accuracy_ci": [
+          0.8307,
+          0.9583
+        ],
+        "ppv_ci": [
+          0.9032,
+          1.0
+        ],
+        "npv_ci": [
+          0.6923,
+          0.9259
+        ],
+        "n": 74
+      }
+    }
+  },
+  "commit": "08049285135e38b1be66273cee36fccc643948e6",
+  "frozen_hashes": {
+    "seed0.pt": "28114d035dd31888661b7b508ec335a081bc80b0e206c787e3c507dafbec9dc5",
+    "seed1.pt": "aac9fe32bbeccda057bd9c43fb42f4b2fc228add7c78924ffb8fac43f791af95",
+    "seed2.pt": "f495eed6bba7fd36eeac7c87e550ab996241fa97aa73d9a7c8dac586d66ae96b",
+    "calibration.json": "006b48fdb250d50680c3b13de4674e26f0e694acc811f787b708ea8f9e15af0b",
+    "config.yaml": "f1dd7db40ba20a8ab1beaca568baa17c007593fe6957a311fbdb5889c5bdbb5f"
+  }
+}

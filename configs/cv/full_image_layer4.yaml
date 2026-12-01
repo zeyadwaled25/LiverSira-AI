@@ -1,0 +1,26 @@
+# Experiment B: ResNet18 with layer4 fine-tuned, no augmentation (C adds it).
+# Run: python scripts/cv/train.py configs/cv/full_image_layer4.yaml
+name: full_image_layer4
+
+input:
+  split: patient_split_v1        # data/processed/cv/SMC-LUD/<split>; Train and Validation only
+  preprocessing: v1              # liversira_ai.cv.data.preprocessing: EXIF, RGB, black-border trim
+  resize: native                 # native aspect ratio, short side 224, no padding
+
+model:
+  architecture: resnet18
+  train_layer4: true             # layer4 BatchNorm stays frozen: batches hold one variable-size image
+
+training:
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  accumulation_steps: 4          # batch size is 1 (native aspect, no padding)
+  epochs: cv                     # an integer, or "cv" to choose it on Train with the block below
+  seeds: [0, 1, 2]
+
+epoch_selection:                 # patient-grouped K-fold CV on Train only
+  folds: 5
+  max_epochs: 20
+  seed: 0
+
+augmentation: null              # Train only; experiment C turns it on

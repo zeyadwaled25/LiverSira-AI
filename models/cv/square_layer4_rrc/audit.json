@@ -1,0 +1,114 @@
+[
+  {
+    "model": "square_layer4_rrc/seed0",
+    "auc_native": 0.9993,
+    "auc_native_ci": [
+      0.9967,
+      1.0
+    ],
+    "auc_corners": 0.9897,
+    "auc_corners_ci": [
+      0.9745,
+      0.9989
+    ],
+    "auc_aspect_swap": 0.9769,
+    "auc_aspect_swap_ci": [
+      0.9463,
+      0.9966
+    ],
+    "flip_image": 0.0795,
+    "flip_patient": 0.0604,
+    "passes_aspect_gate": true,
+    "cam_in_box_val": 0.1689,
+    "box_area_val": 0.1749,
+    "twins_val": 115,
+    "cam_in_box_train": 0.1803,
+    "box_area_train": 0.1878,
+    "twins_train": 307,
+    "input": "square_224"
+  },
+  {
+    "model": "square_layer4_rrc/seed1",
+    "auc_native": 1.0,
+    "auc_native_ci": [
+      1.0,
+      1.0
+    ],
+    "auc_corners": 0.9905,
+    "auc_corners_ci": [
+      0.9792,
+      0.9981
+    ],
+    "auc_aspect_swap": 0.9681,
+    "auc_aspect_swap_ci": [
+      0.9364,
+      0.9902
+    ],
+    "flip_image": 0.1288,
+    "flip_patient": 0.1074,
+    "passes_aspect_gate": false,
+    "cam_in_box_val": 0.1658,
+    "box_area_val": 0.1749,
+    "twins_val": 115,
+    "cam_in_box_train": 0.1772,
+    "box_area_train": 0.1878,
+    "twins_train": 307,
+    "input": "square_224"
+  },
+  {
+    "model": "square_layer4_rrc/seed2",
+    "auc_native": 0.9989,
+    "auc_native_ci": [
+      0.9953,
+      1.0
+    ],
+    "auc_corners": 0.9703,
+    "auc_corners_ci": [
+      0.9462,
+      0.9874
+    ],
+    "auc_aspect_swap": 0.978,
+    "auc_aspect_swap_ci": [
+      0.9543,
+      0.9938
+    ],
+    "flip_image": 0.1288,
+    "flip_patient": 0.094,
+    "passes_aspect_gate": false,
+    "cam_in_box_val": 0.1689,
+    "box_area_val": 0.1749,
+    "twins_val": 115,
+    "cam_in_box_train": 0.1817,
+    "box_area_train": 0.1878,
+    "twins_train": 307,
+    "input": "square_224"
+  },
+  {
+    "model": "square_layer4_rrc/ensemble",
+    "auc_native": 0.9998,
+    "auc_native_ci": [
+      0.9989,
+      1.0
+    ],
+    "auc_corners": 0.9886,
+    "auc_corners_ci": [
+      0.9754,
+      0.9973
+    ],
+    "auc_aspect_swap": 0.9788,
+    "auc_aspect_swap_ci": [
+      0.9538,
+      0.996
+    ],
+    "flip_image": 0.0827,
+    "flip_patient": 0.0604,
+    "passes_aspect_gate": true,
+    "cam_in_box_val": 0.1678,
+    "box_area_val": 0.1749,
+    "twins_val": 115,
+    "cam_in_box_train": 0.1797,
+    "box_area_train": 0.1878,
+    "twins_train": 307,
+    "input": "square_224"
+  }
+]

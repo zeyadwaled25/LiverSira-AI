@@ -1,0 +1,26 @@
+# Experiment B2: experiment B with every frame resized to exactly 224 x 224.
+# Run: python scripts/cv/train.py configs/cv/square_layer4.yaml
+name: square_layer4
+
+input:
+  split: patient_split_v1        # data/processed/cv/SMC-LUD/<split>; Train and Validation only
+  preprocessing: v1              # liversira_ai.cv.data.preprocessing: EXIF, RGB, black-border trim
+  resize: square_224             # plain resize to 224 x 224 (stretch; no crop, no padding)
+
+model:
+  architecture: resnet18
+  train_layer4: true             # layer4 BatchNorm stays frozen: batches hold one image
+
+training:
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  accumulation_steps: 4          # batch size 1, as in B and C
+  epochs: cv                     # an integer, or "cv" to choose it on Train with the block below
+  seeds: [0, 1, 2]
+
+epoch_selection:                 # patient-grouped K-fold CV on Train only
+  folds: 5
+  max_epochs: 20
+  seed: 0
+
+augmentation: null              # Train only; experiment C2 turns it on

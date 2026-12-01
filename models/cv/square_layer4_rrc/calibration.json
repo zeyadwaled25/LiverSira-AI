@@ -1,0 +1,293 @@
+{
+  "model_dir": "square_layer4_rrc",
+  "checkpoints": {
+    "seed0.pt": "28114d035dd31888661b7b508ec335a081bc80b0e206c787e3c507dafbec9dc5",
+    "seed1.pt": "aac9fe32bbeccda057bd9c43fb42f4b2fc228add7c78924ffb8fac43f791af95",
+    "seed2.pt": "f495eed6bba7fd36eeac7c87e550ab996241fa97aa73d9a7c8dac586d66ae96b"
+  },
+  "temperature": 0.900821,
+  "thresholds": {
+    "image": 0.36177550517959856,
+    "patient": 0.24291346058696378
+  },
+  "app_threshold": "image",
+  "target_hcc_sensitivity": 0.95,
+  "fitted_on": "validation (patient-level log loss for T; image- and patient-level sensitivity for the thresholds)",
+  "patients": {
+    "hcc": 84,
+    "hemangioma": 65
+  },
+  "images": 629,
+  "uncalibrated_at_0.5": {
+    "patient_log_loss": 0.08799920458494556,
+    "patient_ece": 0.052871629669510846,
+    "image_log_loss": 0.09327835121999878,
+    "image_ece": 0.045997142191591185,
+    "patient_sensitivity": 0.9523809523809523,
+    "patient_specificity": 1.0,
+    "patient_fn": 4,
+    "patient_fp": 0,
+    "image_sensitivity": 0.9337349397590361,
+    "image_specificity": 0.9932659932659933
+  },
+  "calibrated_at_0.5": {
+    "patient_log_loss": 0.08773926082423418,
+    "patient_ece": 0.05172686913344777,
+    "image_log_loss": 0.0940521338092441,
+    "image_ece": 0.045219697155205026,
+    "patient_sensitivity": 0.9523809523809523,
+    "patient_specificity": 1.0,
+    "patient_fn": 4,
+    "patient_fp": 0,
+    "image_sensitivity": 0.9337349397590361,
+    "image_specificity": 0.9932659932659933
+  },
+  "calibrated_at_image_threshold": {
+    "losses": {
+      "patient_log_loss": 0.08773926082423418,
+      "patient_ece": 0.05172686913344777,
+      "image_log_loss": 0.0940521338092441,
+      "image_ece": 0.045219697155205026,
+      "patient_sensitivity": 0.9761904761904762,
+      "patient_specificity": 1.0,
+      "patient_fn": 2,
+      "patient_fp": 0,
+      "image_sensitivity": 0.9668674698795181,
+      "image_specificity": 0.9932659932659933
+    },
+    "image": {
+      "auc": 0.998549754573851,
+      "sensitivity": 0.9668674698795181,
+      "specificity": 0.9932659932659933,
+      "accuracy": 0.9793322734499205,
+      "balanced_accuracy": 0.9800667315727557,
+      "ppv": 0.9938080495356038,
+      "npv": 0.9640522875816994,
+      "tp": 321,
+      "fn": 11,
+      "fp": 2,
+      "tn": 295,
+      "auc_ci": [
+        0.9961,
+        0.9998
+      ],
+      "sensitivity_ci": [
+        0.935,
+        0.9919
+      ],
+      "specificity_ci": [
+        0.9828,
+        1.0
+      ],
+      "accuracy_ci": [
+        0.9619,
+        0.9933
+      ],
+      "balanced_accuracy_ci": [
+        0.9634,
+        0.9934
+      ],
+      "ppv_ci": [
+        0.9827,
+        1.0
+      ],
+      "npv_ci": [
+        0.9205,
+        0.9918
+      ],
+      "n": 629
+    },
+    "patient": {
+      "auc": 0.9992673992673993,
+      "sensitivity": 0.9761904761904762,
+      "specificity": 1.0,
+      "accuracy": 0.9865771812080537,
+      "balanced_accuracy": 0.9880952380952381,
+      "ppv": 1.0,
+      "npv": 0.9701492537313433,
+      "tp": 82,
+      "fn": 2,
+      "fp": 0,
+      "tn": 65,
+      "auc_ci": [
+        0.9969,
+        1.0
+      ],
+      "sensitivity_ci": [
+        0.9375,
+        1.0
+      ],
+      "specificity_ci": [
+        1.0,
+        1.0
+      ],
+      "accuracy_ci": [
+        0.9664,
+        1.0
+      ],
+      "balanced_accuracy_ci": [
+        0.9687,
+        1.0
+      ],
+      "ppv_ci": [
+        1.0,
+        1.0
+      ],
+      "npv_ci": [
+        0.9242,
+        1.0
+      ],
+      "n": 149
+    }
+  },
+  "calibrated_at_patient_threshold": {
+    "losses": {
+      "patient_log_loss": 0.08773926082423418,
+      "patient_ece": 0.05172686913344777,
+      "image_log_loss": 0.0940521338092441,
+      "image_ece": 0.045219697155205026,
+      "patient_sensitivity": 0.9880952380952381,
+      "patient_specificity": 1.0,
+      "patient_fn": 1,
+      "patient_fp": 0,
+      "image_sensitivity": 0.9759036144578314,
+      "image_specificity": 0.9865319865319865
+    },
+    "image": {
+      "auc": 0.998549754573851,
+      "sensitivity": 0.9759036144578314,
+      "specificity": 0.9865319865319865,
+      "accuracy": 0.9809220985691574,
+      "balanced_accuracy": 0.9812178004949089,
+      "ppv": 0.9878048780487805,
+      "npv": 0.973421926910299,
+      "tp": 324,
+      "fn": 8,
+      "fp": 4,
+      "tn": 293,
+      "auc_ci": [
+        0.9961,
+        0.9998
+      ],
+      "sensitivity_ci": [
+        0.9448,
+        0.9967
+      ],
+      "specificity_ci": [
+        0.9733,
+        0.9967
+      ],
+      "accuracy_ci": [
+        0.9638,
+        0.9938
+      ],
+      "balanced_accuracy_ci": [
+        0.9641,
+        0.9938
+      ],
+      "ppv_ci": [
+        0.9728,
+        0.9973
+      ],
+      "npv_ci": [
+        0.9336,
+        0.9967
+      ],
+      "n": 629
+    },
+    "patient": {
+      "auc": 0.9992673992673993,
+      "sensitivity": 0.9880952380952381,
+      "specificity": 1.0,
+      "accuracy": 0.9932885906040269,
+      "balanced_accuracy": 0.9940476190476191,
+      "ppv": 1.0,
+      "npv": 0.9848484848484849,
+      "tp": 83,
+      "fn": 1,
+      "fp": 0,
+      "tn": 65,
+      "auc_ci": [
+        0.9969,
+        1.0
+      ],
+      "sensitivity_ci": [
+        0.9615,
+        1.0
+      ],
+      "specificity_ci": [
+        1.0,
+        1.0
+      ],
+      "accuracy_ci": [
+        0.9799,
+        1.0
+      ],
+      "balanced_accuracy_ci": [
+        0.9808,
+        1.0
+      ],
+      "ppv_ci": [
+        1.0,
+        1.0
+      ],
+      "npv_ci": [
+        0.9506,
+        1.0
+      ],
+      "n": 149
+    }
+  },
+  "reliability_patient": {
+    "bin": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "count": [
+      64,
+      1,
+      2,
+      1,
+      1,
+      2,
+      5,
+      4,
+      5,
+      64
+    ],
+    "mean_p": [
+      0.0039413723444524104,
+      0.14165873690331748,
+      0.24291346058696378,
+      0.3756150283717494,
+      0.4778672469613016,
+      0.5763658837695212,
+      0.6598785210668602,
+      0.7608579851231727,
+      0.8659301375073307,
+      0.9846498626338278
+    ],
+    "frac_hcc": [
+      0.015625,
+      0.0,
+      0.5,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "git_commit": "1e059d24251351beafab3c0b076d15c53013ef62",
+  "test_loaded": false
+}
