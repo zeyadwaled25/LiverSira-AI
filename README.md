@@ -178,12 +178,12 @@ Waiting, not implemented, or without recorded results:
 - ⏳ Phase 9 deferred items: PDF ingestion, OCR, end-to-end PDF evaluation
   and the human-review workflow. The pipeline gives no segments, attenuation
   or diameter until a new candidate passes its own registered evaluation.
-- ⏳ CV native-aspect ResNet18 baseline: one run on Train and Validation
-  (seed 42, frozen backbone), patient-level Validation accuracy 0.933. The
-  shortcut audit found that image shape alone, and even black background
-  with no tissue, separates the classes; no preprocessing tested removes
-  this, so it is a dataset-level confound (see [CV workflow](#cv-workflow)).
-- ❌ There is no CV evaluation pipeline and no CV evaluation on Test.
+- ✅ CV on SMC-LUD is closed and documented: patient-level split,
+  preprocessing v1, a ResNet18 baseline, a shortcut audit, and a
+  lesion-vs-tissue comparison. **SMC-LUD alone cannot show that a model
+  learns the lesion** (see [CV conclusion](#cv-conclusion)).
+- ❌ No CV model has been evaluated on Test, by decision: Test stays closed
+  until a next step is chosen.
 - ❌ There is no API, service or user interface in this repository.
 
 ## Key results
@@ -226,7 +226,24 @@ frozen LR presence F1 0.998 at full coverage
 Source: [`05_baseline_training.ipynb`](notebooks/cv/05_baseline_training.ipynb)
 (ResNet18, frozen backbone, seed 42, best epoch 15 of 15, Wilson intervals).
 Image shape alone separates the two classes on this data, so these numbers
-do not show that the model learned the lesion; see [CV workflow](#cv-workflow).
+do not show that the model learned the lesion; see [CV conclusion](#cv-conclusion).
+
+### CV conclusion
+
+What each input reaches (patient-level AUC, development data only):
+
+| Input | AUC | What it shows |
+|---|---|---|
+| Whole frame | 0.996 (linear probe, Validation) | Mostly a source fingerprint: a blank image of the same size, or the frame's corners alone, reach 1.000 and 0.9996 |
+| Lesion region (inside the calipers) | about 0.89 (trained, Train 5-fold CV) | |
+| Ordinary tissue from the same frames, no lesion | about 0.90 (trained, Train 5-fold CV) | As good as the lesion |
+
+Tissue that never shows the lesion separates HCC from Hemangioma as well as
+the lesion does. That signal may be real liver disease or an acquisition
+fingerprint, and SMC-LUD cannot tell them apart. **SMC-LUD alone therefore
+cannot show that a model learns the lesion.** No further shortcut
+experiments are planned on it, and Test has not been opened. Showing lesion
+learning needs other data, ideally both classes from the same devices.
 
 ## Structure
 
@@ -408,7 +425,37 @@ The CV side rests on two ideas: **split by patient, never by image**, and
    | File format (HCC 57% PNG in Train, Hemangioma all JPG) and JPEG tables | one re-encode: ΔAUC 0.004 [−0.002, 0.016] | Not measurable with this test |
    | Diagnosis route (HCC pathology, Hemangioma imaging) | dataset description | No; needs other data |
 
-   Final Test evaluation, when it happens, will be notebook 07.
+5. **Caliper feasibility** ([`07_caliper_feasibility.ipynb`](notebooks/cv/07_caliper_feasibility.ipynb),
+   `liversira_ai.cv.calipers`). Could the radiologists' caliper marks give
+   lesion crops without the frame shortcuts? No model is trained. The marks
+   are detected with one rule for both classes; the detector matches the
+   true box (IoU ≥ 0.5) in 94% of Hemangioma frames that have a clean twin.
+   The gate **fails**:
+   - Patches around the repainted marks still separate the classes
+     (AUC 0.987), so the marks and their removal are a new class cue.
+   - On the same frames, lesion crops separate the classes no better than
+     tissue crops from elsewhere in the frame (ΔAUC 0.007 [−0.13, 0.148]).
+   - No frame of the 269 patients outside the split is a near-duplicate of
+     a Train, Validation or Test frame; they stay unused.
+6. **Training code** now lives in `liversira_ai.cv.training` (moved from
+   notebook 05, which stays as the record of the first run).
+7. **Lesion vs tissue, trained** ([`08_lesion_vs_tissue.ipynb`](notebooks/cv/08_lesion_vs_tissue.ipynb)).
+   Crops come from inside the lesion, where no mark reaches (1 of 192
+   Hemangioma twin frames has mark pixels in its crop). Two models are
+   trained with the same recipe (layer4 + head, augmentation, 3 seeds) on
+   the same frames: one on lesion crops, one on same-size tissue crops from
+   elsewhere in the frame. Patient-level AUC:
+
+   | | Lesion | Tissue | Lesion − tissue [95% CI] |
+   |---|---|---|---|
+   | Validation (85 patients, epoch chosen on Validation) | 0.956 | 0.893 | 0.063 [0.002, 0.143] |
+   | Train 5-fold CV (301 patients, fixed epochs) | 0.891 | 0.906 | −0.014 [−0.052, 0.022] |
+
+   Tissue that never shows the lesion reaches about 0.90, and the larger,
+   cleaner CV estimate shows no lesion advantage. SMC-LUD cannot show that a
+   classifier uses the lesion.
+
+   Final Test evaluation, when it happens, will be the last CV notebook.
 
 Why the shape matters: the earlier letterbox pipeline (kept in
 `letterbox.py` for reference) padded every Hemangioma image with black bars
