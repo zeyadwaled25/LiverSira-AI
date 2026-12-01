@@ -1,9 +1,14 @@
 """Native-aspect preprocessing for the SMC-LUD ultrasound split.
 
-This is the canonical CV preprocessing: EXIF orientation, RGB conversion, a
-conservative trim of solid near-black edge strips, and a resize of the shorter
-side that keeps the aspect ratio. Nothing is padded, cropped or stretched, so
-output tensors have variable spatial size.
+This is the canonical CV preprocessing, frozen as v1: EXIF orientation, RGB
+conversion, a conservative trim of solid near-black edge strips, and a resize
+of the shorter side that keeps the aspect ratio. Nothing is padded, cropped or
+stretched, so output tensors have variable spatial size. It is the input of the
+first baseline (notebook 05). Known shortcuts that remain are listed in the
+README.
+
+``black_clamp`` (near-black pixels to exact black) was tested at 10 and
+rejected: it did not lower the black-corner probe (notebook 06, section 9c).
 
 The earlier square letterbox pipeline is kept in ``letterbox.py``. It pads
 non-square images with black, which on this dataset is almost a direct
@@ -27,12 +32,24 @@ CLASS_TO_INDEX = {"HCC": 0, "Hemangioma": 1}
 # - resize the shorter side to 224 while preserving aspect ratio;
 # - do not center-crop, stretch, or add letterbox padding.
 SHORT_SIDE = 224
+BLACK_CLAMP = 0  # off in v1; see the module docstring
+PREPROCESSING_VERSION = "v1"
 DARK_THRESHOLD = 3
 DARK_EDGE_FRACTION = 0.999
 MAX_TRIM_FRACTION_PER_EDGE = 0.02
 
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
+
+
+def clamp_near_black(image, threshold=BLACK_CLAMP):
+    """Set pixels whose RGB channels are all <= threshold to exact black."""
+    if threshold <= 0:
+        return image
+    array = np.array(image.convert("RGB"))
+    array[(array <= threshold).all(axis=2)] = 0
+    return Image.fromarray(array)
+
 
 def trim_uniform_black_border(
     image,
@@ -110,19 +127,25 @@ def resize_short_side_no_pad(image, short_side=SHORT_SIDE):
     return image.resize((new_w, new_h), resample=Image.Resampling.BILINEAR)
 
 
-def preprocess_image(image_or_path, short_side=SHORT_SIDE):
-    """The single deterministic preprocessing function used in both notebooks."""
+def load_rgb(image_or_path, black_clamp=BLACK_CLAMP):
+    """EXIF-oriented RGB image with near-black pixels clamped to 0."""
     if isinstance(image_or_path, (str, Path)):
         with Image.open(image_or_path) as opened:
             image = ImageOps.exif_transpose(opened).convert("RGB")
             image.load()
     else:
         image = ImageOps.exif_transpose(image_or_path).convert("RGB")
+    return clamp_near_black(image, black_clamp)
 
+
+def preprocess_image(image_or_path, short_side=SHORT_SIDE, black_clamp=BLACK_CLAMP):
+    """The single deterministic preprocessing function used in all CV notebooks."""
+    image = load_rgb(image_or_path, black_clamp)
     trimmed, info = trim_uniform_black_border(image)
     resized = resize_short_side_no_pad(trimmed, short_side=short_side)
 
     info.update({
+        "black_clamp": black_clamp,
         "output_width": resized.width,
         "output_height": resized.height,
         "output_aspect_ratio": resized.width / resized.height,
@@ -150,7 +173,9 @@ class NativeAspectUltrasoundDataset(Dataset):
         sample_weights=None,
         short_side=SHORT_SIDE,
         class_to_index=CLASS_TO_INDEX,
+        black_clamp=BLACK_CLAMP,
     ):
+        self.black_clamp = black_clamp
         self.frame = frame.reset_index(drop=True).copy()
         self.sample_weights = (
             np.ones(len(self.frame), dtype=np.float32)
@@ -170,7 +195,8 @@ class NativeAspectUltrasoundDataset(Dataset):
 
         image, info = preprocess_image(
             record["path"],
-            short_side=self.short_side
+            short_side=self.short_side,
+            black_clamp=self.black_clamp,
         )
         tensor = image_to_normalized_tensor(image)
 

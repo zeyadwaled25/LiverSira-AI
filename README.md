@@ -178,8 +178,11 @@ Waiting, not implemented, or without recorded results:
 - ⏳ Phase 9 deferred items: PDF ingestion, OCR, end-to-end PDF evaluation
   and the human-review workflow. The pipeline gives no segments, attenuation
   or diameter until a new candidate passes its own registered evaluation.
-- ❌ The canonical native-aspect CV pipeline has **no recorded results yet** (see
-  [CV workflow](#cv-workflow)).
+- ⏳ CV native-aspect ResNet18 baseline: one run on Train and Validation
+  (seed 42, frozen backbone), patient-level Validation accuracy 0.933. The
+  shortcut audit found that image shape alone, and even black background
+  with no tissue, separates the classes; no preprocessing tested removes
+  this, so it is a dataset-level confound (see [CV workflow](#cv-workflow)).
 - ❌ There is no CV evaluation pipeline and no CV evaluation on Test.
 - ❌ There is no API, service or user interface in this repository.
 
@@ -210,6 +213,20 @@ never re-run): parser v1.1 presence selective F1 1.000 at 0.445 coverage;
 frozen LR presence F1 0.998 at full coverage
 ([`parser_v1_1/test_evaluation.md`](results/nlp/parser_v1_1/test_evaluation.md),
 [`final_test/learned_presence_test_report.md`](results/nlp/final_test/learned_presence_test_report.md)).
+
+**CV native-aspect baseline on Validation (149 patients, 629 images, development data):**
+
+| Metric | Patient-level | Image-level |
+|---|---|---|
+| Accuracy | 0.933 [0.881, 0.963] (139/149) | 0.905 |
+| HCC sensitivity | 0.940 [0.868, 0.974] (79/84) | 0.931 |
+| Specificity | 0.923 [0.832, 0.967] (60/65) | 0.875 |
+| ROC-AUC | 0.987 | 0.970 |
+
+Source: [`05_baseline_training.ipynb`](notebooks/cv/05_baseline_training.ipynb)
+(ResNet18, frozen backbone, seed 42, best epoch 15 of 15, Wilson intervals).
+Image shape alone separates the two classes on this data, so these numbers
+do not show that the model learned the lesion; see [CV workflow](#cv-workflow).
 
 ## Structure
 
@@ -330,11 +347,68 @@ The CV side rests on two ideas: **split by patient, never by image**, and
    truth. `scripts/cv/materialize_cv_split.py` copies the images into the
    split and checks every file against its checksum; the originals are never
    moved or modified.
-2. **Native-aspect preprocessing** (`liversira_ai.cv.data.preprocessing`):
-   the shorter side is resized to 224 and solid black edge strips are
-   trimmed, with no padding, crop or stretching.
-3. **ResNet18 baseline** (notebook 05) on Train and Validation only. It has
-   **no recorded results yet**.
+2. **Native-aspect preprocessing, frozen as v1**
+   (`liversira_ai.cv.data.preprocessing`): the shorter side is resized to 224
+   and solid black edge strips are trimmed, with no padding, crop or
+   stretching. The audit below lists the shortcuts it leaves in place.
+3. **ResNet18 baseline** (notebook 05) on Train and Validation only: frozen
+   ImageNet backbone, a trained two-class head, patient-balanced loss, and
+   patient probability = mean of that patient's image probabilities. One run
+   (seed 42) reached patient-level Validation accuracy 0.933
+   ([Key results](#key-results)). The weights stay in the gitignored
+   `models/cv/baseline_native_aspect_no_padding_v1/resnet18_best.pt`.
+4. **Shortcut audit** ([`06_shortcut_probes.ipynb`](notebooks/cv/06_shortcut_probes.ipynb),
+   `liversira_ai.cv.shortcut_probes`). The backbone is frozen at ImageNet
+   weights, so its features are cached once per input variant and each probe
+   is a logistic head. Patient-level Validation AUC:
+
+   | Variant | AUC [95% CI] | Train 5-fold CV AUC |
+   |---|---|---|
+   | native | 0.996 [0.988, 1.000] | 0.999 |
+   | shape_only (blank image, native H×W) | 1.000 | 0.999 |
+   | fixed_shape (224×224 windows) | 0.964 [0.934, 0.986] | 0.964 |
+   | jpeg_q50 (one JPEG re-encode) | 0.991 [0.974, 1.000] | 0.998 |
+   | letterbox | 1.000 | 0.999 |
+   | rect_224x278 (one shape; HCC cropped instead) | 0.9995 [0.998, 1.000] | 0.992 |
+   | reflect_square (whole frame, reflection-padded) | 1.000 | 0.9995 |
+   | corners (four 32×32 corner patches) | 0.9996 [0.998, 1.000] | 0.998 |
+   | near-black top corners only (no tissue) | 0.880 [0.811, 0.937] | — |
+
+   - **Shape alone** classifies every Validation patient.
+   - **The `fixed_shape` drop comes from cropping, not from removing shape.**
+     `fixed_shape` is the only variant that drops (paired ΔAUC 0.032
+     [0.010, 0.060]). `rect_224x278` also gives every input one shape but
+     crops HCC instead of Hemangioma, and it does not drop.
+   - **Regions with no anatomy still separate the classes:** corner patches
+     give AUC 0.9996, and near-black background alone gives 0.880. That is an
+     acquisition or export fingerprint.
+   - **Black corners differ in their raw values.** 99.8% of Hemangioma black
+     corners are perfectly flat (a single value, 0 or 1). About 10% of HCC
+     black corners carry noise or marks up to about 8 of 255.
+   - **The dataset has no device or date field.** Every HCC image is 512×512
+     (JPG or PNG); every Hemangioma image is JPG in one of 16 other sizes.
+     The two classes were also confirmed differently: HCC by pathology,
+     Hemangioma by imaging (as described in a
+     [preprint that uses SMC-LUD](https://www.researchsquare.com/article/rs-10755856)).
+     So cases were likely selected through different routes.
+   - **No preprocessing tested here removes the class signal**, so
+     Validation scores on SMC-LUD alone cannot show that a model recognizes
+     the lesion. This needs external data with both classes from the same
+     devices, or must be stated as a limit of the study.
+   - One JPEG re-encode changes nothing measurable (ΔAUC 0.004
+     [−0.002, 0.016]), but it cannot erase the original compression either.
+
+   **Known shortcuts that remain in preprocessing v1:**
+
+   | Shortcut | Evidence (patient-level Validation AUC) | Removed by preprocessing? |
+   |---|---|---|
+   | Frame shape (HCC square, Hemangioma not) | blank image of the same size: 1.000 | No; one-shape variants keep the signal |
+   | Frame content outside the anatomy (corners, framing) | four 32×32 corners: 0.9996 | No |
+   | Small marks in black background (HCC only) | near-black top corners: 0.880 | No; a black clamp gave 0.858 and was rejected |
+   | File format (HCC 57% PNG in Train, Hemangioma all JPG) and JPEG tables | one re-encode: ΔAUC 0.004 [−0.002, 0.016] | Not measurable with this test |
+   | Diagnosis route (HCC pathology, Hemangioma imaging) | dataset description | No; needs other data |
+
+   Final Test evaluation, when it happens, will be notebook 07.
 
 Why the shape matters: the earlier letterbox pipeline (kept in
 `letterbox.py` for reference) padded every Hemangioma image with black bars
@@ -342,6 +416,9 @@ and no HCC image, because only the HCC images are square. A model could
 learn the padding instead of the lesion, so its historical ResNet18 numbers
 are not evidence of lesion recognition. No CV model has been evaluated on
 Test.
+
+[`results/cv/preprocessing_report.md`](results/cv/preprocessing_report.md)
+describes that legacy letterbox pipeline, not the current native-aspect one.
 
 ## Tests
 

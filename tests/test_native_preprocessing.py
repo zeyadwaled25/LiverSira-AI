@@ -106,3 +106,19 @@ def test_legacy_letterbox_pads_non_square_images_only() -> None:
     assert square.size == wide.size == (224, 224)
     assert square_padding == 0.0
     assert wide_padding == pytest.approx(1 - (224 * 170) / (224 * 224))
+
+
+def test_black_clamp_flattens_only_near_black_pixels() -> None:
+    from liversira_ai.cv.data.preprocessing import BLACK_CLAMP, clamp_near_black
+
+    assert BLACK_CLAMP == 0  # v1 keeps the clamp off
+
+    pixels = np.full((4, 4, 3), 128, dtype=np.uint8)
+    pixels[0, 0] = (8, 8, 8)      # noise in a black corner -> 0
+    pixels[0, 1] = (8, 8, 40)     # one bright channel -> kept
+    pixels[0, 2] = (11, 11, 11)   # just above the clamp -> kept
+    out = np.asarray(clamp_near_black(Image.fromarray(pixels), 10))
+    assert out[0, 0].tolist() == [0, 0, 0]
+    assert out[0, 1].tolist() == [8, 8, 40]
+    assert out[0, 2].tolist() == [11, 11, 11]
+    assert np.array_equal(np.asarray(clamp_near_black(Image.fromarray(pixels))), pixels)
