@@ -29,19 +29,26 @@ from torchvision import transforms
 
 from liversira_ai.common.provenance import git_commit, sha256_file
 from liversira_ai.common.paths import CV_PROCESSED_DIR, ROOT
-from liversira_ai.cv.data.preprocessing import CLASS_TO_INDEX, PREPROCESSING_VERSION, preprocess_image, resize_short_side_no_pad
+from liversira_ai.cv.data.preprocessing import (
+    CLASS_TO_INDEX, PREPROCESSING_VERSION, preprocess_image, preprocess_image_square, resize_short_side_no_pad,
+)
 from liversira_ai.cv.shortcut_probes import patient_metrics
 from liversira_ai.cv.training import (
     HCC_INDEX, ImageListDataset, build_model, compute_metrics, evaluate, patient_balanced_weights, train_classifier,
 )
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+# input.resize: native aspect (short side 224) or a plain resize to 224 x 224
+INPUTS = {"native": preprocess_image, "square_224": preprocess_image_square}
 
 
 def make_augment(policy):
     """PIL -> PIL train-time augmentation from the config block, or None when it is off."""
     if not policy:
         return None
+    if "random_resized_crop" in policy:
+        rrc = policy["random_resized_crop"]
+        return transforms.RandomResizedCrop(rrc["size"], scale=tuple(rrc["scale"]), ratio=tuple(rrc["ratio"]))
     jitter = transforms.ColorJitter(brightness=policy.get("brightness", 0), contrast=policy.get("contrast", 0))
     min_crop = policy.get("min_crop", 1.0)
 
@@ -63,7 +70,7 @@ def choose_epochs(histories):
     return int(curve["val_patient_log_loss"].idxmin()), curve
 
 
-def load_split(split):
+def load_split(split, resize):
     """Train and Validation rows of the patient split with their preprocessed images (Test is dropped first)."""
     root = Path(CV_PROCESSED_DIR) / split
     metadata_path = root / "patient_split_metadata.csv"
@@ -72,7 +79,7 @@ def load_split(split):
     train_patients = set(frame.loc[frame["split"] == "train", "patient_group_id"])
     if train_patients & set(frame.loc[frame["split"] == "val", "patient_group_id"]):
         raise ValueError("Train/Validation patient overlap.")
-    frame["image"] = [preprocess_image(root / Path(p.replace("\\", "/")))[0] for p in frame["destination_rel_path"]]
+    frame["image"] = [INPUTS[resize](root / Path(p.replace("\\", "/")))[0] for p in frame["destination_rel_path"]]
     frame["y"] = frame["label"].map(CLASS_TO_INDEX)
     return frame, sha256_file(metadata_path)
 
@@ -139,7 +146,7 @@ def main():
 
     out = ROOT / "models" / "cv" / cfg["name"]
     out.mkdir(parents=True, exist_ok=True)
-    frame, metadata_sha = load_split(cfg["input"]["split"])
+    frame, metadata_sha = load_split(cfg["input"]["split"], cfg["input"]["resize"])
     train_idx = np.flatnonzero(frame["split"] == "train")
     val_idx = np.flatnonzero(frame["split"] == "val")
     print({"device": str(DEVICE), "train_images": len(train_idx), "val_images": len(val_idx), "test_loaded": False})

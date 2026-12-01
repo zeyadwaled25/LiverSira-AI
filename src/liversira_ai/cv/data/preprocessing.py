@@ -154,6 +154,20 @@ def preprocess_image(image_or_path, short_side=SHORT_SIDE, black_clamp=BLACK_CLA
     return resized, info
 
 
+def preprocess_image_square(image_or_path, size=SHORT_SIDE):
+    """v1 loading and border trim, then a plain resize to ``size`` x ``size``.
+
+    It stretches instead of cropping or padding, so every input has the same
+    shape and no frame content is lost; the frame's aspect ratio survives only
+    as distortion. Used by configs with ``input.resize: square_224``.
+    """
+    image = load_rgb(image_or_path)
+    trimmed, info = trim_uniform_black_border(image)
+    info.update({"black_clamp": BLACK_CLAMP, "output_width": size, "output_height": size,
+                 "output_aspect_ratio": 1.0, "output_short_side": size})
+    return trimmed.resize((size, size), resample=Image.Resampling.BILINEAR), info
+
+
 def image_to_normalized_tensor(image):
     """RGB PIL image -> float32 CHW tensor with ImageNet normalization."""
     array = np.asarray(image, dtype=np.float32) / 255.0

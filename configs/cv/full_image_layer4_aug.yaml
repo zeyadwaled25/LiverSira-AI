@@ -4,7 +4,8 @@ name: full_image_layer4_aug
 
 input:
   split: patient_split_v1        # data/processed/cv/SMC-LUD/<split>; Train and Validation only
-  preprocessing: v1              # liversira_ai.cv.data.preprocessing (native aspect, short side 224)
+  preprocessing: v1              # liversira_ai.cv.data.preprocessing: EXIF, RGB, black-border trim
+  resize: native                 # native aspect ratio, short side 224, no padding
 
 model:
   architecture: resnet18
