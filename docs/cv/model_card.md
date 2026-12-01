@@ -34,6 +34,28 @@ Status: **draft, 1 December 2026.** Training and calibration are done, the model
 
 Notebook 10 checks these hashes before it opens Test and stops if any differs.
 
+## Using the model
+
+```python
+from liversira_ai.cv.inference import predict
+result = predict("image.png", gradcam=False)
+# {"status": "ok", "decision": "HCC" | "Hemangioma", "p_hcc": 0.97, "threshold": 0.362, "warning": None, "note": ...}
+```
+
+```
+python scripts/cv/predict.py image.png [--gradcam overlay.png]
+python scripts/cv/export_torchscript.py
+```
+
+- **Implementation:** [`liversira_ai.cv.inference`](../../src/liversira_ai/cv/inference.py) follows the inference recipe above. It checks the checkpoint hashes against `calibration.json` when it loads them. If the Git LFS files have not been pulled (`git lfs pull`), loading fails with an error.
+- **Input check:** if more than 0.5% of the pixels are strongly colored (channel spread ≥ 60, `MAX_COLORED_FRACTION` in `calipers.py`), the result is `status: "rejected"` with a warning and no class. This catches CEUS and Doppler with visible flow. **Sparse color Doppler can pass.** A few colored flow dots (about 0.3% of the pixels) look like a B-mode frame with colored markers. Train itself is not pure B-mode: it holds 9 CEUS frames from two HCC patients (HCC_1428, HCC_1434) and a few Doppler frames, and the check would reject 13 of the 2,399 Train and Validation images.
+- **Grad-CAM** (`gradcam=True`): the mean over the three seeds for the predicted class, on the 224 × 224 input, with a note that it is an illustration only. **It is not shown to users in the app.** Its mass falls on the edges of the ultrasound fan, not on the lesion (limitation 3), so it would suggest an explanation the model does not have. It stays available for development and auditing only.
+- **TorchScript:** [`scripts/cv/export_torchscript.py`](../../scripts/cv/export_torchscript.py) writes `ensemble_torchscript.pt`. It takes N × 3 × 224 × 224 tensors and returns the calibrated P(HCC); preprocessing and the threshold stay outside the exported model.
+  - The model is traced, because `torch.jit.script` does not support Python 3.14.
+  - On 30 Validation images the exported output equals the eager one (maximum difference 0).
+  - `tests/test_cv_inference.py` checks that equality.
+- **CPU vs GPU:** calibration and the Test run used the GPU, where convolutions run in TF32 by default. On the CPU, P(HCC) differs from those recorded values by up to about 3 × 10⁻⁴, which can change a decision only very close to the threshold.
+
 ## Data
 
 SMC-LUD, patient-level split `patient_split_v1`: no patient appears in two splits.
@@ -106,12 +128,15 @@ Test: 257 images, 74 patients (HCC 127 / 42, Hemangioma 130 / 32).
    - On 422 Hemangioma frames with a caliper-derived lesion box, the Grad-CAM mass inside the box is:
      - Validation: 0.168, where a uniform map would give 0.175.
      - Train: 0.180, where a uniform map would give 0.188.
-   - The model's attention is not on the lesion.
+   - The model's attention is not on the lesion: the map concentrates on the edges of the ultrasound fan.
+   - **For this reason Grad-CAM is not shown to users in the app.**
 4. **The model has not been tested on external data.**
    - All results come from SMC-LUD, a single source.
    - On images from another hospital, scanner or protocol, performance is unknown and may collapse, because limitations 1–2 indicate that the model relies on source features.
 5. **It is a two-class model.** A normal liver, metastasis, cyst, FNH or any other lesion still gets an HCC-or-Hemangioma answer.
 6. **The app scores one image.** Its threshold (0.362) was set on single images. Averaging several images of one patient is more accurate on Validation (98.8% against 96.7% sensitivity), but the app does not do it.
+
+7. **The input check is a color count, not a modality classifier.** Sparse Doppler, unusual overlays or non-liver images pass it.
 
 ## Intended use
 
