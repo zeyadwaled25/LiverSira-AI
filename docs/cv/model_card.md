@@ -137,6 +137,7 @@ Test: 257 images, 74 patients (HCC 127 / 42, Hemangioma 130 / 32).
 6. **The app scores one image.** Its threshold (0.362) was set on single images. Averaging several images of one patient is more accurate on Validation (98.8% against 96.7% sensitivity), but the app does not do it.
 
 7. **The input check is a color count, not a modality classifier.** Sparse Doppler, unusual overlays or non-liver images pass it.
+8. **The TorchScript export may break on Python 3.14.** torch warns that `torch.jit.trace` is not supported on Python 3.14+ and may break. The export and its equality test pass today, but a later torch version may not support them. The alternatives are `torch.export`, or an older Python for the deployment environment.
 
 ## Intended use
 

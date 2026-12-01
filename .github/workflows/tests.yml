@@ -16,5 +16,5 @@ jobs:
           cache: pip
       # The CPU build of torch keeps the install small; data/ and models/ are not in git,
       # so tests that need them skip themselves.
-      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -e ".[dev]"
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -e ".[dev,llm]"
       - run: pytest -q
