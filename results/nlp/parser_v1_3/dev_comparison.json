@@ -1,0 +1,1146 @@
+{
+ "train_aug": {
+  "items": 15242,
+  "totals": {
+   "lesion_count": {
+    "v1_2_correct": 10909,
+    "v1_3_correct": 11303,
+    "v1_2_abstained": 4033,
+    "v1_3_abstained": 3668,
+    "v1_3_wrong": 5,
+    "v1_2_wrong": 34
+   },
+   "location_segments": {
+    "v1_2_correct": 14387,
+    "v1_3_correct": 14887,
+    "v1_2_abstained": 673,
+    "v1_3_abstained": 199,
+    "v1_2_wrong": 35,
+    "v1_3_wrong": 9
+   },
+   "derived_max_diameter_cm": {
+    "v1_2_correct": 14672,
+    "v1_3_correct": 15034,
+    "v1_2_abstained": 536,
+    "v1_2_wrong": 25,
+    "v1_3_wrong": 10,
+    "v1_3_abstained": 189
+   },
+   "attenuation": {
+    "v1_2_correct": 14492,
+    "v1_3_correct": 14971,
+    "v1_2_abstained": 705,
+    "v1_3_abstained": 229,
+    "v1_3_wrong": 28,
+    "v1_2_wrong": 31
+   }
+  },
+  "changed": {
+   "attenuation": {
+    "broken": 9,
+    "fixed": 488,
+    "both_wrong": 2
+   },
+   "attenuation|real/real": {
+    "broken": 8,
+    "fixed": 9
+   },
+   "lesion_count": {
+    "fixed": 399,
+    "broken": 5,
+    "both_wrong": 2
+   },
+   "lesion_count|real/real": {
+    "fixed": 25,
+    "broken": 5,
+    "both_wrong": 2
+   },
+   "location_segments": {
+    "fixed": 501,
+    "broken": 1
+   },
+   "location_segments|real/real": {
+    "fixed": 8
+   },
+   "derived_max_diameter_cm": {
+    "fixed": 364,
+    "broken": 2
+   },
+   "derived_max_diameter_cm|real/real": {
+    "fixed": 10,
+    "broken": 2
+   },
+   "attenuation|ocr/real": {
+    "fixed": 70,
+    "broken": 1,
+    "both_wrong": 1
+   },
+   "lesion_count|ocr/real": {
+    "fixed": 56
+   },
+   "location_segments|ocr/real": {
+    "fixed": 72,
+    "broken": 1
+   },
+   "derived_max_diameter_cm|ocr/real": {
+    "fixed": 35
+   },
+   "lesion_count|count/another": {
+    "fixed": 6
+   },
+   "location_segments|count/another": {
+    "fixed": 6
+   },
+   "derived_max_diameter_cm|count/another": {
+    "fixed": 6
+   },
+   "attenuation|count/another": {
+    "fixed": 6
+   },
+   "lesion_count|count/only_one": {
+    "fixed": 6
+   },
+   "location_segments|count/only_one": {
+    "fixed": 6
+   },
+   "derived_max_diameter_cm|count/only_one": {
+    "fixed": 6
+   },
+   "attenuation|count/only_one": {
+    "fixed": 6
+   },
+   "lesion_count|size/three_in_size": {
+    "fixed": 7
+   },
+   "location_segments|size/three_in_size": {
+    "fixed": 7
+   },
+   "derived_max_diameter_cm|size/three_in_size": {
+    "fixed": 7
+   },
+   "attenuation|size/three_in_size": {
+    "fixed": 7
+   },
+   "lesion_count|size/cm_by_cm": {
+    "fixed": 2
+   },
+   "location_segments|size/cm_by_cm": {
+    "fixed": 2
+   },
+   "derived_max_diameter_cm|size/cm_by_cm": {
+    "fixed": 2
+   },
+   "attenuation|size/cm_by_cm": {
+    "fixed": 2
+   },
+   "lesion_count|size/greatest_diameter": {
+    "fixed": 4
+   },
+   "location_segments|size/greatest_diameter": {
+    "fixed": 4
+   },
+   "derived_max_diameter_cm|size/greatest_diameter": {
+    "fixed": 4
+   },
+   "attenuation|size/greatest_diameter": {
+    "fixed": 4
+   },
+   "lesion_count|segment/couinaud": {
+    "fixed": 4
+   },
+   "location_segments|segment/couinaud": {
+    "fixed": 4
+   },
+   "derived_max_diameter_cm|segment/couinaud": {
+    "fixed": 4
+   },
+   "attenuation|segment/couinaud": {
+    "fixed": 4
+   },
+   "lesion_count|segment/range": {
+    "fixed": 7
+   },
+   "location_segments|segment/range": {
+    "fixed": 7
+   },
+   "derived_max_diameter_cm|segment/range": {
+    "fixed": 7
+   },
+   "attenuation|segment/range": {
+    "fixed": 7
+   },
+   "lesion_count|segment/lobe": {
+    "fixed": 4
+   },
+   "derived_max_diameter_cm|segment/lobe": {
+    "fixed": 4
+   },
+   "attenuation|segment/lobe": {
+    "fixed": 4
+   },
+   "lesion_count|segment/ordinal": {
+    "fixed": 4
+   },
+   "location_segments|segment/ordinal": {
+    "fixed": 4
+   },
+   "derived_max_diameter_cm|segment/ordinal": {
+    "fixed": 4
+   },
+   "attenuation|segment/ordinal": {
+    "fixed": 4
+   },
+   "lesion_count|segment/roman": {
+    "fixed": 2
+   },
+   "location_segments|segment/roman": {
+    "fixed": 2
+   },
+   "derived_max_diameter_cm|segment/roman": {
+    "fixed": 2
+   },
+   "attenuation|segment/roman": {
+    "fixed": 2
+   },
+   "lesion_count|attenuation/of_density": {
+    "fixed": 7
+   },
+   "location_segments|attenuation/of_density": {
+    "fixed": 7
+   },
+   "derived_max_diameter_cm|attenuation/of_density": {
+    "fixed": 7
+   },
+   "attenuation|attenuation/of_density": {
+    "fixed": 7
+   },
+   "lesion_count|attenuation/separate": {
+    "fixed": 12
+   },
+   "location_segments|attenuation/separate": {
+    "fixed": 12
+   },
+   "derived_max_diameter_cm|attenuation/separate": {
+    "fixed": 12
+   },
+   "attenuation|attenuation/separate": {
+    "fixed": 12
+   },
+   "lesion_count|attenuation/appearing": {
+    "fixed": 4
+   },
+   "location_segments|attenuation/appearing": {
+    "fixed": 4
+   },
+   "derived_max_diameter_cm|attenuation/appearing": {
+    "fixed": 4
+   },
+   "attenuation|attenuation/appearing": {
+    "fixed": 4
+   },
+   "lesion_count|order/size_list": {
+    "fixed": 13
+   },
+   "location_segments|order/size_list": {
+    "fixed": 13
+   },
+   "derived_max_diameter_cm|order/size_list": {
+    "fixed": 13
+   },
+   "attenuation|order/size_list": {
+    "fixed": 13
+   },
+   "lesion_count|order/there_is": {
+    "fixed": 16
+   },
+   "location_segments|order/there_is": {
+    "fixed": 16
+   },
+   "derived_max_diameter_cm|order/there_is": {
+    "fixed": 16
+   },
+   "attenuation|order/there_is": {
+    "fixed": 16
+   },
+   "lesion_count|order/larger_of_two": {
+    "fixed": 10
+   },
+   "location_segments|order/larger_of_two": {
+    "fixed": 10
+   },
+   "derived_max_diameter_cm|order/larger_of_two": {
+    "fixed": 10
+   },
+   "attenuation|order/larger_of_two": {
+    "fixed": 10
+   },
+   "lesion_count|paraphrase/single": {
+    "fixed": 18
+   },
+   "location_segments|paraphrase/single": {
+    "fixed": 18
+   },
+   "derived_max_diameter_cm|paraphrase/single": {
+    "fixed": 18
+   },
+   "attenuation|paraphrase/single": {
+    "fixed": 18
+   },
+   "lesion_count|ocr/count/another": {
+    "fixed": 14
+   },
+   "location_segments|ocr/count/another": {
+    "fixed": 7
+   },
+   "derived_max_diameter_cm|ocr/count/another": {
+    "fixed": 5
+   },
+   "attenuation|ocr/count/another": {
+    "fixed": 8
+   },
+   "lesion_count|ocr/count/only_one": {
+    "fixed": 6
+   },
+   "location_segments|ocr/count/only_one": {
+    "fixed": 9
+   },
+   "derived_max_diameter_cm|ocr/count/only_one": {
+    "fixed": 6
+   },
+   "attenuation|ocr/count/only_one": {
+    "fixed": 9
+   },
+   "attenuation|ocr/count/vague": {
+    "fixed": 14
+   },
+   "attenuation|ocr/size/single_mm": {
+    "fixed": 10
+   },
+   "location_segments|ocr/size/greatest_diameter": {
+    "fixed": 11
+   },
+   "location_segments|ocr/segment/roman": {
+    "fixed": 12
+   },
+   "attenuation|ocr/attenuation/of_density": {
+    "fixed": 10
+   },
+   "lesion_count|ocr/order/size_list": {
+    "fixed": 5
+   },
+   "location_segments|ocr/order/size_list": {
+    "fixed": 8
+   },
+   "derived_max_diameter_cm|ocr/order/size_list": {
+    "fixed": 5
+   },
+   "attenuation|ocr/order/size_list": {
+    "fixed": 8
+   },
+   "lesion_count|ocr/order/there_is": {
+    "fixed": 13
+   },
+   "location_segments|ocr/paraphrase/multiple": {
+    "fixed": 12
+   },
+   "attenuation|ocr/count/present": {
+    "fixed": 5
+   },
+   "attenuation|ocr/count/listed": {
+    "fixed": 10,
+    "both_wrong": 1
+   },
+   "location_segments|ocr/count/vague": {
+    "fixed": 13
+   },
+   "derived_max_diameter_cm|ocr/count/vague": {
+    "fixed": 10
+   },
+   "attenuation|ocr/segment/subsegment": {
+    "fixed": 10
+   },
+   "lesion_count|ocr/segment/range": {
+    "fixed": 5
+   },
+   "location_segments|ocr/segment/range": {
+    "fixed": 12
+   },
+   "derived_max_diameter_cm|ocr/segment/range": {
+    "fixed": 5
+   },
+   "attenuation|ocr/segment/range": {
+    "fixed": 9
+   },
+   "lesion_count|ocr/attenuation/appearing": {
+    "fixed": 5
+   },
+   "location_segments|ocr/attenuation/appearing": {
+    "fixed": 10
+   },
+   "derived_max_diameter_cm|ocr/attenuation/appearing": {
+    "fixed": 5
+   },
+   "attenuation|ocr/attenuation/appearing": {
+    "fixed": 11
+   },
+   "attenuation|ocr/paraphrase/single": {
+    "fixed": 14
+   },
+   "location_segments|ocr/count/in_total": {
+    "fixed": 10
+   },
+   "derived_max_diameter_cm|ocr/count/in_total": {
+    "fixed": 4
+   },
+   "lesion_count|ocr/paraphrase/single": {
+    "fixed": 9
+   },
+   "location_segments|ocr/paraphrase/single": {
+    "fixed": 16
+   },
+   "derived_max_diameter_cm|ocr/paraphrase/multiple": {
+    "fixed": 9
+   },
+   "location_segments|ocr/size/cm_by_cm": {
+    "fixed": 14
+   },
+   "lesion_count|ocr/segment/subsegment": {
+    "fixed": 4
+   },
+   "location_segments|ocr/segment/subsegment": {
+    "fixed": 6
+   },
+   "derived_max_diameter_cm|ocr/segment/subsegment": {
+    "fixed": 4
+   },
+   "location_segments|ocr/segment/ordinal": {
+    "fixed": 7
+   },
+   "location_segments|ocr/order/there_is": {
+    "fixed": 6
+   },
+   "derived_max_diameter_cm|ocr/order/there_is": {
+    "fixed": 3
+   },
+   "attenuation|ocr/order/there_is": {
+    "fixed": 6
+   },
+   "lesion_count|ocr/size/single_mm": {
+    "fixed": 6
+   },
+   "location_segments|ocr/size/single_mm": {
+    "fixed": 9
+   },
+   "derived_max_diameter_cm|ocr/size/single_mm": {
+    "fixed": 6
+   },
+   "lesion_count|ocr/segment/roman": {
+    "fixed": 7
+   },
+   "derived_max_diameter_cm|ocr/segment/roman": {
+    "fixed": 7
+   },
+   "attenuation|ocr/segment/roman": {
+    "fixed": 10
+   },
+   "lesion_count|ocr/segment/couinaud": {
+    "fixed": 7
+   },
+   "location_segments|ocr/segment/couinaud": {
+    "fixed": 11
+   },
+   "derived_max_diameter_cm|ocr/segment/couinaud": {
+    "fixed": 7
+   },
+   "attenuation|ocr/segment/couinaud": {
+    "fixed": 12
+   },
+   "lesion_count|ocr/attenuation/of_density": {
+    "fixed": 6
+   },
+   "location_segments|ocr/attenuation/of_density": {
+    "fixed": 8
+   },
+   "derived_max_diameter_cm|ocr/attenuation/of_density": {
+    "fixed": 6
+   },
+   "attenuation|ocr/count/in_total": {
+    "fixed": 5
+   },
+   "location_segments|ocr/count/listed": {
+    "fixed": 8
+   },
+   "attenuation|ocr/size/cm_by_cm": {
+    "fixed": 13
+   },
+   "lesion_count|ocr/segment/lobe": {
+    "fixed": 6
+   },
+   "derived_max_diameter_cm|ocr/segment/lobe": {
+    "fixed": 6
+   },
+   "attenuation|ocr/segment/lobe": {
+    "fixed": 8
+   },
+   "location_segments|ocr/count/present": {
+    "fixed": 12
+   },
+   "derived_max_diameter_cm|ocr/count/present": {
+    "fixed": 4
+   },
+   "lesion_count|ocr/count/listed": {
+    "fixed": 3
+   },
+   "attenuation|ocr/size/three_in_size": {
+    "fixed": 8
+   },
+   "attenuation|ocr/segment/ordinal": {
+    "fixed": 6
+   },
+   "location_segments|ocr/attenuation/relative": {
+    "fixed": 9
+   },
+   "lesion_count|ocr/paraphrase/multiple": {
+    "fixed": 4
+   },
+   "attenuation|ocr/paraphrase/multiple": {
+    "fixed": 6
+   },
+   "lesion_count|ocr/size/three_in_size": {
+    "fixed": 2
+   },
+   "location_segments|ocr/size/three_in_size": {
+    "fixed": 5
+   },
+   "derived_max_diameter_cm|ocr/size/three_in_size": {
+    "fixed": 2
+   },
+   "lesion_count|ocr/size/greatest_diameter": {
+    "fixed": 4
+   },
+   "derived_max_diameter_cm|ocr/size/greatest_diameter": {
+    "fixed": 4
+   },
+   "attenuation|ocr/size/greatest_diameter": {
+    "fixed": 7
+   },
+   "derived_max_diameter_cm|ocr/paraphrase/single": {
+    "fixed": 8
+   },
+   "derived_max_diameter_cm|ocr/count/listed": {
+    "fixed": 5
+   },
+   "lesion_count|ocr/order/larger_of_two": {
+    "fixed": 5
+   },
+   "location_segments|ocr/order/larger_of_two": {
+    "fixed": 9
+   },
+   "derived_max_diameter_cm|ocr/order/larger_of_two": {
+    "fixed": 5
+   },
+   "attenuation|ocr/order/larger_of_two": {
+    "fixed": 7
+   },
+   "lesion_count|ocr/attenuation/relative": {
+    "fixed": 4
+   },
+   "derived_max_diameter_cm|ocr/attenuation/relative": {
+    "fixed": 4
+   },
+   "attenuation|ocr/attenuation/relative": {
+    "fixed": 1
+   },
+   "lesion_count|ocr/count/present": {
+    "fixed": 2
+   },
+   "location_segments|ocr/size/reaching": {
+    "fixed": 5
+   },
+   "lesion_count|ocr/count/in_total": {
+    "fixed": 2
+   },
+   "lesion_count|ocr/size/cm_by_cm": {
+    "fixed": 8
+   },
+   "derived_max_diameter_cm|ocr/size/cm_by_cm": {
+    "fixed": 8
+   },
+   "lesion_count|ocr/segment/ordinal": {
+    "fixed": 3
+   },
+   "derived_max_diameter_cm|ocr/segment/ordinal": {
+    "fixed": 3
+   },
+   "attenuation|ocr/size/reaching": {
+    "fixed": 7
+   },
+   "lesion_count|ocr/attenuation/separate": {
+    "fixed": 3
+   },
+   "location_segments|ocr/attenuation/separate": {
+    "fixed": 6
+   },
+   "derived_max_diameter_cm|ocr/attenuation/separate": {
+    "fixed": 3
+   },
+   "attenuation|ocr/attenuation/separate": {
+    "fixed": 4
+   },
+   "lesion_count|count/listed": {
+    "fixed": 3
+   },
+   "location_segments|count/listed": {
+    "fixed": 3
+   },
+   "derived_max_diameter_cm|count/listed": {
+    "fixed": 3
+   },
+   "attenuation|count/listed": {
+    "fixed": 3
+   },
+   "lesion_count|size/reaching": {
+    "fixed": 7
+   },
+   "location_segments|size/reaching": {
+    "fixed": 7
+   },
+   "derived_max_diameter_cm|size/reaching": {
+    "fixed": 7
+   },
+   "attenuation|size/reaching": {
+    "fixed": 7
+   },
+   "lesion_count|size/single_mm": {
+    "fixed": 2
+   },
+   "location_segments|size/single_mm": {
+    "fixed": 2
+   },
+   "derived_max_diameter_cm|size/single_mm": {
+    "fixed": 2
+   },
+   "attenuation|size/single_mm": {
+    "fixed": 2
+   },
+   "lesion_count|repeat/multiple": {
+    "fixed": 8
+   },
+   "location_segments|repeat/multiple": {
+    "fixed": 8
+   },
+   "derived_max_diameter_cm|repeat/multiple": {
+    "fixed": 8
+   },
+   "attenuation|repeat/multiple": {
+    "fixed": 8
+   },
+   "lesion_count|repeat/single": {
+    "fixed": 9
+   },
+   "location_segments|repeat/single": {
+    "fixed": 9
+   },
+   "derived_max_diameter_cm|repeat/single": {
+    "fixed": 9
+   },
+   "attenuation|repeat/single": {
+    "fixed": 9
+   },
+   "lesion_count|non_lesion/duct": {
+    "fixed": 8
+   },
+   "location_segments|non_lesion/duct": {
+    "fixed": 8
+   },
+   "derived_max_diameter_cm|non_lesion/duct": {
+    "fixed": 8
+   },
+   "attenuation|non_lesion/duct": {
+    "fixed": 8
+   },
+   "lesion_count|non_lesion/length": {
+    "fixed": 4
+   },
+   "location_segments|non_lesion/length": {
+    "fixed": 4
+   },
+   "derived_max_diameter_cm|non_lesion/length": {
+    "fixed": 4
+   },
+   "attenuation|non_lesion/length": {
+    "fixed": 4
+   },
+   "lesion_count|non_lesion/node": {
+    "fixed": 3
+   },
+   "location_segments|non_lesion/node": {
+    "fixed": 3
+   },
+   "derived_max_diameter_cm|non_lesion/node": {
+    "fixed": 3
+   },
+   "attenuation|non_lesion/node": {
+    "fixed": 3
+   },
+   "attenuation|ocr/repeat/single": {
+    "fixed": 2
+   },
+   "location_segments|ocr/repeat/single": {
+    "fixed": 4
+   },
+   "lesion_count|ocr/non_lesion/length": {
+    "fixed": 3
+   },
+   "location_segments|ocr/non_lesion/length": {
+    "fixed": 5
+   },
+   "derived_max_diameter_cm|ocr/non_lesion/length": {
+    "fixed": 3
+   },
+   "attenuation|ocr/non_lesion/length": {
+    "fixed": 7
+   },
+   "lesion_count|ocr/non_lesion/duct": {
+    "fixed": 3
+   },
+   "location_segments|ocr/non_lesion/duct": {
+    "fixed": 3
+   },
+   "derived_max_diameter_cm|ocr/non_lesion/duct": {
+    "fixed": 3
+   },
+   "attenuation|ocr/non_lesion/duct": {
+    "fixed": 4
+   },
+   "lesion_count|ocr/non_lesion/node": {
+    "fixed": 2
+   },
+   "location_segments|ocr/non_lesion/node": {
+    "fixed": 3
+   },
+   "derived_max_diameter_cm|ocr/non_lesion/node": {
+    "fixed": 2
+   },
+   "attenuation|ocr/non_lesion/node": {
+    "fixed": 2
+   },
+   "attenuation|ocr/repeat/multiple": {
+    "fixed": 6
+   },
+   "lesion_count|ocr/repeat/multiple": {
+    "fixed": 4
+   },
+   "location_segments|ocr/repeat/multiple": {
+    "fixed": 5
+   },
+   "derived_max_diameter_cm|ocr/repeat/multiple": {
+    "fixed": 4
+   },
+   "lesion_count|ocr/repeat/single": {
+    "fixed": 1
+   },
+   "derived_max_diameter_cm|ocr/repeat/single": {
+    "fixed": 1
+   },
+   "lesion_count|ocr/size/reaching": {
+    "fixed": 2
+   },
+   "derived_max_diameter_cm|ocr/size/reaching": {
+    "fixed": 2
+   }
+  },
+  "examples": [
+   {
+    "id": "BDMAP_00000098",
+    "family": "real/real",
+    "field": "attenuation",
+    "expected": null,
+    "v1_2": null,
+    "v1_3": "hypoattenuating"
+   },
+   {
+    "id": "BDMAP_00000540",
+    "family": "real/real",
+    "field": "attenuation",
+    "expected": null,
+    "v1_2": null,
+    "v1_3": "hypoattenuating"
+   },
+   {
+    "id": "BDMAP_00002018",
+    "family": "real/real",
+    "field": "lesion_count",
+    "expected": 0,
+    "v1_2": 0,
+    "v1_3": null
+   },
+   {
+    "id": "BDMAP_00002018",
+    "family": "real/real",
+    "field": "attenuation",
+    "expected": null,
+    "v1_2": null,
+    "v1_3": "hypoattenuating"
+   },
+   {
+    "id": "BDMAP_00002265",
+    "family": "real/real",
+    "field": "lesion_count",
+    "expected": 0,
+    "v1_2": null,
+    "v1_3": 5
+   },
+   {
+    "id": "BDMAP_00002265",
+    "family": "real/real",
+    "field": "attenuation",
+    "expected": null,
+    "v1_2": null,
+    "v1_3": "hypoattenuating"
+   },
+   {
+    "id": "BDMAP_00002843",
+    "family": "real/real",
+    "field": "lesion_count",
+    "expected": 0,
+    "v1_2": 0,
+    "v1_3": 3
+   },
+   {
+    "id": "BDMAP_00002843",
+    "family": "real/real",
+    "field": "attenuation",
+    "expected": null,
+    "v1_2": null,
+    "v1_3": "hypoattenuating"
+   },
+   {
+    "id": "BDMAP_00003195",
+    "family": "real/real",
+    "field": "attenuation",
+    "expected": null,
+    "v1_2": null,
+    "v1_3": "hypoattenuating"
+   },
+   {
+    "id": "BDMAP_00003325",
+    "family": "real/real",
+    "field": "lesion_count",
+    "expected": 0,
+    "v1_2": 0,
+    "v1_3": null
+   },
+   {
+    "id": "BDMAP_00003631",
+    "family": "real/real",
+    "field": "lesion_count",
+    "expected": 0,
+    "v1_2": 0,
+    "v1_3": null
+   },
+   {
+    "id": "BDMAP_00003631",
+    "family": "real/real",
+    "field": "attenuation",
+    "expected": null,
+    "v1_2": null,
+    "v1_3": "hypoattenuating"
+   },
+   {
+    "id": "BDMAP_00004051",
+    "family": "real/real",
+    "field": "lesion_count",
+    "expected": 0,
+    "v1_2": 0,
+    "v1_3": 1
+   },
+   {
+    "id": "BDMAP_00004051",
+    "family": "real/real",
+    "field": "derived_max_diameter_cm",
+    "expected": null,
+    "v1_2": null,
+    "v1_3": 1.7
+   },
+   {
+    "id": "BDMAP_00007736",
+    "family": "real/real",
+    "field": "lesion_count",
+    "expected": 0,
+    "v1_2": null,
+    "v1_3": 2
+   },
+   {
+    "id": "BDMAP_00007736",
+    "family": "real/real",
+    "field": "derived_max_diameter_cm",
+    "expected": null,
+    "v1_2": null,
+    "v1_3": 2.5
+   },
+   {
+    "id": "BDMAP_00007736",
+    "family": "real/real",
+    "field": "attenuation",
+    "expected": null,
+    "v1_2": null,
+    "v1_3": "hypoattenuating"
+   },
+   {
+    "id": "ocr:BDMAP_00002349",
+    "family": "ocr/real",
+    "field": "attenuation",
+    "expected": "hyperattenuating",
+    "v1_2": "hyperattenuating",
+    "v1_3": "hypoattenuating"
+   },
+   {
+    "id": "ocr:BDMAP_00004669",
+    "family": "ocr/real",
+    "field": "attenuation",
+    "expected": "hyperattenuating",
+    "v1_2": "hypoattenuating",
+    "v1_3": null
+   },
+   {
+    "id": "ocr:BDMAP_00007590",
+    "family": "ocr/real",
+    "field": "location_segments",
+    "expected": [
+     7
+    ],
+    "v1_2": [
+     7
+    ],
+    "v1_3": null
+   }
+  ]
+ },
+ "validation": {
+  "items": 1389,
+  "totals": {
+   "lesion_count": {
+    "v1_2_correct": 603,
+    "v1_3_correct": 605,
+    "v1_2_abstained": 740,
+    "v1_3_abstained": 738
+   },
+   "location_segments": {
+    "v1_2_correct": 1363,
+    "v1_3_correct": 1363,
+    "v1_2_wrong": 1,
+    "v1_3_wrong": 1,
+    "v1_2_abstained": 1,
+    "v1_3_abstained": 1
+   },
+   "derived_max_diameter_cm": {
+    "v1_2_correct": 1389,
+    "v1_3_correct": 1389
+   },
+   "attenuation": {
+    "v1_2_correct": 1383,
+    "v1_3_correct": 1383,
+    "v1_2_wrong": 3,
+    "v1_3_wrong": 3,
+    "v1_2_abstained": 2,
+    "v1_3_abstained": 2
+   }
+  },
+  "changed": {
+   "lesion_count": {
+    "fixed": 3,
+    "broken": 1
+   },
+   "lesion_count|real/real": {
+    "fixed": 3,
+    "broken": 1
+   }
+  },
+  "examples": [
+   {
+    "id": "BDMAP_00004632",
+    "family": "real/real",
+    "field": "lesion_count",
+    "expected": 0,
+    "v1_2": 0,
+    "v1_3": null
+   }
+  ]
+ },
+ "challenge_a": {
+  "items": 2667,
+  "totals": {
+   "lesion_count": {
+    "v1_2_correct": 2394,
+    "v1_3_correct": 2666,
+    "v1_2_wrong": 207,
+    "v1_2_abstained": 66,
+    "v1_3_abstained": 1
+   },
+   "location_segments": {
+    "v1_2_correct": 2507,
+    "v1_3_correct": 2656,
+    "v1_2_abstained": 56,
+    "v1_2_wrong": 104,
+    "v1_3_wrong": 11
+   },
+   "derived_max_diameter_cm": {
+    "v1_2_correct": 2524,
+    "v1_3_correct": 2655,
+    "v1_2_abstained": 26,
+    "v1_2_wrong": 117,
+    "v1_3_wrong": 12
+   },
+   "attenuation": {
+    "v1_2_correct": 2489,
+    "v1_3_correct": 2667,
+    "v1_2_abstained": 178
+   }
+  },
+  "changed": {
+   "lesion_count": {
+    "fixed": 272
+   },
+   "lesion_count|count_format/enumerated": {
+    "fixed": 28
+   },
+   "attenuation": {
+    "fixed": 178
+   },
+   "attenuation|attenuation_format/low_high": {
+    "fixed": 42
+   },
+   "attenuation|attenuation_format/comparative": {
+    "fixed": 50
+   },
+   "lesion_count|ocr_noise/canonical": {
+    "fixed": 21
+   },
+   "attenuation|ocr_noise/canonical": {
+    "fixed": 66
+   },
+   "location_segments": {
+    "fixed": 149
+   },
+   "location_segments|ocr_noise/canonical": {
+    "fixed": 39
+   },
+   "derived_max_diameter_cm": {
+    "fixed": 131
+   },
+   "derived_max_diameter_cm|ocr_noise/canonical": {
+    "fixed": 10
+   },
+   "location_segments|paraphrase/multiple": {
+    "fixed": 29
+   },
+   "derived_max_diameter_cm|paraphrase/multiple": {
+    "fixed": 34
+   },
+   "location_segments|order/ascending": {
+    "fixed": 61
+   },
+   "derived_max_diameter_cm|order/ascending": {
+    "fixed": 67
+   },
+   "lesion_count|order/smallest_first": {
+    "fixed": 67
+   },
+   "lesion_count|order/middle": {
+    "fixed": 66
+   },
+   "location_segments|order/middle": {
+    "fixed": 1
+   },
+   "derived_max_diameter_cm|order/middle": {
+    "fixed": 1
+   },
+   "attenuation|order/middle": {
+    "fixed": 1
+   },
+   "location_segments|order/smallest_first": {
+    "fixed": 3
+   },
+   "derived_max_diameter_cm|order/smallest_first": {
+    "fixed": 3
+   },
+   "attenuation|order/smallest_first": {
+    "fixed": 3
+   },
+   "lesion_count|count/altogether": {
+    "fixed": 27
+   },
+   "location_segments|count/altogether": {
+    "fixed": 2
+   },
+   "derived_max_diameter_cm|count/altogether": {
+    "fixed": 2
+   },
+   "attenuation|count/altogether": {
+    "fixed": 2
+   },
+   "lesion_count|count/listed_sentences": {
+    "fixed": 50
+   },
+   "lesion_count|count/isolated": {
+    "fixed": 2
+   },
+   "location_segments|count/isolated": {
+    "fixed": 2
+   },
+   "derived_max_diameter_cm|count/isolated": {
+    "fixed": 2
+   },
+   "attenuation|count/isolated": {
+    "fixed": 2
+   },
+   "location_segments|count/listed_sentences": {
+    "fixed": 1
+   },
+   "derived_max_diameter_cm|count/listed_sentences": {
+    "fixed": 1
+   },
+   "attenuation|count/listed_sentences": {
+    "fixed": 1
+   },
+   "lesion_count|repeat/single": {
+    "fixed": 5
+   },
+   "location_segments|repeat/single": {
+    "fixed": 5
+   },
+   "derived_max_diameter_cm|repeat/single": {
+    "fixed": 5
+   },
+   "attenuation|repeat/single": {
+    "fixed": 5
+   },
+   "lesion_count|non_lesion/vessel": {
+    "fixed": 3
+   },
+   "location_segments|non_lesion/vessel": {
+    "fixed": 3
+   },
+   "derived_max_diameter_cm|non_lesion/vessel": {
+    "fixed": 3
+   },
+   "attenuation|non_lesion/vessel": {
+    "fixed": 3
+   },
+   "lesion_count|non_lesion/node": {
+    "fixed": 3
+   },
+   "location_segments|non_lesion/node": {
+    "fixed": 3
+   },
+   "derived_max_diameter_cm|non_lesion/node": {
+    "fixed": 3
+   },
+   "attenuation|non_lesion/node": {
+    "fixed": 3
+   }
+  },
+  "examples": []
+ }
+}

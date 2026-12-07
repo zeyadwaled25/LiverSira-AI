@@ -5,7 +5,9 @@
 Test and Challenge-B are never opened. On every Validation study (full ``narrative_clean``):
 
 1. **Liver-only text.** ``extract_liver_text`` of the full report equals the liver-only text
-   the extraction model was trained and validated on.
+   the extraction model was trained and validated on. The pipeline takes liver-only text
+   (pipeline 1.2), so this text stands in for the upstream step and is what the pipeline gets;
+   P1 reads it too.
 2. **C3.** The pipeline's C3 (seed 42), run on all Validation liver-only texts in file order,
    reproduces the stored 6.2 Validation predictions (``val_predictions.jsonl``) on every field.
 3. **Count (hybrid H).** The pipeline's count equals H computed the Phase 8 way from parser v1.2
@@ -94,7 +96,7 @@ def main() -> None:
         c3_all_equal += all(equal.values())
 
     # 3. the pipeline end to end, against H computed from the stored C3 predictions
-    records = pipeline.run([(i, full[i]) for i in ids])
+    records = pipeline.run([(i, liver[i]) for i in ids])  # liver-only input (pipeline 1.2)
     seconds = time.time() - started
     count_equal = 0
     for i, rec in zip(ids, records):

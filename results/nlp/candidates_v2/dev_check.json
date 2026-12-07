@@ -1,0 +1,2576 @@
+{
+ "extraction": {
+  "validation": {
+   "items": 1389,
+   "tallies": {
+    "H v1.2": {
+     "lesion_count": {
+      "correct": 1343,
+      "sel_correct": 1343
+     },
+     "lesion_count|real/real": {
+      "correct": 1343,
+      "sel_correct": 1343
+     },
+     "location_segments": {
+      "correct": 1364,
+      "sel_correct": 1364,
+      "wrong": 1,
+      "sel_wrong": 1
+     },
+     "location_segments|real/real": {
+      "correct": 1364,
+      "sel_correct": 1364,
+      "wrong": 1,
+      "sel_wrong": 1
+     },
+     "derived_max_diameter_cm": {
+      "correct": 1389,
+      "sel_correct": 1389
+     },
+     "derived_max_diameter_cm|real/real": {
+      "correct": 1389,
+      "sel_correct": 1389
+     },
+     "attenuation": {
+      "correct": 1385,
+      "sel_correct": 1385,
+      "wrong": 3,
+      "sel_wrong": 3
+     },
+     "attenuation|real/real": {
+      "correct": 1385,
+      "sel_correct": 1385,
+      "wrong": 3,
+      "sel_wrong": 3
+     }
+    },
+    "H v1.3": {
+     "lesion_count": {
+      "correct": 1343,
+      "sel_correct": 1343
+     },
+     "lesion_count|real/real": {
+      "correct": 1343,
+      "sel_correct": 1343
+     },
+     "location_segments": {
+      "correct": 1364,
+      "sel_correct": 1364,
+      "wrong": 1,
+      "sel_wrong": 1
+     },
+     "location_segments|real/real": {
+      "correct": 1364,
+      "sel_correct": 1364,
+      "wrong": 1,
+      "sel_wrong": 1
+     },
+     "derived_max_diameter_cm": {
+      "correct": 1389,
+      "sel_correct": 1389
+     },
+     "derived_max_diameter_cm|real/real": {
+      "correct": 1389,
+      "sel_correct": 1389
+     },
+     "attenuation": {
+      "correct": 1385,
+      "sel_correct": 1385,
+      "wrong": 3,
+      "sel_wrong": 3
+     },
+     "attenuation|real/real": {
+      "correct": 1385,
+      "sel_correct": 1385,
+      "wrong": 3,
+      "sel_wrong": 3
+     }
+    },
+    "H3 v1.3": {
+     "lesion_count": {
+      "correct": 1343,
+      "sel_correct": 1343
+     },
+     "lesion_count|real/real": {
+      "correct": 1343,
+      "sel_correct": 1343
+     },
+     "location_segments": {
+      "correct": 1364,
+      "sel_correct": 1364,
+      "wrong": 1,
+      "sel_wrong": 1
+     },
+     "location_segments|real/real": {
+      "correct": 1364,
+      "sel_correct": 1364,
+      "wrong": 1,
+      "sel_wrong": 1
+     },
+     "derived_max_diameter_cm": {
+      "correct": 1389,
+      "sel_correct": 1389
+     },
+     "derived_max_diameter_cm|real/real": {
+      "correct": 1389,
+      "sel_correct": 1389
+     },
+     "attenuation": {
+      "correct": 1385,
+      "sel_correct": 1385,
+      "wrong": 3,
+      "sel_wrong": 3
+     },
+     "attenuation|real/real": {
+      "correct": 1385,
+      "sel_correct": 1385,
+      "wrong": 3,
+      "sel_wrong": 3
+     }
+    }
+   }
+  },
+  "challenge_a_v1": {
+   "items": 200,
+   "tallies": {
+    "H v1.2": {
+     "lesion_count": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "lesion_count|distractor/same_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "location_segments|distractor/same_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "derived_max_diameter_cm|distractor/same_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "attenuation|distractor/same_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|distractor/preceding_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|distractor/preceding_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|distractor/preceding_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|distractor/preceding_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|distractor/lymph_node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "location_segments|distractor/lymph_node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "derived_max_diameter_cm|distractor/lymph_node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "attenuation|distractor/lymph_node": {
+      "correct": 66,
+      "sel_correct": 66
+     }
+    },
+    "H v1.3": {
+     "lesion_count": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "lesion_count|distractor/same_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "location_segments|distractor/same_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "derived_max_diameter_cm|distractor/same_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "attenuation|distractor/same_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|distractor/preceding_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|distractor/preceding_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|distractor/preceding_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|distractor/preceding_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|distractor/lymph_node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "location_segments|distractor/lymph_node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "derived_max_diameter_cm|distractor/lymph_node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "attenuation|distractor/lymph_node": {
+      "correct": 66,
+      "sel_correct": 66
+     }
+    },
+    "H3 v1.3": {
+     "lesion_count": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "lesion_count|distractor/same_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "location_segments|distractor/same_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "derived_max_diameter_cm|distractor/same_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "attenuation|distractor/same_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|distractor/preceding_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|distractor/preceding_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|distractor/preceding_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|distractor/preceding_sentence": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|distractor/lymph_node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "location_segments|distractor/lymph_node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "derived_max_diameter_cm|distractor/lymph_node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "attenuation|distractor/lymph_node": {
+      "correct": 66,
+      "sel_correct": 66
+     }
+    }
+   }
+  },
+  "challenge_a_v2": {
+   "items": 1600,
+   "tallies": {
+    "H v1.2": {
+     "lesion_count": {
+      "correct": 1571,
+      "sel_correct": 1571,
+      "wrong": 29,
+      "sel_wrong": 29
+     },
+     "lesion_count|control/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "location_segments": {
+      "correct": 1557,
+      "sel_correct": 1557,
+      "wrong": 43,
+      "sel_wrong": 43
+     },
+     "location_segments|control/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "derived_max_diameter_cm": {
+      "correct": 1550,
+      "sel_correct": 1550,
+      "wrong": 50,
+      "sel_wrong": 50
+     },
+     "derived_max_diameter_cm|control/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "attenuation": {
+      "correct": 1581,
+      "sel_correct": 1581,
+      "wrong": 19,
+      "sel_wrong": 19
+     },
+     "attenuation|control/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "lesion_count|count_format/digits": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/digits": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/digits": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/digits": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|count_format/total_of": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/total_of": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/total_of": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/total_of": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|count_format/enumerated": {
+      "correct": 12,
+      "sel_correct": 12,
+      "wrong": 28,
+      "sel_wrong": 28
+     },
+     "location_segments|count_format/enumerated": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/enumerated": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/enumerated": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|count_format/solitary": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/solitary": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/solitary": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/solitary": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|count_format/unquantified": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/unquantified": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/unquantified": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/unquantified": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|size_format/mm": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "location_segments|size_format/mm": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "derived_max_diameter_cm|size_format/mm": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "attenuation|size_format/mm": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "lesion_count|size_format/by": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "location_segments|size_format/by": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "derived_max_diameter_cm|size_format/by": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "attenuation|size_format/by": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "lesion_count|size_format/single_dimension": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|size_format/single_dimension": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|size_format/single_dimension": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|size_format/single_dimension": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|size_format/three_dimensions": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|size_format/three_dimensions": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|size_format/three_dimensions": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|size_format/three_dimensions": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|size_format/centimeters": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|size_format/centimeters": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|size_format/centimeters": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|size_format/centimeters": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|size_format/up_to": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|size_format/up_to": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|size_format/up_to": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|size_format/up_to": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|largest_order/last_keyword": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|largest_order/last_keyword": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|largest_order/last_keyword": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|largest_order/last_keyword": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|largest_order/last_implicit": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|largest_order/last_implicit": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|largest_order/last_implicit": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|largest_order/last_implicit": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|largest_order/middle_implicit": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "location_segments|largest_order/middle_implicit": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "derived_max_diameter_cm|largest_order/middle_implicit": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "attenuation|largest_order/middle_implicit": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "lesion_count|segment_format/roman": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "location_segments|segment_format/roman": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "derived_max_diameter_cm|segment_format/roman": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "attenuation|segment_format/roman": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "lesion_count|segment_format/subsegment": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "location_segments|segment_format/subsegment": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "derived_max_diameter_cm|segment_format/subsegment": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "attenuation|segment_format/subsegment": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "lesion_count|segment_format/couinaud": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|segment_format/couinaud": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|segment_format/couinaud": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|segment_format/couinaud": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|segment_format/ordinal": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|segment_format/ordinal": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|segment_format/ordinal": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|segment_format/ordinal": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|segment_format/hyphen": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|segment_format/hyphen": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|segment_format/hyphen": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|segment_format/hyphen": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|segment_format/lobe_only": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|segment_format/lobe_only": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|segment_format/lobe_only": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|segment_format/lobe_only": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|attenuation_format/dense": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|attenuation_format/dense": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|attenuation_format/dense": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|attenuation_format/dense": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|attenuation_format/low_high": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|attenuation_format/low_high": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|attenuation_format/low_high": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|attenuation_format/low_high": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|attenuation_format/comparative": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|attenuation_format/comparative": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|attenuation_format/comparative": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|attenuation_format/comparative": {
+      "correct": 36,
+      "sel_correct": 36,
+      "wrong": 14,
+      "sel_wrong": 14
+     },
+     "lesion_count|attenuation_format/separate_sentence": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|attenuation_format/separate_sentence": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|attenuation_format/separate_sentence": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|attenuation_format/separate_sentence": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|ocr_noise/canonical": {
+      "correct": 199,
+      "sel_correct": 199,
+      "wrong": 1,
+      "sel_wrong": 1
+     },
+     "location_segments|ocr_noise/canonical": {
+      "correct": 197,
+      "sel_correct": 197,
+      "wrong": 3,
+      "sel_wrong": 3
+     },
+     "derived_max_diameter_cm|ocr_noise/canonical": {
+      "correct": 196,
+      "sel_correct": 196,
+      "wrong": 4,
+      "sel_wrong": 4
+     },
+     "attenuation|ocr_noise/canonical": {
+      "correct": 195,
+      "sel_correct": 195,
+      "wrong": 5,
+      "sel_wrong": 5
+     },
+     "lesion_count|paraphrase/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments|paraphrase/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "derived_max_diameter_cm|paraphrase/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "attenuation|paraphrase/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "lesion_count|paraphrase/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments|paraphrase/multiple": {
+      "correct": 60,
+      "sel_correct": 60,
+      "wrong": 40,
+      "sel_wrong": 40
+     },
+     "derived_max_diameter_cm|paraphrase/multiple": {
+      "correct": 54,
+      "sel_correct": 54,
+      "wrong": 46,
+      "sel_wrong": 46
+     },
+     "attenuation|paraphrase/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     }
+    },
+    "H v1.3": {
+     "lesion_count": {
+      "correct": 1600,
+      "sel_correct": 1600
+     },
+     "lesion_count|control/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "location_segments": {
+      "correct": 1589,
+      "sel_correct": 1589,
+      "wrong": 11,
+      "sel_wrong": 11
+     },
+     "location_segments|control/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "derived_max_diameter_cm": {
+      "correct": 1588,
+      "sel_correct": 1588,
+      "wrong": 12,
+      "sel_wrong": 12
+     },
+     "derived_max_diameter_cm|control/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "attenuation": {
+      "correct": 1600,
+      "sel_correct": 1600
+     },
+     "attenuation|control/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "lesion_count|count_format/digits": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/digits": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/digits": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/digits": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|count_format/total_of": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/total_of": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/total_of": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/total_of": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|count_format/enumerated": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/enumerated": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/enumerated": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/enumerated": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|count_format/solitary": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/solitary": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/solitary": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/solitary": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|count_format/unquantified": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/unquantified": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/unquantified": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/unquantified": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|size_format/mm": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "location_segments|size_format/mm": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "derived_max_diameter_cm|size_format/mm": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "attenuation|size_format/mm": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "lesion_count|size_format/by": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "location_segments|size_format/by": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "derived_max_diameter_cm|size_format/by": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "attenuation|size_format/by": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "lesion_count|size_format/single_dimension": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|size_format/single_dimension": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|size_format/single_dimension": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|size_format/single_dimension": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|size_format/three_dimensions": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|size_format/three_dimensions": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|size_format/three_dimensions": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|size_format/three_dimensions": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|size_format/centimeters": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|size_format/centimeters": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|size_format/centimeters": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|size_format/centimeters": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|size_format/up_to": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|size_format/up_to": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|size_format/up_to": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|size_format/up_to": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|largest_order/last_keyword": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|largest_order/last_keyword": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|largest_order/last_keyword": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|largest_order/last_keyword": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|largest_order/last_implicit": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|largest_order/last_implicit": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|largest_order/last_implicit": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|largest_order/last_implicit": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|largest_order/middle_implicit": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "location_segments|largest_order/middle_implicit": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "derived_max_diameter_cm|largest_order/middle_implicit": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "attenuation|largest_order/middle_implicit": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "lesion_count|segment_format/roman": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "location_segments|segment_format/roman": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "derived_max_diameter_cm|segment_format/roman": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "attenuation|segment_format/roman": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "lesion_count|segment_format/subsegment": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "location_segments|segment_format/subsegment": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "derived_max_diameter_cm|segment_format/subsegment": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "attenuation|segment_format/subsegment": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "lesion_count|segment_format/couinaud": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|segment_format/couinaud": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|segment_format/couinaud": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|segment_format/couinaud": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|segment_format/ordinal": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|segment_format/ordinal": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|segment_format/ordinal": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|segment_format/ordinal": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|segment_format/hyphen": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|segment_format/hyphen": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|segment_format/hyphen": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|segment_format/hyphen": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|segment_format/lobe_only": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|segment_format/lobe_only": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|segment_format/lobe_only": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|segment_format/lobe_only": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|attenuation_format/dense": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|attenuation_format/dense": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|attenuation_format/dense": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|attenuation_format/dense": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|attenuation_format/low_high": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|attenuation_format/low_high": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|attenuation_format/low_high": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|attenuation_format/low_high": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|attenuation_format/comparative": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|attenuation_format/comparative": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|attenuation_format/comparative": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|attenuation_format/comparative": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|attenuation_format/separate_sentence": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|attenuation_format/separate_sentence": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|attenuation_format/separate_sentence": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|attenuation_format/separate_sentence": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|ocr_noise/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "location_segments|ocr_noise/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "derived_max_diameter_cm|ocr_noise/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "attenuation|ocr_noise/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "lesion_count|paraphrase/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments|paraphrase/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "derived_max_diameter_cm|paraphrase/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "attenuation|paraphrase/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "lesion_count|paraphrase/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments|paraphrase/multiple": {
+      "correct": 89,
+      "sel_correct": 89,
+      "wrong": 11,
+      "sel_wrong": 11
+     },
+     "derived_max_diameter_cm|paraphrase/multiple": {
+      "correct": 88,
+      "sel_correct": 88,
+      "wrong": 12,
+      "sel_wrong": 12
+     },
+     "attenuation|paraphrase/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     }
+    },
+    "H3 v1.3": {
+     "lesion_count": {
+      "correct": 1600,
+      "sel_correct": 1600
+     },
+     "lesion_count|control/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "location_segments": {
+      "correct": 1589,
+      "sel_correct": 1589,
+      "wrong": 11,
+      "sel_wrong": 11
+     },
+     "location_segments|control/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "derived_max_diameter_cm": {
+      "correct": 1588,
+      "sel_correct": 1588,
+      "wrong": 12,
+      "sel_wrong": 12
+     },
+     "derived_max_diameter_cm|control/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "attenuation": {
+      "correct": 1600,
+      "sel_correct": 1600
+     },
+     "attenuation|control/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "lesion_count|count_format/digits": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/digits": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/digits": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/digits": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|count_format/total_of": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/total_of": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/total_of": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/total_of": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|count_format/enumerated": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/enumerated": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/enumerated": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/enumerated": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|count_format/solitary": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/solitary": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/solitary": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/solitary": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|count_format/unquantified": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "location_segments|count_format/unquantified": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "derived_max_diameter_cm|count_format/unquantified": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "attenuation|count_format/unquantified": {
+      "correct": 40,
+      "sel_correct": 40
+     },
+     "lesion_count|size_format/mm": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "location_segments|size_format/mm": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "derived_max_diameter_cm|size_format/mm": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "attenuation|size_format/mm": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "lesion_count|size_format/by": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "location_segments|size_format/by": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "derived_max_diameter_cm|size_format/by": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "attenuation|size_format/by": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "lesion_count|size_format/single_dimension": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|size_format/single_dimension": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|size_format/single_dimension": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|size_format/single_dimension": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|size_format/three_dimensions": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|size_format/three_dimensions": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|size_format/three_dimensions": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|size_format/three_dimensions": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|size_format/centimeters": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|size_format/centimeters": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|size_format/centimeters": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|size_format/centimeters": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|size_format/up_to": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|size_format/up_to": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|size_format/up_to": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|size_format/up_to": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|largest_order/last_keyword": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|largest_order/last_keyword": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|largest_order/last_keyword": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|largest_order/last_keyword": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|largest_order/last_implicit": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|largest_order/last_implicit": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|largest_order/last_implicit": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|largest_order/last_implicit": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|largest_order/middle_implicit": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "location_segments|largest_order/middle_implicit": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "derived_max_diameter_cm|largest_order/middle_implicit": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "attenuation|largest_order/middle_implicit": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "lesion_count|segment_format/roman": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "location_segments|segment_format/roman": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "derived_max_diameter_cm|segment_format/roman": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "attenuation|segment_format/roman": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "lesion_count|segment_format/subsegment": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "location_segments|segment_format/subsegment": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "derived_max_diameter_cm|segment_format/subsegment": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "attenuation|segment_format/subsegment": {
+      "correct": 34,
+      "sel_correct": 34
+     },
+     "lesion_count|segment_format/couinaud": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|segment_format/couinaud": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|segment_format/couinaud": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|segment_format/couinaud": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|segment_format/ordinal": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|segment_format/ordinal": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|segment_format/ordinal": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|segment_format/ordinal": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|segment_format/hyphen": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|segment_format/hyphen": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|segment_format/hyphen": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|segment_format/hyphen": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|segment_format/lobe_only": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "location_segments|segment_format/lobe_only": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "derived_max_diameter_cm|segment_format/lobe_only": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "attenuation|segment_format/lobe_only": {
+      "correct": 33,
+      "sel_correct": 33
+     },
+     "lesion_count|attenuation_format/dense": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|attenuation_format/dense": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|attenuation_format/dense": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|attenuation_format/dense": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|attenuation_format/low_high": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|attenuation_format/low_high": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|attenuation_format/low_high": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|attenuation_format/low_high": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|attenuation_format/comparative": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|attenuation_format/comparative": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|attenuation_format/comparative": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|attenuation_format/comparative": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|attenuation_format/separate_sentence": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|attenuation_format/separate_sentence": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|attenuation_format/separate_sentence": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|attenuation_format/separate_sentence": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|ocr_noise/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "location_segments|ocr_noise/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "derived_max_diameter_cm|ocr_noise/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "attenuation|ocr_noise/canonical": {
+      "correct": 200,
+      "sel_correct": 200
+     },
+     "lesion_count|paraphrase/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments|paraphrase/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "derived_max_diameter_cm|paraphrase/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "attenuation|paraphrase/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "lesion_count|paraphrase/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments|paraphrase/multiple": {
+      "correct": 89,
+      "sel_correct": 89,
+      "wrong": 11,
+      "sel_wrong": 11
+     },
+     "derived_max_diameter_cm|paraphrase/multiple": {
+      "correct": 88,
+      "sel_correct": 88,
+      "wrong": 12,
+      "sel_wrong": 12
+     },
+     "attenuation|paraphrase/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     }
+    }
+   }
+  },
+  "challenge_a_v3": {
+   "items": 900,
+   "tallies": {
+    "H v1.2": {
+     "lesion_count": {
+      "correct": 686,
+      "sel_correct": 686,
+      "wrong": 209,
+      "sel_wrong": 209,
+      "abstained": 5,
+      "sel_abstained": 5
+     },
+     "lesion_count|control/canonical": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments": {
+      "correct": 839,
+      "sel_correct": 839,
+      "wrong": 61,
+      "sel_wrong": 61
+     },
+     "location_segments|control/canonical": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "derived_max_diameter_cm": {
+      "correct": 831,
+      "sel_correct": 831,
+      "wrong": 69,
+      "sel_wrong": 69
+     },
+     "derived_max_diameter_cm|control/canonical": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "attenuation": {
+      "correct": 900,
+      "sel_correct": 900
+     },
+     "attenuation|control/canonical": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "lesion_count|order/ascending": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|order/ascending": {
+      "wrong": 61,
+      "sel_wrong": 61,
+      "correct": 6,
+      "sel_correct": 6
+     },
+     "derived_max_diameter_cm|order/ascending": {
+      "wrong": 67,
+      "sel_wrong": 67
+     },
+     "attenuation|order/ascending": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|order/smallest_first": {
+      "wrong": 64,
+      "sel_wrong": 64,
+      "correct": 3,
+      "sel_correct": 3
+     },
+     "location_segments|order/smallest_first": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|order/smallest_first": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|order/smallest_first": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|order/middle": {
+      "wrong": 65,
+      "sel_wrong": 65,
+      "correct": 1,
+      "sel_correct": 1
+     },
+     "location_segments|order/middle": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "derived_max_diameter_cm|order/middle": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "attenuation|order/middle": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "lesion_count|count/altogether": {
+      "correct": 44,
+      "sel_correct": 44,
+      "abstained": 5,
+      "sel_abstained": 5,
+      "wrong": 1,
+      "sel_wrong": 1
+     },
+     "location_segments|count/altogether": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|count/altogether": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|count/altogether": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|count/listed_sentences": {
+      "wrong": 49,
+      "sel_wrong": 49,
+      "correct": 1,
+      "sel_correct": 1
+     },
+     "location_segments|count/listed_sentences": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|count/listed_sentences": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|count/listed_sentences": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|count/isolated": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|count/isolated": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|count/isolated": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|count/isolated": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|count/unquantified": {
+      "wrong": 30,
+      "sel_wrong": 30,
+      "correct": 20,
+      "sel_correct": 20
+     },
+     "location_segments|count/unquantified": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|count/unquantified": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|count/unquantified": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|repeat/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments|repeat/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "derived_max_diameter_cm|repeat/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "attenuation|repeat/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "lesion_count|repeat/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments|repeat/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "derived_max_diameter_cm|repeat/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "attenuation|repeat/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "lesion_count|non_lesion/liver_span": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|non_lesion/liver_span": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|non_lesion/liver_span": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|non_lesion/liver_span": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|non_lesion/vessel": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|non_lesion/vessel": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|non_lesion/vessel": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|non_lesion/vessel": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|non_lesion/node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "location_segments|non_lesion/node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "derived_max_diameter_cm|non_lesion/node": {
+      "correct": 64,
+      "sel_correct": 64,
+      "wrong": 2,
+      "sel_wrong": 2
+     },
+     "attenuation|non_lesion/node": {
+      "correct": 66,
+      "sel_correct": 66
+     }
+    },
+    "H v1.3": {
+     "lesion_count": {
+      "correct": 870,
+      "sel_correct": 870,
+      "wrong": 30,
+      "sel_wrong": 30
+     },
+     "lesion_count|control/canonical": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments": {
+      "correct": 900,
+      "sel_correct": 900
+     },
+     "location_segments|control/canonical": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "derived_max_diameter_cm": {
+      "correct": 900,
+      "sel_correct": 900
+     },
+     "derived_max_diameter_cm|control/canonical": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "attenuation": {
+      "correct": 900,
+      "sel_correct": 900
+     },
+     "attenuation|control/canonical": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "lesion_count|order/ascending": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|order/ascending": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|order/ascending": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|order/ascending": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|order/smallest_first": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|order/smallest_first": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|order/smallest_first": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|order/smallest_first": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|order/middle": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "location_segments|order/middle": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "derived_max_diameter_cm|order/middle": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "attenuation|order/middle": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "lesion_count|count/altogether": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|count/altogether": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|count/altogether": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|count/altogether": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|count/listed_sentences": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|count/listed_sentences": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|count/listed_sentences": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|count/listed_sentences": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|count/isolated": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|count/isolated": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|count/isolated": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|count/isolated": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|count/unquantified": {
+      "wrong": 30,
+      "sel_wrong": 30,
+      "correct": 20,
+      "sel_correct": 20
+     },
+     "location_segments|count/unquantified": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|count/unquantified": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|count/unquantified": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|repeat/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments|repeat/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "derived_max_diameter_cm|repeat/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "attenuation|repeat/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "lesion_count|repeat/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments|repeat/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "derived_max_diameter_cm|repeat/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "attenuation|repeat/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "lesion_count|non_lesion/liver_span": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|non_lesion/liver_span": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|non_lesion/liver_span": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|non_lesion/liver_span": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|non_lesion/vessel": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|non_lesion/vessel": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|non_lesion/vessel": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|non_lesion/vessel": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|non_lesion/node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "location_segments|non_lesion/node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "derived_max_diameter_cm|non_lesion/node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "attenuation|non_lesion/node": {
+      "correct": 66,
+      "sel_correct": 66
+     }
+    },
+    "H3 v1.3": {
+     "lesion_count": {
+      "correct": 900,
+      "sel_correct": 900
+     },
+     "lesion_count|control/canonical": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments": {
+      "correct": 900,
+      "sel_correct": 900
+     },
+     "location_segments|control/canonical": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "derived_max_diameter_cm": {
+      "correct": 900,
+      "sel_correct": 900
+     },
+     "derived_max_diameter_cm|control/canonical": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "attenuation": {
+      "correct": 900,
+      "sel_correct": 900
+     },
+     "attenuation|control/canonical": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "lesion_count|order/ascending": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|order/ascending": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|order/ascending": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|order/ascending": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|order/smallest_first": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|order/smallest_first": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|order/smallest_first": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|order/smallest_first": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|order/middle": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "location_segments|order/middle": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "derived_max_diameter_cm|order/middle": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "attenuation|order/middle": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "lesion_count|count/altogether": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|count/altogether": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|count/altogether": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|count/altogether": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|count/listed_sentences": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|count/listed_sentences": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|count/listed_sentences": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|count/listed_sentences": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|count/isolated": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|count/isolated": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|count/isolated": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|count/isolated": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|count/unquantified": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "location_segments|count/unquantified": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "derived_max_diameter_cm|count/unquantified": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "attenuation|count/unquantified": {
+      "correct": 50,
+      "sel_correct": 50
+     },
+     "lesion_count|repeat/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments|repeat/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "derived_max_diameter_cm|repeat/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "attenuation|repeat/single": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "lesion_count|repeat/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "location_segments|repeat/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "derived_max_diameter_cm|repeat/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "attenuation|repeat/multiple": {
+      "correct": 100,
+      "sel_correct": 100
+     },
+     "lesion_count|non_lesion/liver_span": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|non_lesion/liver_span": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|non_lesion/liver_span": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|non_lesion/liver_span": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|non_lesion/vessel": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "location_segments|non_lesion/vessel": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "derived_max_diameter_cm|non_lesion/vessel": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "attenuation|non_lesion/vessel": {
+      "correct": 67,
+      "sel_correct": 67
+     },
+     "lesion_count|non_lesion/node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "location_segments|non_lesion/node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "derived_max_diameter_cm|non_lesion/node": {
+      "correct": 66,
+      "sel_correct": 66
+     },
+     "attenuation|non_lesion/node": {
+      "correct": 66,
+      "sel_correct": 66
+     }
+    }
+   }
+  }
+ },
+ "presence": {
+  "items": 900,
+  "tally": {
+   "P1|all": {
+    "wrong": 49,
+    "correct": 851
+   },
+   "P1|negation": {
+    "wrong": 49,
+    "correct": 101
+   },
+   "parser v1.3 (answered only)|all": {
+    "correct": 496,
+    "unanswered": 404
+   },
+   "parser v1.3 (answered only)|negation": {
+    "correct": 150
+   },
+   "parser-first|all": {
+    "correct": 900
+   },
+   "parser-first|negation": {
+    "correct": 150
+   },
+   "P1|other_organ_lesion": {
+    "correct": 150
+   },
+   "parser v1.3 (answered only)|other_organ_lesion": {
+    "unanswered": 137,
+    "correct": 13
+   },
+   "parser-first|other_organ_lesion": {
+    "correct": 150
+   },
+   "P1|liver_removed": {
+    "correct": 150
+   },
+   "parser v1.3 (answered only)|liver_removed": {
+    "unanswered": 150
+   },
+   "parser-first|liver_removed": {
+    "correct": 150
+   },
+   "P1|paraphrase": {
+    "correct": 150
+   },
+   "parser v1.3 (answered only)|paraphrase": {
+    "correct": 136,
+    "unanswered": 14
+   },
+   "parser-first|paraphrase": {
+    "correct": 150
+   },
+   "P1|ocr_noise": {
+    "correct": 150
+   },
+   "parser v1.3 (answered only)|ocr_noise": {
+    "correct": 101,
+    "unanswered": 49
+   },
+   "parser-first|ocr_noise": {
+    "correct": 150
+   },
+   "P1|liver_last": {
+    "correct": 150
+   },
+   "parser v1.3 (answered only)|liver_last": {
+    "correct": 96,
+    "unanswered": 54
+   },
+   "parser-first|liver_last": {
+    "correct": 150
+   }
+  }
+ },
+ "descriptive": {
+  "counts": {
+   "train_reports": 6482,
+   "val_reports": 1389,
+   "val_over_512_tokens": 2,
+   "train_over_512_tokens": 2
+  },
+  "examples": []
+ }
+}
