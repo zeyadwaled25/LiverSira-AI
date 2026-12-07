@@ -11,7 +11,7 @@ Sets: Validation and Challenge-A (stored C3 seed-42 predictions), Train-aug
 (no C3 predictions: C3 was trained on Train, so its column is left out), and the
 Challenge-A presence items the parser reads as not_mentioned. P1 was fit on
 Train + Validation, and every set here is built from those reports, so P1 is
-favoured throughout. Challenge-B and Test are not read.
+favoured throughout. Every report is read as liver-only text (P1 too). Challenge-B and Test are not read.
 
 Writes results/nlp/candidates_v2/zero_rule_dev.{md,json}.
 """
@@ -24,7 +24,7 @@ import joblib
 
 from liversira_ai.nlp.candidates_v2 import hybrid_h3, hybrid_h3_zero, parser_v1_3_features
 from scripts.nlp.transformers.extraction.candidates_v2_dev import DATA, EXTRACTION_SETS, OUT, P1_MODEL, c3_fields
-from scripts.nlp.transformers.extraction.parser_v1_3_dev import SETS, expected, outcome, scored_fields
+from scripts.nlp.transformers.extraction.parser_v1_3_dev import SETS, expected, liver_only, outcome, scored_fields
 
 CANDIDATES = {
     "H3": lambda f, c3, p1: {**hybrid_h3(f, c3), "count_reason": f.get("count_reason")},
@@ -57,7 +57,7 @@ def extraction(p1) -> dict[str, Any]:
         records, seen = [], set()
         for path in paths:
             for line in path.open(encoding="utf-8"):
-                r = json.loads(line)
+                r = liver_only(json.loads(line))
                 key = r.get("challenge_id") or r["id"]
                 if key in seen or (c3_path and key not in c3) or "lesion_count" not in scored_fields(r):
                     continue
@@ -80,7 +80,7 @@ def presence_items(p1) -> dict[str, Any]:
     """Challenge-A presence items read as not_mentioned. The right count: 0 where the
     report has no liver lesion; unknown (empty is right, 0 is wrong) for liver_removed,
     whose base report had a liver lesion."""
-    items = [json.loads(line) for line in (DATA / "challenge/presence_challenge_v1.jsonl").open(encoding="utf-8")]
+    items = [liver_only(json.loads(line)) for line in (DATA / "challenge/presence_challenge_v1.jsonl").open(encoding="utf-8")]
     items = [i for i in items if i["scored"]]
     present = p1.predict_proba([i["text"] for i in items])[:, 1] >= 0.5
     counts: dict[str, Counter] = defaultdict(Counter)

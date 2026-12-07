@@ -37,7 +37,8 @@ def parser_v1_3_features(text: str | None) -> dict[str, Any]:
     features["borrowed_fields"] = list(parsed[0].borrowed_fields)
     features["count_reason"] = parsed[0].count_reason
     features["presence_reason"] = parsed[0].presence_reason
-    features["liver_described"] = bool(parsed[0].liver_sentences)  # read after OCR repair (M9)
+    # Liver-only input (parser M7): the liver is described when there is any text at all.
+    features["liver_described"] = bool((text or "").strip())
     return features
 
 

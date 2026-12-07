@@ -1,6 +1,6 @@
 # Phase 9 pipeline check (Validation, cuda)
 
-Written by `scripts/nlp/pipeline_check.py` at commit `b71a582`. 1389 Validation studies; Test and Challenge-B were not opened. Aggregates only.
+Written by `scripts/nlp/pipeline_check.py` at commit `6e8b703`. 1389 Validation studies; Test and Challenge-B were not opened. Aggregates only.
 
 | Check | Equal | n |
 |---|---|---|
@@ -20,4 +20,4 @@ Written by `scripts/nlp/pipeline_check.py` at commit `b71a582`. 1389 Validation 
 - Review flags: count_abstained 20
 - Reports flagged for review: 20 of 1389
 - P1 positive: 220 of 1389
-- Device `cuda`; checks 2 and 3 took 25.1 s
+- Device `cuda`; checks 2 and 3 took 13.9 s

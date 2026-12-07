@@ -4,8 +4,8 @@ It runs the per-field routing that the single Phase 8 run registered
 (``results/nlp/phase8/phase8_results.json``, ``docs/nlp/phase8_report.md``):
 
 =============  ======================================================================
-presence       P1: the frozen TF-IDF + LR model, on the full report text
-count          C5, hybrid H: parser v1.2 on the liver-only text; where it gives no
+presence       P1: the frozen TF-IDF + LR model, on the input text
+count          C5, hybrid H: parser v1.2 on the input text; where it gives no
                count, the count of C3 (ClinicalBERT, 6.2) on the same text
 segments       not ready: no value is given
 attenuation    not ready: no value is given
@@ -28,7 +28,10 @@ pipeline adds is the composition, and every choice in it is listed in
   system that Phase 8 never evaluated.
 - **The fields that are not ready get no value**, not parser v1.2's value marked as weak.
 
-The input is report text in the form of ``narrative_clean``. PDF ingestion, OCR and the
+The input is **liver-only** report text (decided 7 December 2026: the system works on liver
+ultrasound reports only, and the text arrives liver-only). The frozen liver-text filter is not
+run: on liver-only text it would drop sentences that never say "liver" (Amendment 10, 4.1).
+The text is otherwise in the form of ``narrative_clean``. PDF ingestion, OCR and the
 human-review workflow are deferred (``docs/nlp/phase9_pipeline.md``).
 """
 
@@ -44,7 +47,7 @@ from liversira_ai.common.paths import ROOT
 from liversira_ai.nlp.baseline import extract_liver_lesion_features_v1_2
 from liversira_ai.nlp.extraction_targets import count_class
 from liversira_ai.nlp.hybrid import hybrid_h
-from liversira_ai.nlp.liver_text import LIVER_TEXT_VERSION, LiverText, extract_liver_text
+from liversira_ai.nlp.liver_text import LiverText
 from liversira_ai.nlp.parser_v1_2 import PARSER_VERSION
 from liversira_ai.nlp.schemas.inference_schema import (
     EvidenceSpan,
@@ -52,13 +55,15 @@ from liversira_ai.nlp.schemas.inference_schema import (
     MissingOrUnclearField,
 )
 from liversira_ai.nlp.schemas.pipeline_schema import (
+    FLAG_SEVERITY,
+    RECORD_SCHEMA_VERSION,
     ComponentVersions,
     FieldResult,
     PipelineRecord,
     ReviewFlag,
 )
 
-PIPELINE_VERSION = "1.0.0"
+PIPELINE_VERSION = "1.2.0"  # 1.1: record schema 1.1 (Amendment 10); 1.2: liver-only input, the filter is not run
 
 # The Phase 8 verdicts the pipeline implements. ``check_frozen`` compares them with the
 # results file, so a pipeline built for other verdicts refuses to run.
@@ -307,12 +312,13 @@ class Pipeline:
     def versions(self) -> ComponentVersions:
         return ComponentVersions(
             pipeline=PIPELINE_VERSION,
-            liver_text=LIVER_TEXT_VERSION,
+            liver_text="not run (liver-only input)",
             parser=PARSER_VERSION,
             presence_model_sha256=self.presence.sha256,
             count_fallback_model=self.fallback.description,
             routing_source_sha256=self.routing_sha256,
             device=self.fallback.device,
+            record_schema=RECORD_SCHEMA_VERSION,
         )
 
     def run_one(self, text: str, report_id: str = "report") -> PipelineRecord:
@@ -322,7 +328,8 @@ class Pipeline:
         reports = [(rid, text or "") for rid, text in reports]
         texts = [t for _, t in reports]
         probabilities = self.presence.probabilities(texts)
-        livers = [extract_liver_text(t) for t in texts]
+        # Liver-only input: the whole text is the liver text (one span, so evidence offsets are the input's).
+        livers = [LiverText(t, [(0, len(t))]) if t.strip() else LiverText("", []) for t in texts]
         parsed = [extract_liver_lesion_features_v1_2(lt.text) for lt in livers]
 
         # H uses C3 only where parser v1.2 gives no count (hybrid.hybrid_h).
@@ -347,7 +354,9 @@ class Pipeline:
             FieldResult(field="presence", status="extracted", system="P1", source="P1",
                         value=has_lesion, score=probability),
             FieldResult(field="count", status="extracted" if count is not None else "abstained", system="C5",
-                        source=source, value=count, score=c3.count_score if source == "C3" else None),
+                        source=source, value=count, score=c3.count_score if source == "C3" else None,
+                        # Amendment 10, with hybrid H: only these three reasons can occur.
+                        reason="explicit" if from_parser else "c3_fallback" if source == "C3" else "unresolved"),
             *(FieldResult(field=f, status="not_ready") for f in NOT_READY),
         ]
 
@@ -381,10 +390,11 @@ class Pipeline:
             flags.append(ReviewFlag(code="unquantified_count_from_c3",
                                     detail="the report states no number of lesions; the count is C3's (plan §9)"))
         if not liver.text:
-            flags.append(ReviewFlag(code="empty_liver_text", detail="no liver-related text was found in the report"))
+            flags.append(ReviewFlag(code="empty_liver_text", detail="the liver-only input text is empty"))
         if c3 is not None and c3.truncated:
             flags.append(ReviewFlag(code="truncated_input",
                                     detail="the liver-only text exceeds C3's 512 tokens; C3 read its head only"))
+        flags = [f.model_copy(update={"severity": FLAG_SEVERITY[f.code]}) for f in flags]
 
         return PipelineRecord(
             id=report_id,
@@ -394,6 +404,10 @@ class Pipeline:
             evidence_spans=evidence,
             missing_or_unclear=missing,
             review_flags=flags,
-            needs_review=bool(flags),
+            # Every flag H can raise is critical or review, so this equals the 1.0 rule bool(flags).
+            needs_review=any(f.severity != "info" for f in flags),
             versions=versions,
+            # Hybrid H on liver-only input: described when the input is not empty. v1.2 computes
+            # neither borrowed fields nor OCR repairs, so both stay None ("not computed").
+            liver_described=bool(liver.text),
         )

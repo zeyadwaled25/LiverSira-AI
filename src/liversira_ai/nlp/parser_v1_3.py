@@ -26,11 +26,15 @@ scope and clauses):
   unless a later one said "another" or "additional" (the weakness recorded in
   Phase 8 Amendment 4).
 - M6: "The lesion count is N" states the count.
-- M7: removed on 7 December 2026. It added organs (colon, stomach, lung, ...)
-  to v1.2's pancreas, kidney and spleen. The system will receive liver-only
-  text, and without M7 Challenge-A count fell only from 1.000 to 0.999. v1.2's
-  three organs stay: without them the parser read kidney lesions as the
-  liver's (182 presence errors on the Challenge-A presence items).
+- M7 (7 December 2026): liver-only input. The input is liver-only text, so the
+  liver is the only organ the parser knows and the whole input is the liver's
+  from its first word: a report that never writes "liver" ("A 2.0 cm lesion in
+  segment 4.") is read. v1.2 also knew the pancreas, kidneys and spleen, and the
+  first M7 added colon, stomach, lung and others; all are gone. On liver-only
+  text (the liver-text filter's output) the development results are the same as
+  with those organs. A full report must not be given to this parser: there it
+  reads kidney lesions as the liver's (182 presence errors on the Challenge-A
+  presence items).
 - M8: "The smallest one, within segment 8, is 1.9 x 1.5 cm" at the start of
   the lesion list is a lesion statement ("<ordinal, superlative or dominant> one" with a
   size). v1.2 needed a lesion word, and M1 needed an earlier lesion statement.
@@ -45,9 +49,9 @@ scope and clauses):
 - M10: attenuation in words, more forms: "a low-attenuation lesion", "of lower
   attenuation than the liver", "high-density", "attenuation similar to"
   (see docs/nlp/attenuation_labeling_rule.md).
-- M11: after an organ list ("The spleen, liver and pancreas are normal."), a
-  lesion clause that names no organ but a numbered segment or a liver lobe
-  ("within the right lobe") is the liver's.
+- M11: removed with the other organs (M7): it read a lesion after an organ
+  list ("The spleen, liver and pancreas are normal.") as the liver's, which
+  liver-only input now always does.
 - M12: a liver "normal / unremarkable" statement without a lesion word does
   not conflict with a later lesion statement, and "the liver is unremarkable
   ... and contains a lesion" (liver alone in the clause) is not a negation;
@@ -58,7 +62,7 @@ scope and clauses):
 
 Written from Train-aug, real Train reports, Challenge-A (a diagnostic set,
 already read) and hand-written examples. Challenge-B, Validation and Test were
-not used to write the rules. Presence changes only through M11 and M12."""
+not used to write the rules. Presence changes through M7 (liver-only input) and M12."""
 
 from dataclasses import dataclass, field
 import re
@@ -84,9 +88,6 @@ _PLURAL_LESION_RE = re.compile(
 )
 _ORGANS = {
     "liver": re.compile(r"\bliver\b|\bhepatic\b(?!\s+(?:arter|vein|duct|flexure))", re.I),
-    "pancreas": re.compile(r"\bpancrea\w*", re.I),
-    "kidney": re.compile(r"\bkidneys?\b|\brenal\b", re.I),
-    "spleen": re.compile(r"\bspleen\b|\bsplenic\b(?!\s+(?:arter|vein))", re.I),
 }
 # Comparisons name a reference organ, not the subject ("relative to the liver").
 _COMPARISON_RE = re.compile(
@@ -249,12 +250,6 @@ _LISTING_OPENER_RE = re.compile(
 _SEGMENT_CUE_ANY_RE = re.compile(
     r"\bsegments?\s+(?:[1-8]|(?:VIII|VII|VI|IV|V|III|II|I)\b|one|two|three|four|five|six|seven|eight)", re.I
 )
-# M11. Lung lobes ("right lower lobe") do not match; other organs' lobes are excluded.
-_LIVER_LOBE_RE = re.compile(
-    r"\b(?:right|left|caudate)\s+(?:hepatic\s+)?lobe\b"
-    r"(?!\s+of\s+(?:the\s+)?(?:thyroid|lungs?|prostate|brain|thymus|pituitary))",
-    re.I,
-)
 # M6: "The lesion count is 3".
 _COUNT_IS_RE = re.compile(
     rf"\b(?:lesion|nodule|mass|tumou?r)\s+count\s+(?:is|was|of|:)\s*({_NUM})\b", re.I
@@ -397,7 +392,7 @@ def _organs(text: str) -> frozenset[str]:
 
 def _clauses(text: str) -> list[_Clause]:
     clauses: list[_Clause] = []
-    subject: str | None = None
+    subject: str | None = "liver"  # M7: liver-only input is the liver's from the first word
     for _, sentence_start, sentence_end in _sentence_spans(text):
         cursor = sentence_start
         pieces: list[tuple[int, int, bool]] = []
@@ -432,10 +427,6 @@ def _in_liver_scope(clause: _Clause) -> bool:
         return True
     if clause.subject == "multiple" and "liver" in clause.organs:
         return bool(_LIVER_ATTACHED_RE.search(clause.text))
-    # M11: after an organ list ("The spleen, liver and kidneys are normal."), a lesion
-    # clause that names no organ but a numbered segment or a liver lobe is the liver's.
-    if clause.subject == "multiple" and not clause.organs:
-        return bool(_SEGMENT_CUE_ANY_RE.search(clause.text) or _LIVER_LOBE_RE.search(clause.text))
     return False
 
 

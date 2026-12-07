@@ -4,6 +4,10 @@ Reads Train-aug (extraction_train_v1, extraction_train_lesion_v1), Validation
 (extraction_val_v1, as a no-regression guard only) and Challenge-A v1-v3 (a
 diagnostic set, already read). Challenge-B and Test are not read.
 
+Every report is read as liver-only text (the frozen liver-text filter, as
+C3 was trained on and as the pipeline gives the parser): the system works on
+the liver only. The files are not changed.
+
 On real reports, fields the source cannot confirm in the text
 (``unverifiable_fields``, Amendment 3) are not scored. A report seen in both
 Train-aug files is scored once.
@@ -19,6 +23,7 @@ from typing import Any
 from liversira_ai.nlp import parser_v1_2, parser_v1_3
 from liversira_ai.nlp.baseline import extract_liver_lesion_features
 from liversira_ai.nlp.extraction_targets import unverifiable_fields
+from liversira_ai.nlp.liver_text import extract_liver_text
 from scripts.nlp.transformers.extraction import evaluate_parser as ev
 
 EXTRACTION = Path("data/processed/nlp/extraction")
@@ -32,6 +37,11 @@ SETS = {
 FIELDS = ("lesion_count", "location_segments", "derived_max_diameter_cm", "attenuation")
 TARGET_TO_FIELD = {"count": "lesion_count", "segments": "location_segments",
                    "diameter_cm": "derived_max_diameter_cm", "attenuation": "attenuation"}
+
+
+def liver_only(record: dict[str, Any]) -> dict[str, Any]:
+    """The record with its text reduced to liver-only text."""
+    return {**record, "text": extract_liver_text(record["text"]).text}
 
 
 def expected(record: dict[str, Any]) -> dict[str, Any]:
@@ -66,7 +76,7 @@ def compare() -> dict[str, Any]:
         examples: list[dict[str, Any]] = []
         for path in paths:
             for line in path.open(encoding="utf-8"):
-                record = json.loads(line)
+                record = liver_only(json.loads(line))
                 key = record.get("challenge_id") or record["id"]
                 if key in seen:
                     continue

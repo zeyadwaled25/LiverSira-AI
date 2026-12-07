@@ -43,8 +43,8 @@ if __name__ == "__main__":
         "frozen_on": date.today().isoformat(),
         "git_commit_at_freeze": git_commit(),
         "parser_version": "1.3.0",
-        "rules": "M1-M13, M7 removed (parser_v1_3 docstring); candidates: hybrid_h3, hybrid_h3_zero, presence_parser_first",
-        "note": "Refrozen on the same day after M7 was removed (input will be liver-only text). No rule is added or changed until the held-out result. git_commit_at_freeze is HEAD when "
+        "rules": "M1-M13; M7 is now liver-only input (liver the only organ, every sentence the liver's), M11 removed (parser_v1_3 docstring); candidates: hybrid_h3, hybrid_h3_zero, presence_parser_first",
+        "note": "Refrozen on 7 December 2026 for liver-only input: the other organs were removed from the parser, and the dev scripts read each report through the frozen liver-text filter. No rule is added or changed until the held-out result. git_commit_at_freeze is HEAD when "
                 "this was written; the frozen files are committed in the next commit.",
         "hash_method": "sha256 of the file bytes, CRLF normalized to LF (as results/nlp/phase8/candidates_freeze.json)",
         "sha256": hashes(),

@@ -3,6 +3,7 @@
 import pytest
 
 from liversira_ai.nlp import parser_v1_2, parser_v1_3
+from liversira_ai.nlp.liver_text import extract_liver_text
 
 
 def largest(parse, text):
@@ -68,10 +69,14 @@ def test_count_rules(text, count):
     assert parser_v1_3.parse_liver_report(text).lesion_count == count
 
 
-def test_only_v1_2_organs_end_the_liver_scope():
-    # M7 removed: input will be liver-only text. A kidney lesion is still not the liver's.
-    assert set(parser_v1_3._ORGANS) == {"liver", "pancreas", "kidney", "spleen"}
-    text = "The liver is normal. A 2.0 cm hypoattenuating lesion is seen in the left kidney."
+def test_input_is_liver_only():
+    # M7: no other organ is known; every sentence is the liver's, even one that never says "liver".
+    assert set(parser_v1_3._ORGANS) == {"liver"}
+    r = parser_v1_3.parse_liver_report("A 2.0 cm hypoattenuating lesion is seen in segment 4.")
+    assert (r.presence, r.lesion_count, r.location_segments) == (True, 1, [4])
+    assert parser_v1_3.parse_liver_report("Normal size and contour. No focal lesion.").lesion_count == 0
+    # A full report goes through the liver-text filter first: the kidney sentence is dropped.
+    text = extract_liver_text("The liver is normal. A 2.0 cm hypoattenuating lesion is seen in the left kidney.").text
     assert parser_v1_3.parse_liver_report(text).presence is not True
 
 
@@ -120,16 +125,6 @@ def test_attenuation_in_words(phrase, level):
     assert parser_v1_3.parse_liver_report(text).attenuation == level
 
 
-def test_lesion_after_an_organ_list_is_the_livers():
-    # M11.
-    text = "The spleen, liver, and pancreas are normal in size. A hypoattenuating lesion of 4.3 x 2.2 cm is present in segment 7."
-    r = parser_v1_3.parse_liver_report(text)
-    assert r.presence is True and r.attenuation == "hypoattenuating"
-    # No segment: still not read as the liver's.
-    text = "The spleen, liver, and pancreas are normal in size. A 2.0 cm lesion is present."
-    assert parser_v1_3.parse_liver_report(text).presence is None
-
-
 def test_unremarkable_liver_then_a_lesion():
     # M12.
     text = ("The liver is also unremarkable, with a mean HU value of 102.2. However, a small hypoattenuating liver lesion "
@@ -142,14 +137,13 @@ def test_unremarkable_liver_then_a_lesion():
 
 def test_cyst_size_in_the_same_sentence():
     # M13.
-    text = ("The liver is also normal in size. An 8.2 cm cyst is seen in the pancreatic tail, and a hyperattenuating "
-            "liver lesion measuring 5.0 x 3.1 cm is identified in hepatic segment 8.")
+    text = "A 1.0 cm cyst is seen in segment 2, and a hyperattenuating lesion measuring 5.0 x 3.1 cm is identified in segment 8."
     assert largest(parser_v1_3.parse_liver_report, text) == ([8], 5.0)
 
 
-def test_lesion_in_a_liver_lobe_after_an_organ_list():
-    # M11.
-    text = "The spleen, liver, and pancreas are all normal in size. A hyperattenuating lesion of 7.0 x 4.0 cm is present within the right lobe."
+def test_lesion_in_a_lobe_is_the_livers():
+    # Liver-only input (M7): a lobe can only be the liver's.
+    text = "A hyperattenuating lesion of 7.0 x 4.0 cm is present within the right lobe."
     r = parser_v1_3.parse_liver_report(text)
     assert r.presence is True and r.lesion_count == 1
 
@@ -163,16 +157,6 @@ def test_unremarkable_liver_containing_a_lesion():
     # M12, one clause.
     text = "The liver is unremarkable, with a mean HU value of 59.2, and contains a hyperattenuating lesion in hepatic segment 5, measuring 4.3 cm."
     assert parser_v1_3.parse_liver_report(text).presence is True
-    # Another organ's lesion: still a normal liver.
-    text = "The liver and kidneys are otherwise unremarkable, except for the presence of three hypoattenuating kidney lesions."
-    assert parser_v1_3.parse_liver_report(text).presence is False
-
-
-@pytest.mark.parametrize("place", ["the right lower lobe", "the right upper lobe", "the right middle lobe",
-                                   "the right lobe of the lung", "the left lobe of the thyroid"])
-def test_other_organs_lobes_are_not_the_liver(place):
-    text = f"The spleen, liver, and pancreas are normal in size. A 2.0 cm nodule is present in {place}."
-    assert parser_v1_3.parse_liver_report(text).presence is None
 
 
 def test_repairs_point_into_the_input():

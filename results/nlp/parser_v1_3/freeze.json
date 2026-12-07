@@ -1,13 +1,13 @@
 {
   "frozen_on": "2026-12-07",
-  "git_commit_at_freeze": "d3f0609b4c4e018483ff0a5bdb05aa8c3411360e",
+  "git_commit_at_freeze": "6e8b703fc10737bac1a6c502f24a5275d32c7e53",
   "parser_version": "1.3.0",
-  "rules": "M1-M13, M7 removed (parser_v1_3 docstring); candidates: hybrid_h3, hybrid_h3_zero, presence_parser_first",
-  "note": "Refrozen on the same day after M7 was removed (input will be liver-only text). No rule is added or changed until the held-out result. git_commit_at_freeze is HEAD when this was written; the frozen files are committed in the next commit.",
+  "rules": "M1-M13; M7 is now liver-only input (liver the only organ, every sentence the liver's), M11 removed (parser_v1_3 docstring); candidates: hybrid_h3, hybrid_h3_zero, presence_parser_first",
+  "note": "Refrozen on 7 December 2026 for liver-only input: the other organs were removed from the parser, and the dev scripts read each report through the frozen liver-text filter. No rule is added or changed until the held-out result. git_commit_at_freeze is HEAD when this was written; the frozen files are committed in the next commit.",
   "hash_method": "sha256 of the file bytes, CRLF normalized to LF (as results/nlp/phase8/candidates_freeze.json)",
   "sha256": {
-    "src/liversira_ai/nlp/parser_v1_3.py": "c6ccc6f875097bc182c1220bcb573e6a1d45835da0d3c16089922659b1afcad7",
-    "src/liversira_ai/nlp/candidates_v2.py": "16f14094ca75322856652dad21b5e4befac4987c5f0d612165d6849a430e12ae",
+    "src/liversira_ai/nlp/parser_v1_3.py": "87fb4b7d49ff8e7d6aae1a6cbcd0f788a5c48874398a52b4d3e8c955bbf377fb",
+    "src/liversira_ai/nlp/candidates_v2.py": "29fb3b8b35da0f65b6666a56cf2de2a0f86604d804350344e973d048ad261db5",
     "src/liversira_ai/nlp/baseline.py": "9d85bdfc40a812a152b40e3a8dadc393248ad6ada8ab83351c93cfec07b6747b",
     "src/liversira_ai/nlp/hybrid.py": "67828cfabcf02f16b4375aedf364d38b6065b5c9e8847816ad6207a5f3d0f407",
     "src/liversira_ai/nlp/liver_text.py": "1bc06aee86ddeb8e499dd378589aac97468bfa37cb09b281f1711b3e019b0cd5"

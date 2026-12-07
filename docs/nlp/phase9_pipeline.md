@@ -9,7 +9,7 @@ Phase 9 turns the Phase 8 verdicts into one pipeline. A report's text goes in, a
 
 ## Scope
 
-**In scope now:** plain report text (the form of `narrative_clean`) to a validated record, using the Phase 8 routing.
+**In scope now:** plain **liver-only** report text (the form of `narrative_clean`) to a validated record, using the Phase 8 routing. Decided 7 December 2026: the system works on liver ultrasound reports only, and the text arrives liver-only, so pipeline 1.2 does not run the liver-text filter (Amendment 10, 4.1).
 
 **Deferred, not built** (recorded here so they are not forgotten):
 
@@ -28,7 +28,7 @@ From `results/nlp/phase8/phase8_results.json` (`verdicts`). `check_frozen` compa
 
 | Field | System | What runs |
 |---|---|---|
-| presence | **P1** | the frozen TF-IDF + LR model (`333d4e2a…`) on the full report text, threshold 0.5 |
+| presence | **P1** | the frozen TF-IDF + LR model (`333d4e2a…`) on the input (liver-only) text, threshold 0.5 |
 | count | **C5, hybrid H** | parser v1.2 on the liver-only text; where it gives no count, C3 (ClinicalBERT, 6.2, seed 42) on the same text |
 | segments | not ready | nothing; the record says `not_ready` and gives no value |
 | attenuation | not ready | same |
@@ -50,24 +50,27 @@ Phase 8 registered one system per field. It did not say how to run them together
 `PipelineRecord` (one per report):
 
 - `liver_lesions`: `has_lesion` from P1, `lesion_count` from H, `largest_lesion` always `null` (its fields are not ready).
-- `fields`: one entry per field with `status` (`extracted`, `abstained`, `not_ready`), the routed `system` (`P1`, `C5`), the `source` that supplied the value (`P1`, `parser_v1_2`, `C3`), the `value` in Phase 8 target form, and a `score`. The score is P1's probability or C3's count softmax. It is **not calibrated**, and the parser has none.
+- `fields`: one entry per field with `status` (`extracted`, `abstained`, `not_ready`), the routed `system` (`P1`, `C5`), the `source` that supplied the value (`P1`, `parser_v1_2`, `C3`), the `value` in Phase 8 target form, and a `score`. The score is P1's probability or C3's count softmax. It is **not calibrated**, and the parser has none. Since record schema 1.1 (Amendment 10) the count also has a `reason`: with hybrid H it is `explicit` (parser v1.2 read it, including a stated absence), `c3_fallback` or `unresolved`. The other values of the closed list belong to the H3+Z safe candidate and do not occur yet.
 - `evidence_spans`: when the parser supplied the count, its verbatim spans, with offsets into the **input** text (mapped back from the liver-only text; a span that does not map verbatim is dropped). P1 and C3 give no spans.
 - `missing_or_unclear`: the parser's reason when the count is empty (for example `unquantified`).
-- `review_flags` and `needs_review`:
+- `review_flags` and `needs_review`. Each flag has a `severity` (schema 1.1). `needs_review` is true when a flag is `critical` or `review`. Every flag H raises is one of those, so `needs_review` is the same as in schema 1.0 (20 of 1,389 Validation reports either way):
 
-| Flag | When |
-|---|---|
-| `presence_count_conflict` | P1's presence and H's count disagree (no lesion with count ≥ 1, or a lesion with count 0) |
-| `count_abstained` | neither parser v1.2 nor C3 gave a count |
-| `unquantified_count_from_c3` | the parser found a lesion statement with no number ("multiple", "several"), and the count is C3's: the H weakness recorded in plan §9 |
-| `empty_liver_text` | the liver-only filter found no liver text; H's count then comes from C3 reading an empty text |
-| `truncated_input` | C3 was used and the liver-only text is longer than its 512 tokens |
+| Flag | Severity | When |
+|---|---|---|
+| `presence_count_conflict` | critical | P1's presence and H's count disagree (no lesion with count ≥ 1, or a lesion with count 0) |
+| `count_abstained` | review | neither parser v1.2 nor C3 gave a count |
+| `unquantified_count_from_c3` | review | the parser found a lesion statement with no number ("multiple", "several"), and the count is C3's: the H weakness recorded in plan §9 |
+| `empty_liver_text` | critical | the liver-only input text is empty, so C3 read an empty text |
+| `truncated_input` | review | C3 was used and the liver-only text is longer than its 512 tokens |
 
-- `versions`: pipeline, liver-text filter, parser, P1 hash, C3 seed and weights hash, the hash of the Phase 8 results file, and the device.
+  The schema also lists the flags of Amendment 10 that only the H3+Z safe candidate raises (`liver_not_described`, `value_from_repaired_word`, `borrowed_value`, `ocr_repaired`). `liver_signal_disagreement` is also listed but never raised: with liver-only input there is one liver signal (Amendment 10, section 4).
+- `liver_described` (schema 1.1): whether the liver-only input text is not empty (the text P1, parser v1.2 and C3 read). `borrowed_fields` and `repairs` are `null` ("not computed"): parser v1.2 produces neither.
+
+- `versions`: pipeline (1.2.0), liver-text filter (`not run (liver-only input)`), parser, P1 hash, C3 seed and weights hash, the hash of the Phase 8 results file, the device, and `record_schema` (1.1). A schema 1.0 record still loads: its new fields read as "not recorded" (`reason` and `liver_described` null, `severity` review), never as verified values.
 
 ## Reproduction check (Validation)
 
-`scripts/nlp/pipeline_check.py` runs the pipeline on all 1,389 Validation studies, from the full `narrative_clean`. Test and Challenge-B are not opened. It was run with C3 on the GPU and on the CPU, with the same result:
+`scripts/nlp/pipeline_check.py` runs the pipeline on all 1,389 Validation studies. It makes the liver-only text from the full `narrative_clean` with the frozen filter (standing in for the upstream step) and gives the pipeline that text. Test and Challenge-B are not opened. It was run with C3 on the GPU and on the CPU, with the same result:
 
 | Check | Equal (GPU and CPU) |
 |---|---|

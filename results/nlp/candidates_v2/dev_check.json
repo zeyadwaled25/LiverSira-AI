@@ -144,26 +144,20 @@
       "sel_correct": 67
      },
      "location_segments": {
-      "correct": 179,
-      "sel_correct": 179,
-      "wrong": 21,
-      "sel_wrong": 21
+      "correct": 200,
+      "sel_correct": 200
      },
      "location_segments|distractor/same_sentence": {
-      "correct": 46,
-      "sel_correct": 46,
-      "wrong": 21,
-      "sel_wrong": 21
+      "correct": 67,
+      "sel_correct": 67
      },
      "derived_max_diameter_cm": {
-      "wrong": 67,
-      "sel_wrong": 67,
-      "correct": 133,
-      "sel_correct": 133
+      "correct": 200,
+      "sel_correct": 200
      },
      "derived_max_diameter_cm|distractor/same_sentence": {
-      "wrong": 67,
-      "sel_wrong": 67
+      "correct": 67,
+      "sel_correct": 67
      },
      "attenuation": {
       "correct": 200,
@@ -2499,25 +2493,22 @@
   "items": 900,
   "tally": {
    "P1|all": {
-    "correct": 891,
-    "wrong": 9
+    "wrong": 49,
+    "correct": 851
    },
    "P1|negation": {
-    "correct": 147,
-    "wrong": 3
+    "wrong": 49,
+    "correct": 101
    },
    "parser v1.3 (answered only)|all": {
-    "correct": 493,
-    "unanswered": 406,
-    "wrong": 1
+    "correct": 496,
+    "unanswered": 404
    },
    "parser v1.3 (answered only)|negation": {
-    "correct": 148,
-    "unanswered": 2
+    "correct": 150
    },
    "parser-first|all": {
-    "correct": 895,
-    "wrong": 5
+    "correct": 900
    },
    "parser-first|negation": {
     "correct": 150
@@ -2526,26 +2517,23 @@
     "correct": 150
    },
    "parser v1.3 (answered only)|other_organ_lesion": {
-    "unanswered": 139,
-    "correct": 11
+    "unanswered": 137,
+    "correct": 13
    },
    "parser-first|other_organ_lesion": {
     "correct": 150
    },
    "P1|liver_removed": {
-    "correct": 146,
-    "wrong": 4
+    "correct": 150
    },
    "parser v1.3 (answered only)|liver_removed": {
     "unanswered": 150
    },
    "parser-first|liver_removed": {
-    "correct": 146,
-    "wrong": 4
+    "correct": 150
    },
    "P1|paraphrase": {
-    "correct": 148,
-    "wrong": 2
+    "correct": 150
    },
    "parser v1.3 (answered only)|paraphrase": {
     "correct": 136,
@@ -2558,8 +2546,8 @@
     "correct": 150
    },
    "parser v1.3 (answered only)|ocr_noise": {
-    "correct": 102,
-    "unanswered": 48
+    "correct": 101,
+    "unanswered": 49
    },
    "parser-first|ocr_noise": {
     "correct": 150
@@ -2569,12 +2557,10 @@
    },
    "parser v1.3 (answered only)|liver_last": {
     "correct": 96,
-    "wrong": 1,
-    "unanswered": 53
+    "unanswered": 54
    },
    "parser-first|liver_last": {
-    "correct": 149,
-    "wrong": 1
+    "correct": 150
    }
   }
  },

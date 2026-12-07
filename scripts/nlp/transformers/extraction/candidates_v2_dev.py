@@ -30,7 +30,7 @@ from liversira_ai.nlp.candidates_v2 import hybrid_h3, parser_v1_3_features, pres
 from liversira_ai.nlp.extraction_model import Decoded, to_parser_fields
 from liversira_ai.nlp.hybrid import FIELDS, hybrid_h
 from liversira_ai.nlp.liver_text import extract_liver_text
-from scripts.nlp.transformers.extraction.parser_v1_3_dev import expected, outcome, scored_fields
+from scripts.nlp.transformers.extraction.parser_v1_3_dev import expected, liver_only, outcome, scored_fields
 
 DATA = Path("data/processed/nlp")
 C3_RUN = Path("results/nlp/transformers/extraction/runs/clinicalbert/seed42")
@@ -70,7 +70,7 @@ def extraction() -> dict[str, Any]:
         tallies: dict[str, dict[str, Counter]] = {s: defaultdict(Counter) for s in SYSTEMS}
         n = 0
         for line in items_path.open(encoding="utf-8"):
-            record = json.loads(line)
+            record = liver_only(json.loads(line))  # the system works on liver-only text
             key = record.get("challenge_id") or record["id"]
             if key not in c3:
                 continue
@@ -94,7 +94,7 @@ def presence() -> dict[str, Any]:
     import joblib
 
     model = joblib.load(P1_MODEL)
-    items = [json.loads(line) for line in (DATA / "challenge/presence_challenge_v1.jsonl").open(encoding="utf-8")]
+    items = [liver_only(json.loads(line)) for line in (DATA / "challenge/presence_challenge_v1.jsonl").open(encoding="utf-8")]
     items = [i for i in items if i["scored"]]
     probs = model.predict_proba([i["text"] for i in items])[:, 1]
     tally: dict[str, Counter] = defaultdict(Counter)

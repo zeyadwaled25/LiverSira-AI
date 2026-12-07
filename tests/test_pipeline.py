@@ -14,14 +14,15 @@ from liversira_ai.nlp.pipeline import (
     count_value,
     map_span,
 )
-from liversira_ai.nlp.schemas.pipeline_schema import PipelineRecord
+from liversira_ai.nlp.schemas.pipeline_schema import OcrRepair, PipelineRecord
 
+# Liver-only input (pipeline 1.2): the text arrives with the other organs already removed.
 QUANTIFIED = ("FINDINGS: The liver shows two hypoattenuating lesions in segment 6, the largest 3.1 x 1.6 cm. "
-              "The spleen is normal. IMPRESSION: Liver lesions.")
+              "IMPRESSION: Liver lesions.")
 UNQUANTIFIED = "The liver contains multiple hypodense lesions, the largest in segment 7 measuring 2 cm."
 NEGATIVE = ("The liver demonstrates a mean HU value of 64.5 +/- 41.3. "
-            "IMPRESSION: No evidence of tumor is observed in the liver, pancreas, or kidneys.")
-NO_LIVER = "The spleen is enlarged. Kidneys are normal."
+            "IMPRESSION: No evidence of tumor is observed in the liver.")
+NO_LIVER = ""  # nothing about the liver arrived
 
 
 class StubPresence:
@@ -81,7 +82,7 @@ def test_c3_fills_the_count_only_where_the_parser_has_none():
     record = pipeline.run_one(UNQUANTIFIED)
     count = field(record, "count")
     assert (count.source, count.value, count.score) == ("C3", "3", 0.8)
-    assert stub.seen == [extract_liver_text(UNQUANTIFIED).text]
+    assert stub.seen == [UNQUANTIFIED]  # the input as it is, not filtered
     assert record.evidence_spans == []  # C3 gives no span
     # the report states no number: the count is C3's, kept, and flagged (plan §9)
     assert [f.code for f in record.review_flags] == ["unquantified_count_from_c3"]
@@ -168,11 +169,23 @@ def test_count_value():
 
 
 def test_map_span_after_a_dropped_sentence():
-    liver = extract_liver_text(QUANTIFIED)  # the spleen sentence is dropped
+    text = QUANTIFIED.replace("IMPRESSION:", "The spleen is normal. IMPRESSION:")
+    liver = extract_liver_text(text)  # the spleen sentence is dropped
     start = liver.text.index("Liver lesions.")
-    assert liver.text != QUANTIFIED and QUANTIFIED.index("Liver lesions.") != start
-    mapped = map_span(liver, QUANTIFIED, start, start + len("Liver lesions."))
-    assert mapped is not None and QUANTIFIED[mapped[0]:mapped[1]] == "Liver lesions."
+    assert liver.text != text and text.index("Liver lesions.") != start
+    mapped = map_span(liver, text, start, start + len("Liver lesions."))
+    assert mapped is not None and text[mapped[0]:mapped[1]] == "Liver lesions."
+
+
+def test_liver_only_text_without_the_word_liver_is_read():
+    # The frozen filter would empty this text; the pipeline reads it as given.
+    text = "Two hypoattenuating lesions are seen in segment 6, the largest 3.1 x 1.6 cm."
+    assert extract_liver_text(text).text == ""
+    pipeline, stub = make(count=2)
+    record = pipeline.run_one(text)
+    assert record.liver_described is True and stub.seen == [text]
+    # Frozen parser v1.2 needs the word "liver", so the count is C3's (parser v1.3 reads it: M7).
+    assert (field(record, "count").source, field(record, "count").value) == ("C3", "2")
 
 
 def test_map_span_refuses_an_added_period():
@@ -206,3 +219,67 @@ def test_check_frozen_reports_a_changed_file(tmp_path: Path):
     assert check_frozen(tmp_path) == []
     (tmp_path / "src/liversira_ai/nlp/hybrid.py").write_text("# changed\n", encoding="utf-8")
     assert check_frozen(tmp_path) == ["src/liversira_ai/nlp/hybrid.py: changed since the Phase 8 freeze"]
+
+
+# ── Record schema 1.1 (Amendment 10, step A: same systems, more provenance) ──
+def test_count_reason_with_hybrid_h():
+    pipeline, _ = make(count=3)
+    assert field(pipeline.run_one(QUANTIFIED), "count").reason == "explicit"
+    assert field(pipeline.run_one(NEGATIVE), "count").reason == "explicit"  # a stated absence
+    record = pipeline.run_one(UNQUANTIFIED)
+    assert field(record, "count").reason == "c3_fallback"
+    assert "unquantified_count_from_c3" in [f.code for f in record.review_flags]
+    record = make(count=None)[0].run_one(UNQUANTIFIED)
+    assert (field(record, "count").value, field(record, "count").reason) == (None, "unresolved")
+    assert field(record, "presence").reason is None
+
+
+def test_every_flag_h_raises_sets_needs_review_as_before():
+    from typing import get_args
+
+    from liversira_ai.nlp.schemas.pipeline_schema import FLAG_SEVERITY, FlagCode
+    assert set(FLAG_SEVERITY) == set(get_args(FlagCode))
+    for code in ("presence_count_conflict", "count_abstained", "unquantified_count_from_c3",
+                 "empty_liver_text", "truncated_input"):
+        assert FLAG_SEVERITY[code] != "info"
+    for text in (QUANTIFIED, UNQUANTIFIED, NEGATIVE, NO_LIVER):
+        for kwargs in ({"count": 3}, {"count": None}, {"count": 3, "truncated": True}):
+            record = make(0.2, **kwargs)[0].run_one(text)
+            assert record.needs_review == bool(record.review_flags)  # the schema 1.0 rule
+            assert all(f.severity == FLAG_SEVERITY[f.code] for f in record.review_flags)
+
+
+def test_liver_described_and_not_computed_fields():
+    pipeline, _ = make()
+    record = pipeline.run_one(NO_LIVER)
+    assert record.liver_described is False
+    assert [(f.code, f.severity) for f in record.review_flags if f.code == "empty_liver_text"] == [
+        ("empty_liver_text", "critical")]
+    record = pipeline.run_one(QUANTIFIED)
+    assert record.liver_described is True
+    assert record.borrowed_fields is None and record.repairs is None  # parser v1.2 computes neither
+    assert record.versions.record_schema == "1.1"
+
+
+def test_a_schema_1_0_record_still_loads():
+    record = make(count=3)[0].run_one(UNQUANTIFIED).model_dump()
+    for key in ("liver_described", "borrowed_fields", "repairs"):
+        del record[key]
+    del record["versions"]["record_schema"]
+    for f in record["fields"]:
+        del f["reason"]
+    for f in record["review_flags"]:
+        del f["severity"]
+    old = PipelineRecord.model_validate(record)
+    assert old.versions.record_schema == "1.0" and old.liver_described is None
+    assert field(old, "count").reason is None  # not "unresolved": a 1.0 record never said
+    assert all(f.severity == "review" for f in old.review_flags)
+
+
+def test_record_with_every_new_field_round_trips():
+    record = make()[0].run_one(QUANTIFIED).model_copy(update={
+        "borrowed_fields": ["segments"],
+        "repairs": [OcrRepair(original="segmcnt", replacement="segment", start=3, end=10)],
+    })
+    again = PipelineRecord.model_validate_json(PipelineRecord.model_validate(record.model_dump()).model_dump_json())
+    assert again.repairs[0].replacement == "segment" and again.borrowed_fields == ["segments"]

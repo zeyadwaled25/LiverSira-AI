@@ -16,7 +16,7 @@ Each cell: accuracy (Phase 8 rule) · accuracy on answered / coverage (a borrowe
 
 | System | lesion_count | location_segments | derived_max_diameter_cm | attenuation |
 |---|---|---|---|---|
-| H v1.2 | 1.000 · 1.000 / 1.000 | 0.895 · 0.895 / 1.000 | 0.665 · 0.665 / 1.000 | 1.000 · 1.000 / 1.000 |
+| H v1.2 | 1.000 · 1.000 / 1.000 | 1.000 · 1.000 / 1.000 | 1.000 · 1.000 / 1.000 | 1.000 · 1.000 / 1.000 |
 | H v1.3 | 1.000 · 1.000 / 1.000 | 1.000 · 1.000 / 1.000 | 1.000 · 1.000 / 1.000 | 1.000 · 1.000 / 1.000 |
 | H3 v1.3 | 1.000 · 1.000 / 1.000 | 1.000 · 1.000 / 1.000 | 1.000 · 1.000 / 1.000 | 1.000 · 1.000 / 1.000 |
 
@@ -52,23 +52,23 @@ Each cell: accuracy (Phase 8 rule) · accuracy on answered / coverage (a borrowe
 
 | System | Group | correct | wrong | unanswered |
 |---|---|---|---|---|
-| P1 | all | 891 | 9 | 0 |
+| P1 | all | 851 | 49 | 0 |
 | P1 | liver_last | 150 | 0 | 0 |
-| P1 | liver_removed | 146 | 4 | 0 |
-| P1 | negation | 147 | 3 | 0 |
+| P1 | liver_removed | 150 | 0 | 0 |
+| P1 | negation | 101 | 49 | 0 |
 | P1 | ocr_noise | 150 | 0 | 0 |
 | P1 | other_organ_lesion | 150 | 0 | 0 |
-| P1 | paraphrase | 148 | 2 | 0 |
-| parser v1.3 (answered only) | all | 493 | 1 | 406 |
-| parser v1.3 (answered only) | liver_last | 96 | 1 | 53 |
+| P1 | paraphrase | 150 | 0 | 0 |
+| parser v1.3 (answered only) | all | 496 | 0 | 404 |
+| parser v1.3 (answered only) | liver_last | 96 | 0 | 54 |
 | parser v1.3 (answered only) | liver_removed | 0 | 0 | 150 |
-| parser v1.3 (answered only) | negation | 148 | 0 | 2 |
-| parser v1.3 (answered only) | ocr_noise | 102 | 0 | 48 |
-| parser v1.3 (answered only) | other_organ_lesion | 11 | 0 | 139 |
+| parser v1.3 (answered only) | negation | 150 | 0 | 0 |
+| parser v1.3 (answered only) | ocr_noise | 101 | 0 | 49 |
+| parser v1.3 (answered only) | other_organ_lesion | 13 | 0 | 137 |
 | parser v1.3 (answered only) | paraphrase | 136 | 0 | 14 |
-| parser-first | all | 895 | 5 | 0 |
-| parser-first | liver_last | 149 | 1 | 0 |
-| parser-first | liver_removed | 146 | 4 | 0 |
+| parser-first | all | 900 | 0 | 0 |
+| parser-first | liver_last | 150 | 0 | 0 |
+| parser-first | liver_removed | 150 | 0 | 0 |
 | parser-first | negation | 150 | 0 | 0 |
 | parser-first | ocr_noise | 150 | 0 | 0 |
 | parser-first | other_organ_lesion | 150 | 0 | 0 |

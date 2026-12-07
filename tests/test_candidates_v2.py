@@ -31,8 +31,9 @@ def test_presence_parser_first():
     assert presence_parser_first(None, 0.6) is True and presence_parser_first(None, 0.4) is False
 
 
-NO_STATEMENT = "The spleen, liver and pancreas are normal in size. The kidneys show a 2.0 cm cyst."
-LIVER_REMOVED = "The spleen is normal in size. The kidneys show a 2.0 cm hypoattenuating lesion."
+# Liver-only input: a liver description with no lesion statement, and no liver text at all.
+NO_STATEMENT = "The liver is normal in size, with a mean HU value of 60."
+LIVER_REMOVED = ""
 
 
 def zero(text, p1_present, **kw):
