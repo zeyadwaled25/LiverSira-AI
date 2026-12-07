@@ -9,6 +9,8 @@ Phase 9 turns the Phase 8 verdicts into one pipeline. A report's text goes in, a
 
 ## Scope
 
+> **Every NLP number in this project is on CT reports; the project will work on liver ultrasound reports.** All 9,262 reports in the NLP data (`master_records.jsonl`, AbdomenAtlas) are CT: 7,743 use CT wording (HU, attenuation), and none uses ultrasound wording (hypoechoic, hyperechoic, echogenic, ultrasound). P1, C3 and both parsers have never seen an ultrasound report. No ultrasound report is available yet, so nothing here says how the system does on one. The attenuation field has no direct ultrasound meaning (echogenicity is the nearest), which is a decision for the team.
+
 **In scope now:** plain **liver-only** report text (the form of `narrative_clean`) to a validated record, using the Phase 8 routing. Decided 7 December 2026: the system works on liver ultrasound reports only, and the text arrives liver-only, so pipeline 1.2 does not run the liver-text filter (Amendment 10, 4.1).
 
 **Deferred, not built** (recorded here so they are not forgotten):
@@ -103,6 +105,7 @@ records = pipeline.run([(id_1, text_1), (id_2, text_2)])
 
 ## Limits
 
+- **CT only.** See Scope: every number is on CT reports, and the input is assumed to be liver-only text.
 - **No human reference.** Every Phase 8 number the routing rests on is agreement with source labels or LLM-built references, not clinical accuracy.
 - **P1 on unfamiliar wording.** P1 is near perfect on AbdomenAtlas reports (Test 0.999, silver Test half 0.991) but scored 0.830 on the LLM-written Challenge-B (targeted items 0.796, negative items 0.833; `phase8_results.json`). On reports written differently, expect more `presence_count_conflict` flags. Two one-sentence reports written by hand while building the pipeline both triggered it: "The liver shows three lesions in segment 2" (P1 0.38, no lesion; count 3), and "No focal liver lesion" (P1 0.72, lesion; count 0).
 - **The Validation conflict rate is optimistic.** Validation had no presence/count conflict, but P1 was trained on Train and Validation (`learned_presence_word_logreg_final_model_manifest.json`: `splits: ["train", "val"]`, 7,871 records). The only real reports P1 never saw are Test, which is closed. No unbiased conflict rate exists for now.

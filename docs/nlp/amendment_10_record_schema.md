@@ -4,6 +4,8 @@
 **Follows:** Amendments 1–9 of `docs/nlp/phase8_analysis_plan.md`. If approved, it is appended there as Amendment 10.
 **Branch:** `feat/nlp-parser-v1-3`. Parser v1.3 and the candidates are frozen (`results/nlp/parser_v1_3/freeze.json`, refrozen on 7 December 2026 for liver-only input: the liver is the parser's only organ, and every sentence it reads is the liver's).
 
+> **Every NLP number in this project is on CT reports; the project will work on liver ultrasound reports.** All 9,262 reports in the NLP data (`master_records.jsonl`, AbdomenAtlas) are CT: 7,743 use CT wording (HU, attenuation), and none uses ultrasound wording (hypoechoic, hyperechoic, echogenic, ultrasound). P1, C3 and both parsers have never seen an ultrasound report. No ultrasound report is available yet, so nothing here says how the system does on one. The attenuation field has no direct ultrasound meaning (echogenicity is the nearest), which is a decision for the team.
+
 ## 1. Why
 
 The Phase 9 record (`schemas/pipeline_schema.py`) gives a count and a list of review flags. It does not say how the count was obtained. Several cases look the same to a reader:
@@ -97,6 +99,7 @@ The losses are the filter's, not the parser's:
 
 - The 8 Train-aug errors are 4 real Train reports, each in both Train files. In each, the liver is normal and kidney (with pancreas or spleen) lesions are named in a sentence the filter keeps whole ("The liver and kidneys are unremarkable, except for three kidney lesions"). The liver-only parser counts them as the liver's (1 to 5 lesions; expected 0). Parser v1.3 with the v1.2 organ list was right on 4 and gave no count on the other 4.
 - "Mass at the hepatic flexure of the colon": the filter drops the sentence (it names the colon), so nothing reaches the parser. A bare "Hepatic flexure: 2.5 cm mass." after a liver sentence is kept and read as a liver mass. This form was not seen in the data.
+- The sentence behind the 8 errors is common in abdominal ultrasound reports. If the reports that arrive are abdominal, not liver-only, this error will repeat. **Check it on the first real ultrasound reports.**
 - An organ list followed by a lesion with no organ ("The spleen, liver and pancreas are normal. A 2.0 cm lesion is present.") is kept, and the lesion is read as the liver's.
 
 With option 1, none of these four arises, but the upstream step must remove the other organs reliably. With option 2, the frozen filter's limits stay, and the zero rule must not be adopted on its results.
@@ -152,7 +155,7 @@ Each flag gets a `severity`: `critical`, `review` or `info`.
 
 - `liver_not_described` and `empty_liver_text` rank above `truncated_input`. A report with no liver description cannot support any count. A truncated input still let C3 read 512 tokens.
 - An empty count with reason `unquantified` or `not_mentioned_p1_present` still raises `count_abstained`, as it does today. The reason says why.
-- **Note for the review interface:** `c3_fallback` is a reason, not a flag, so it does not set `needs_review`. On Validation, 740 of 1,389 counts are C3's and carry no flag. The interface must sort and filter by `count_reason` as well as by flags; otherwise counts that came from C3 never reach a reviewer.
+- **Note for the review interface:** `c3_fallback` is a reason, not a flag, so it does not set `needs_review`. On Validation, 740 of 1,389 counts are C3's and carry no flag. The interface must sort and filter by `count_reason` as well as by flags; otherwise counts that came from C3 never reach a reviewer. But all 740 Validation C3 counts are 0 (reports with no lesion mention), and all 740 are right. Showing every `c3_fallback` would put more than half the reports in review. **The interface should show C3 counts above 0 first.** Once H3+Z safe is adopted (step B), most of these zeros become `zero_rule`.
 
 ## 7. `needs_review` keeps its meaning and its values
 
@@ -206,12 +209,13 @@ From `results/nlp/candidates_v2/zero_rule_dev.md`, every report read as liver-on
 
 ## 11. Not decided here
 
-These four decisions are for people, and must be made before the registered plan and the held-out set:
+These five decisions are for the team and the physician, and must be made before the registered plan and the held-out set:
 
 1. Definition of the largest lesion: longest diameter or volume.
-2. Which contrast phase the attenuation label refers to.
+2. For ultrasound: attenuation, echogenicity, or neither (and, for CT, which contrast phase the attenuation label refers to).
 3. The metric and the coverage floor.
 4. The control size: 189 items if no error is allowed, 280 if one is.
+5. Where the first real ultrasound reports come from, and whether they are liver-only or full abdominal reports (section 4.1).
 
 ## 12. What this amendment does not allow
 
