@@ -1,0 +1,154 @@
+{
+ "extraction": {
+  "validation": {
+   "items": 1343,
+   "counts": {
+    "H3": {
+     "correct": 1343
+    },
+    "H3+Z+C3": {
+     "correct": 1343,
+     "zero_rule": 740,
+     "zero_rule_right": 740
+    },
+    "H3+Z": {
+     "correct": 1343,
+     "zero_rule": 740,
+     "zero_rule_right": 740
+    },
+    "H3+Z safe": {
+     "correct": 1343,
+     "zero_rule": 740,
+     "zero_rule_right": 740
+    }
+   }
+  },
+  "challenge_a_v1": {
+   "items": 200,
+   "counts": {
+    "H3": {
+     "correct": 200
+    },
+    "H3+Z+C3": {
+     "correct": 200
+    },
+    "H3+Z": {
+     "correct": 200
+    },
+    "H3+Z safe": {
+     "correct": 200
+    }
+   }
+  },
+  "challenge_a_v2": {
+   "items": 1600,
+   "counts": {
+    "H3": {
+     "correct": 1600,
+     "empty:unquantified": 40
+    },
+    "H3+Z+C3": {
+     "correct": 1600,
+     "empty:unquantified": 40
+    },
+    "H3+Z": {
+     "correct": 1600,
+     "empty:unquantified": 40
+    },
+    "H3+Z safe": {
+     "correct": 1600,
+     "empty:unquantified": 40
+    }
+   }
+  },
+  "challenge_a_v3": {
+   "items": 900,
+   "counts": {
+    "H3": {
+     "correct": 900,
+     "empty:unquantified": 50
+    },
+    "H3+Z+C3": {
+     "correct": 900,
+     "empty:unquantified": 50
+    },
+    "H3+Z": {
+     "correct": 900,
+     "empty:unquantified": 50
+    },
+    "H3+Z safe": {
+     "correct": 900,
+     "empty:unquantified": 50
+    }
+   }
+  },
+  "train_aug": {
+   "items": 14976,
+   "counts": {
+    "H3+Z": {
+     "correct": 14959,
+     "zero_rule": 3486,
+     "zero_rule_right": 3486,
+     "abstained": 16,
+     "empty:unquantified": 216,
+     "wrong": 1,
+     "empty:not_mentioned": 3
+    },
+    "H3+Z safe": {
+     "correct": 14959,
+     "zero_rule": 3486,
+     "zero_rule_right": 3486,
+     "abstained": 16,
+     "empty:unquantified": 216,
+     "wrong": 1,
+     "empty:not_mentioned": 3
+    }
+   }
+  }
+ },
+ "presence_not_mentioned": {
+  "H3+Z|other_organ_lesion": {
+   "items": 139,
+   "zero_right": 139
+  },
+  "H3+Z safe|other_organ_lesion": {
+   "items": 139,
+   "zero_right": 139
+  },
+  "H3+Z|liver_removed": {
+   "items": 150,
+   "zero_wrong": 146,
+   "empty_right": 4,
+   "empty:not_mentioned_p1_present": 4
+  },
+  "H3+Z safe|liver_removed": {
+   "items": 150,
+   "empty_right": 150,
+   "empty:liver_not_described": 150
+  },
+  "H3+Z|paraphrase": {
+   "items": 14,
+   "zero_right": 14
+  },
+  "H3+Z safe|paraphrase": {
+   "items": 14,
+   "zero_right": 14
+  },
+  "H3+Z|ocr_noise": {
+   "items": 48,
+   "zero_right": 48
+  },
+  "H3+Z safe|ocr_noise": {
+   "items": 48,
+   "zero_right": 48
+  },
+  "H3+Z|liver_last": {
+   "items": 53,
+   "zero_right": 53
+  },
+  "H3+Z safe|liver_last": {
+   "items": 53,
+   "zero_right": 53
+  }
+ }
+}
