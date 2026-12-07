@@ -26,9 +26,11 @@ scope and clauses):
   unless a later one said "another" or "additional" (the weakness recorded in
   Phase 8 Amendment 4).
 - M6: "The lesion count is N" states the count.
-- M7: more organs (colon, bowel, stomach, gallbladder, adrenal, lung, ...) end
-  the liver's scope, as the pancreas, kidney and spleen already did. v1.2 read
-  "In the colon, a large mass ..." after a liver sentence as a liver lesion.
+- M7: removed on 7 December 2026. It added organs (colon, stomach, lung, ...)
+  to v1.2's pancreas, kidney and spleen. The system will receive liver-only
+  text, and without M7 Challenge-A count fell only from 1.000 to 0.999. v1.2's
+  three organs stay: without them the parser read kidney lesions as the
+  liver's (182 presence errors on the Challenge-A presence items).
 - M8: "The smallest one, within segment 8, is 1.9 x 1.5 cm" at the start of
   the lesion list is a lesion statement ("<ordinal, superlative or dominant> one" with a
   size). v1.2 needed a lesion word, and M1 needed an earlier lesion statement.
@@ -85,12 +87,6 @@ _ORGANS = {
     "pancreas": re.compile(r"\bpancrea\w*", re.I),
     "kidney": re.compile(r"\bkidneys?\b|\brenal\b", re.I),
     "spleen": re.compile(r"\bspleen\b|\bsplenic\b(?!\s+(?:arter|vein))", re.I),
-    # M7: other organs, so their lesions are not read as the liver's ("In the colon, a mass ...").
-    "other": re.compile(
-        r"\b(?:colon|colonic|bowel|intestin\w*|stomach|gastric|gallbladder|adrenals?|urinary\s+bladder"
-        r"|lungs?|pulmonary|uter(?:us|ine)|ovar(?:y|ies|ian)|prostat\w*|osseous|vertebra\w*)\b",
-        re.I,
-    ),
 }
 # Comparisons name a reference organ, not the subject ("relative to the liver").
 _COMPARISON_RE = re.compile(

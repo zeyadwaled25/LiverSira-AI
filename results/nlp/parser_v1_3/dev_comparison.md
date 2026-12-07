@@ -256,10 +256,10 @@ Changed by family:
 
 | Field | v1.2 | v1.3 | fixed | broken | changed, both wrong |
 |---|---|---|---|---|---|
-| lesion_count | 0.898 | 1.000 | 272 | 0 | 0 |
+| lesion_count | 0.898 | 0.999 | 272 | 2 | 0 |
 | location_segments | 0.932 | 0.996 | 170 | 0 | 0 |
-| derived_max_diameter_cm | 0.921 | 0.996 | 200 | 0 | 0 |
-| attenuation | 0.933 | 1.000 | 179 | 0 | 0 |
+| derived_max_diameter_cm | 0.921 | 0.995 | 198 | 0 | 0 |
+| attenuation | 0.933 | 1.000 | 178 | 0 | 0 |
 
 Changed by family:
 
@@ -268,18 +268,15 @@ Changed by family:
 - `attenuation|count/altogether`: fixed 2
 - `attenuation|count/isolated`: fixed 2
 - `attenuation|count/listed_sentences`: fixed 1
-- `attenuation|count_format/solitary`: fixed 1
 - `attenuation|non_lesion/node`: fixed 3
 - `attenuation|non_lesion/vessel`: fixed 3
 - `attenuation|ocr_noise/canonical`: fixed 66
 - `attenuation|order/middle`: fixed 1
 - `attenuation|order/smallest_first`: fixed 3
 - `attenuation|repeat/single`: fixed 5
-- `derived_max_diameter_cm|control/canonical`: fixed 1
 - `derived_max_diameter_cm|count/altogether`: fixed 2
 - `derived_max_diameter_cm|count/isolated`: fixed 2
 - `derived_max_diameter_cm|count/listed_sentences`: fixed 1
-- `derived_max_diameter_cm|count_format/solitary`: fixed 1
 - `derived_max_diameter_cm|distractor/same_sentence`: fixed 67
 - `derived_max_diameter_cm|non_lesion/node`: fixed 3
 - `derived_max_diameter_cm|non_lesion/vessel`: fixed 3
@@ -289,10 +286,12 @@ Changed by family:
 - `derived_max_diameter_cm|order/smallest_first`: fixed 3
 - `derived_max_diameter_cm|paraphrase/multiple`: fixed 34
 - `derived_max_diameter_cm|repeat/single`: fixed 5
+- `lesion_count|control/canonical`: broken 1
 - `lesion_count|count/altogether`: fixed 27
 - `lesion_count|count/isolated`: fixed 2
 - `lesion_count|count/listed_sentences`: fixed 50
 - `lesion_count|count_format/enumerated`: fixed 28
+- `lesion_count|count_format/solitary`: broken 1
 - `lesion_count|non_lesion/node`: fixed 3
 - `lesion_count|non_lesion/vessel`: fixed 3
 - `lesion_count|ocr_noise/canonical`: fixed 21

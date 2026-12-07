@@ -59,10 +59,10 @@ Each cell: accuracy (Phase 8 rule) · accuracy on answered / coverage (a borrowe
 | P1 | ocr_noise | 150 | 0 | 0 |
 | P1 | other_organ_lesion | 150 | 0 | 0 |
 | P1 | paraphrase | 148 | 2 | 0 |
-| parser v1.3 (answered only) | all | 494 | 1 | 405 |
+| parser v1.3 (answered only) | all | 493 | 1 | 406 |
 | parser v1.3 (answered only) | liver_last | 96 | 1 | 53 |
 | parser v1.3 (answered only) | liver_removed | 0 | 0 | 150 |
-| parser v1.3 (answered only) | negation | 149 | 0 | 1 |
+| parser v1.3 (answered only) | negation | 148 | 0 | 2 |
 | parser v1.3 (answered only) | ocr_noise | 102 | 0 | 48 |
 | parser v1.3 (answered only) | other_organ_lesion | 11 | 0 | 139 |
 | parser v1.3 (answered only) | paraphrase | 136 | 0 | 14 |

@@ -63,18 +63,16 @@ def test_borrowed_value_is_flagged_not_changed():
      "IMPRESSINO: A large liver mass in hepatic segment 7/8, measuring 5.7 x 5.0 cm.", 1),
     # M6.
     ("The liver is normal. The lesion count is 3, all hypoattenuating lesions with the largest of 8.7 x 5.9 cm.", 3),
-    # M7: a colon mass after a liver lesion is not a liver lesion.
-    ("However, a hyperattenuating liver lesion is identified in hepatic segment 5, measuring 1.8 x 1.6 cm. "
-     "In the colon, a large hyperattenuating mass was identified, measuring 7.3 x 4.9 cm.", 1),
 ])
 def test_count_rules(text, count):
     assert parser_v1_3.parse_liver_report(text).lesion_count == count
 
 
-def test_colon_mass_is_not_the_largest_liver_lesion():
-    text = ("However, a hyperattenuating liver lesion is identified in hepatic segment 5, measuring 1.8 x 1.6 cm. "
-            "In the colon, a large hyperattenuating mass was identified, measuring 7.3 x 4.9 cm.")
-    assert largest(parser_v1_3.parse_liver_report, text) == ([5], 1.8)
+def test_only_v1_2_organs_end_the_liver_scope():
+    # M7 removed: input will be liver-only text. A kidney lesion is still not the liver's.
+    assert set(parser_v1_3._ORGANS) == {"liver", "pancreas", "kidney", "spleen"}
+    text = "The liver is normal. A 2.0 cm hypoattenuating lesion is seen in the left kidney."
+    assert parser_v1_3.parse_liver_report(text).presence is not True
 
 
 def test_versions():

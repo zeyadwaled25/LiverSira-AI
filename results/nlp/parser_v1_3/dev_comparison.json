@@ -820,7 +820,8 @@
   "totals": {
    "lesion_count": {
     "v1_2_correct": 2394,
-    "v1_3_correct": 2666,
+    "v1_3_correct": 2664,
+    "v1_3_wrong": 2,
     "v1_2_wrong": 207,
     "v1_2_abstained": 66,
     "v1_3_abstained": 1
@@ -834,39 +835,35 @@
    },
    "derived_max_diameter_cm": {
     "v1_2_correct": 2455,
-    "v1_3_correct": 2655,
+    "v1_3_correct": 2653,
     "v1_2_wrong": 186,
-    "v1_2_abstained": 26,
-    "v1_3_wrong": 12
+    "v1_3_wrong": 14,
+    "v1_2_abstained": 26
    },
    "attenuation": {
     "v1_2_correct": 2488,
-    "v1_3_correct": 2667,
+    "v1_3_correct": 2666,
     "v1_2_wrong": 2,
+    "v1_3_wrong": 1,
     "v1_2_abstained": 177
    }
   },
   "changed": {
-   "derived_max_diameter_cm": {
-    "fixed": 200
-   },
-   "derived_max_diameter_cm|control/canonical": {
-    "fixed": 1
-   },
    "lesion_count": {
+    "broken": 2,
     "fixed": 272
+   },
+   "lesion_count|control/canonical": {
+    "broken": 1
    },
    "lesion_count|count_format/enumerated": {
     "fixed": 28
    },
-   "derived_max_diameter_cm|count_format/solitary": {
-    "fixed": 1
+   "lesion_count|count_format/solitary": {
+    "broken": 1
    },
-   "attenuation": {
-    "fixed": 179
-   },
-   "attenuation|count_format/solitary": {
-    "fixed": 1
+   "derived_max_diameter_cm": {
+    "fixed": 198
    },
    "derived_max_diameter_cm|distractor/same_sentence": {
     "fixed": 67
@@ -876,6 +873,9 @@
    },
    "location_segments|distractor/same_sentence": {
     "fixed": 21
+   },
+   "attenuation": {
+    "fixed": 178
    },
    "attenuation|attenuation_format/low_high": {
     "fixed": 42
@@ -1004,6 +1004,23 @@
     "fixed": 3
    }
   },
-  "examples": []
+  "examples": [
+   {
+    "id": "control:canonical:BDMAP_00000654",
+    "family": "control/canonical",
+    "field": "lesion_count",
+    "expected": 1,
+    "v1_2": 1,
+    "v1_3": 2
+   },
+   {
+    "id": "count_format:solitary:BDMAP_00000654",
+    "family": "count_format/solitary",
+    "field": "lesion_count",
+    "expected": 1,
+    "v1_2": 1,
+    "v1_3": 2
+   }
+  ]
  }
 }

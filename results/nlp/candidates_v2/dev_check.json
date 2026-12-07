@@ -2507,13 +2507,13 @@
     "wrong": 3
    },
    "parser v1.3 (answered only)|all": {
-    "correct": 494,
-    "unanswered": 405,
+    "correct": 493,
+    "unanswered": 406,
     "wrong": 1
    },
    "parser v1.3 (answered only)|negation": {
-    "correct": 149,
-    "unanswered": 1
+    "correct": 148,
+    "unanswered": 2
    },
    "parser-first|all": {
     "correct": 895,
