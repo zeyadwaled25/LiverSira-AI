@@ -1,6 +1,6 @@
 # Amendment 10 (draft): the Phase 9 record says why a count is what it is
 
-**Status:** approved by Zeyad on 7 December 2026; **awaiting team review.** Commits stay on the feature branch; merging to `main` waits for the team's approval (pull request). **Step A is implemented** (pipeline 1.1.0, record schema 1.1; pipeline 1.2.0 takes liver-only input, section 4.1); step B waits for the held-out result.
+**Status:** approved by Zeyad on 7 December 2026 and merged to `main` the same day (pull request #13), **before team review**. The team has not reviewed it yet; any change it asks for goes in a new pull request. **Step A is implemented** (pipeline 1.1.0, record schema 1.1; pipeline 1.2.0 takes liver-only input, section 4.1); step B waits for the held-out result.
 **Follows:** Amendments 1–9 of `docs/nlp/phase8_analysis_plan.md`. If approved, it is appended there as Amendment 10.
 **Branch:** `feat/nlp-parser-v1-3`. Parser v1.3 and the candidates are frozen (`results/nlp/parser_v1_3/freeze.json`, refrozen on 7 December 2026 for liver-only input: the liver is the parser's only organ, and every sentence it reads is the liver's).
 
