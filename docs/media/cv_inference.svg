@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+  <title id="title">CV inference</title>
+  <desc id="desc">Animated diagram of single-image inference with the frozen CV model: the image is loaded with its EXIF orientation and its black borders are trimmed; a frame with more than 0.5 percent colored pixels (Doppler or contrast) is rejected; otherwise it is resized to 224 by 224; three ResNet-18 seeds each give a logit margin; the calibrated probabilities sigmoid of margin over T, with T 0.901, are averaged into P(HCC), which is compared with the image threshold 0.362. Below, the model card's limits: the corners alone reach patient AUC 0.973 on Test, the aspect swap flips 11.3 percent of Test images, Grad-CAM is at chance and not shown, and the model has not been tested on external data.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="0.6" stop-color="#111a33"/><stop offset="1" stop-color="#1a1235"/></linearGradient>
+    <radialGradient id="us1" cx="0.5" cy="0" r="1"><stop offset="0" stop-color="#475569"/><stop offset=".7" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/></radialGradient>
+    <radialGradient id="us2" cx="0.5" cy="0" r="1"><stop offset="0" stop-color="#475569"/><stop offset=".7" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/></radialGradient>
+    <pattern id="speckle" width="9" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#cbd5e1"/><circle cx="6.5" cy="5" r=".6" fill="#94a3b8"/></pattern>
+    <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#93c5fd"/><stop offset="1" stop-color="#86efac"/></linearGradient>
+    <filter id="soft" x="-20%" y="-30%" width="140%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#c4b5fd" flood-opacity=".4"/></filter>
+    
+    <path id="c1" d="M240 185 H300"/>
+    <path id="c2" d="M360 185 H400"/>
+    <path id="rej" d="M330 210 V300"/>
+    <path id="s0" d="M530 185 C545 185 545 133 560 133"/>
+    <path id="s1" d="M530 185 H560"/>
+    <path id="s2" d="M530 185 C545 185 545 237 560 237"/>
+    <path id="m0" d="M710 133 C735 133 735 185 760 185"/>
+    <path id="m1" d="M710 185 H760"/>
+    <path id="m2" d="M710 237 C735 237 735 185 760 185"/>
+    <style>
+      .trim { animation: trim 10s ease-in-out infinite; }
+      @keyframes trim { 0%,6% { opacity:1; } 14%,92% { opacity:0; } 100% { opacity:1; } }
+      .squeeze { transform-box: fill-box; transform-origin: center; animation: squeeze 10s ease-in-out infinite; }
+      @keyframes squeeze { 0%,18% { transform: scaleX(1); } 26%,92% { transform: scaleX(.72); } 100% { transform: scaleX(1); } }
+      .step { animation: step 10s ease-in-out infinite; }
+      .gauge { transform-box: fill-box; transform-origin: left center; animation: gauge 10s ease-out infinite; }
+      @keyframes gauge { 0%,48% { transform: scaleX(0); } 64%,92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+      .late { opacity:0; animation: late 10s ease-out infinite; }
+      @keyframes late { 0%,64% { opacity:0; transform: translateY(6px); } 70%,92% { opacity:1; transform: translateY(0); } 100% { opacity:0; } }
+      .flow { fill:none; stroke-width:2.2; stroke-opacity:.6; stroke-dasharray:7 9; animation: flow 1.2s linear infinite; }
+      @keyframes flow { to { stroke-dashoffset:-16; } }
+      .node { animation: glow 3s ease-in-out infinite; }
+      @keyframes glow { 0%,100% { filter:none; } 50% { filter:url(#soft); } }
+      .warn { animation: warn 2.4s ease-in-out infinite; }
+      @keyframes warn { 0%,100% { opacity:1; } 50% { opacity:.6; } }
+      @media (prefers-reduced-motion: reduce) { * { animation:none !important; } .late { opacity:1 !important; } .trim { opacity:0; } .dot { display:none; } }
+    </style>
+  </defs>
+  <rect width="1200" height="440" rx="22" fill="url(#bg)"/>
+    <text x="30" y="48" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="800" letter-spacing="2" fill="#93c5fd">CV · ONE IMAGE IN, ONE DECISION OUT</text>
+  <text x="1170" y="48" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#94a3b8">liversira_ai.cv.inference.predict(image)</text>
+  <use href="#c1" class="flow" stroke="#93c5fd"/><use href="#c2" class="flow" stroke="#93c5fd"/>
+  <use href="#s0" class="flow" stroke="#c4b5fd"/><use href="#m0" class="flow" stroke="#c4b5fd"/>
+  <use href="#s1" class="flow" stroke="#c4b5fd"/><use href="#m1" class="flow" stroke="#c4b5fd"/>
+  <use href="#s2" class="flow" stroke="#c4b5fd"/><use href="#m2" class="flow" stroke="#c4b5fd"/>
+  <use href="#rej" fill="none" stroke="#f87171" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 5"/>
+  <circle class="dot" r="4" fill="#93c5fd"><animateMotion dur="3s" repeatCount="indefinite" begin="0.00s"><mpath href="#c1"/></animateMotion></circle><circle class="dot" r="4" fill="#93c5fd"><animateMotion dur="3s" repeatCount="indefinite" begin="-1.50s"><mpath href="#c1"/></animateMotion></circle><circle class="dot" r="4" fill="#93c5fd"><animateMotion dur="3s" repeatCount="indefinite" begin="0.00s"><mpath href="#c2"/></animateMotion></circle><circle class="dot" r="4" fill="#93c5fd"><animateMotion dur="3s" repeatCount="indefinite" begin="-1.50s"><mpath href="#c2"/></animateMotion></circle>
+  <circle class="dot" r="4" fill="#c4b5fd"><animateMotion dur="3s" repeatCount="indefinite" begin="0.00s"><mpath href="#s0"/></animateMotion></circle><circle class="dot" r="4" fill="#c4b5fd"><animateMotion dur="3s" repeatCount="indefinite" begin="0.00s"><mpath href="#m0"/></animateMotion></circle>
+  <circle class="dot" r="4" fill="#c4b5fd"><animateMotion dur="3s" repeatCount="indefinite" begin="0.00s"><mpath href="#s1"/></animateMotion></circle><circle class="dot" r="4" fill="#c4b5fd"><animateMotion dur="3s" repeatCount="indefinite" begin="0.00s"><mpath href="#m1"/></animateMotion></circle>
+  <circle class="dot" r="4" fill="#c4b5fd"><animateMotion dur="3s" repeatCount="indefinite" begin="0.00s"><mpath href="#s2"/></animateMotion></circle><circle class="dot" r="4" fill="#c4b5fd"><animateMotion dur="3s" repeatCount="indefinite" begin="0.00s"><mpath href="#m2"/></animateMotion></circle>
+  <circle cx="40" cy="86" r="10" fill="#93c5fd" fill-opacity=".15" stroke="#93c5fd"/><text x="40" y="90" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="800" fill="#93c5fd">1</text><text x="56" y="90" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="600" fill="#e2e8f0">load · EXIF · trim black borders</text>
+  <g>
+  <rect x="40" y="110" width="200" height="150" rx="6" fill="#020409" stroke="#93c5fd" stroke-opacity=".6"/>
+  <path d="M140 122 L225.0 231.2 Q140 264.8 55.0 231.2 Z" fill="url(#us1)"/><path d="M140 122 L225.0 231.2 Q140 264.8 55.0 231.2 Z" fill="url(#speckle)" opacity=".55"/><ellipse cx="153.6" cy="199.0" rx="15.299999999999999" ry="11.200000000000001" fill="#0b0f19" stroke="#e2e8f0" stroke-opacity=".35"/>
+  <g class="trim" fill="#000"><rect x="41" y="111" width="198" height="10" /><rect x="41" y="249" width="198" height="10"/><rect x="41" y="111" width="14" height="148"/><rect x="225" y="111" width="14" height="148"/></g>
+  <g class="trim"><rect x="41" y="111" width="198" height="10" fill="none" stroke="#f87171" stroke-dasharray="3 3" stroke-opacity=".7"/></g>
+  </g>
+  <text x="140" y="282" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11" fill="#94a3b8">any size · B-mode</text>
+  <g class="node"><path d="M300 185 L330 160 L360 185 L330 210 Z" fill="#0f172a" stroke="#fbbf24" stroke-width="1.6"/><text x="330" y="189" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" font-weight="700" fill="#fde68a">color?</text></g>
+  <text x="330" y="148" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#fbbf24">&gt; 0.5% colored px</text>
+  <rect x="262" y="300" width="136" height="44" rx="10" fill="#f87171" fill-opacity=".1" stroke="#f87171" stroke-opacity=".6" stroke-dasharray="4 3"/><text x="330" y="318" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#fecaca">rejected</text><text x="330" y="334" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#fca5a5">Doppler · CEUS</text>
+  <circle cx="400" cy="86" r="10" fill="#93c5fd" fill-opacity=".15" stroke="#93c5fd"/><text x="400" y="90" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="800" fill="#93c5fd">2</text><text x="416" y="90" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="600" fill="#e2e8f0">resize 224 × 224</text>
+  <g class="squeeze"><rect x="400" y="128" width="130" height="112" rx="4" fill="#020409" stroke="#93c5fd" stroke-opacity=".6"/><path d="M465 134 L524.0 218.24 Q465 244.16 406.0 218.24 Z" fill="url(#us2)"/><path d="M465 134 L524.0 218.24 Q465 244.16 406.0 218.24 Z" fill="url(#speckle)" opacity=".55"/><ellipse cx="474.44" cy="193.4" rx="10.62" ry="8.64" fill="#0b0f19" stroke="#e2e8f0" stroke-opacity=".35"/></g>
+  <rect x="418" y="128" width="94" height="112" rx="4" fill="none" stroke="#5eead4" stroke-dasharray="4 4"/>
+  <text x="465" y="262" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11" fill="#94a3b8">stretched · ImageNet norm</text>
+  <circle cx="560" cy="86" r="10" fill="#c4b5fd" fill-opacity=".15" stroke="#c4b5fd"/><text x="560" y="90" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="800" fill="#c4b5fd">3</text><text x="576" y="90" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="600" fill="#e2e8f0">3 seeds</text>
+  <g class="node" style="animation-delay:0.0s"><rect x="560" y="112" width="150" height="42" rx="10" fill="#0f172a" stroke="#c4b5fd" stroke-width="1.6"/><text x="635" y="130" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#e2e8f0">ResNet-18</text><text x="635" y="145" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10.5" fill="#94a3b8">seed 0 · margin</text></g>
+  <g class="node" style="animation-delay:0.4s"><rect x="560" y="164" width="150" height="42" rx="10" fill="#0f172a" stroke="#c4b5fd" stroke-width="1.6"/><text x="635" y="182" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#e2e8f0">ResNet-18</text><text x="635" y="197" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10.5" fill="#94a3b8">seed 1 · margin</text></g>
+  <g class="node" style="animation-delay:0.8s"><rect x="560" y="216" width="150" height="42" rx="10" fill="#0f172a" stroke="#c4b5fd" stroke-width="1.6"/><text x="635" y="234" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#e2e8f0">ResNet-18</text><text x="635" y="249" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10.5" fill="#94a3b8">seed 2 · margin</text></g>
+  <circle cx="760" cy="86" r="10" fill="#c4b5fd" fill-opacity=".15" stroke="#c4b5fd"/><text x="760" y="90" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="800" fill="#c4b5fd">4</text><text x="776" y="90" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="600" fill="#e2e8f0">calibrate · average</text>
+  <g class="node" style="animation-delay:1.2s"><rect x="760" y="150" width="170" height="70" rx="12" fill="#0f172a" stroke="#c4b5fd" stroke-width="1.6"/><text x="845" y="176" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" fill="#e2e8f0">mean σ(margin / T)</text><text x="845" y="200" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#c4b5fd">T = 0.901</text></g>
+  <circle cx="960" cy="86" r="10" fill="#86efac" fill-opacity=".15" stroke="#86efac"/><text x="960" y="90" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="800" fill="#86efac">5</text><text x="976" y="90" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="600" fill="#e2e8f0">P(HCC) vs 0.362</text>
+  <rect x="960" y="160" width="200" height="16" rx="8" fill="#1e293b"/>
+  <rect class="gauge" x="960" y="160" width="172" height="16" rx="8" fill="url(#gaugeGrad)"/>
+  <path d="M1032.4 152 V184" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="1032.4" y="200" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11" fill="#e2e8f0">0.362</text>
+  <text x="960" y="146" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10.5" fill="#94a3b8">Hemangioma</text>
+  <text x="1160" y="146" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10.5" fill="#94a3b8">HCC</text>
+  <g class="late"><rect x="990" y="216" width="140" height="36" rx="18" fill="#86efac" fill-opacity=".14" stroke="#86efac"/><text x="1060" y="239" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="800" fill="#bbf7d0">HCC · 0.86</text></g>
+  <text x="1060" y="272" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#64748b">illustrative value</text>
+  <text x="40" y="378" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="800" letter-spacing="1.5" fill="#fbbf24">READ BEFORE ANY USE · MODEL CARD LIMITS</text>
+  <g class="warn" style="animation-delay:0.10s"><rect x="40" y="390" width="290" height="28" rx="14" fill="#fbbf24" fill-opacity=".1" stroke="#fbbf24" stroke-opacity=".55"/><text x="185.0" y="409" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#fde68a">corners alone: patient AUC 0.973 on Test</text></g>
+  <g class="warn" style="animation-delay:0.86s"><rect x="346" y="390" width="250" height="28" rx="14" fill="#fbbf24" fill-opacity=".1" stroke="#fbbf24" stroke-opacity=".55"/><text x="471.0" y="409" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#fde68a">aspect swap flips 11.3% (gate 10%)</text></g>
+  <g class="warn" style="animation-delay:1.53s"><rect x="612" y="390" width="230" height="28" rx="14" fill="#fbbf24" fill-opacity=".1" stroke="#fbbf24" stroke-opacity=".55"/><text x="727.0" y="409" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#fde68a">Grad-CAM at chance: not shown</text></g>
+  <g class="warn" style="animation-delay:2.15s"><rect x="858" y="390" width="210" height="28" rx="14" fill="#f87171" fill-opacity=".1" stroke="#f87171" stroke-opacity=".55"/><text x="963.0" y="409" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#fecaca">not tested on external data</text></g>
+  <path d="M930 185 H955" stroke="#86efac" stroke-width="2.2" stroke-dasharray="4 4"/>
+</svg>

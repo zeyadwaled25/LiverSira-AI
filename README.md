@@ -33,8 +33,8 @@ LiverSira AI is a graduation project with two separate pipelines:
 
 | | Pipeline | Input | Output |
 |---|---|---|---|
-| 🧾 | **NLP** | Radiology report text (AbdomenAtlas 3.0 Mini) | One validated `PipelineRecord` per report: lesion presence and count, evidence spans, review flags, and the version of every component that ran |
-| 🩻 | **CV** | SMC-LUD liver ultrasound images | A patient-level split, native-aspect preprocessing and a ResNet18 baseline notebook for HCC vs Hemangioma |
+| 🧾 | **NLP** | Liver-only radiology report text (AbdomenAtlas 3.0 Mini, CT) | One validated `PipelineRecord` per report: lesion presence and count, why the count is what it is, evidence spans, review flags, and the version of every component that ran |
+| 🩻 | **CV** | One liver ultrasound B-mode image (SMC-LUD) | P(HCC) vs Hemangioma from a frozen, calibrated 3-seed ResNet-18 ensemble, tested once, plus an audit of the shortcuts it can use |
 
 The NLP side compares a rule-based parser (v1.0 → v1.1 → v1.2), a classical
 learned presence model (TF-IDF + logistic regression), transformer models
@@ -43,46 +43,60 @@ of parser and model, and API LLMs as references. Every candidate was frozen
 and hashed, then evaluated once in **Phase 8**, which routed each field to one
 system. The **Phase 9 pipeline** runs that routing on report text.
 
+The CV side trains on SMC-LUD with a patient-level split, audits what the
+model can see besides the lesion, then freezes a calibrated ensemble and
+evaluates it once on Test.
+
 > [!IMPORTANT]
 > Every score in this repository is measured against **source-derived
 > labels**, **LLM-built references** or labels set by construction, not a
 > clinical gold standard.
 > Nothing here is clinical validation, and nothing here justifies autonomous
 > clinical use.
+>
+> **Every NLP number is on CT reports**, while the project will work on liver
+> ultrasound reports; no ultrasound report has been tested yet. **The CV model
+> relies partly on the image frame**, not only the lesion, and has not been
+> tested on external data ([model card](docs/cv/model_card.md)).
 
 ## How it works
 
-### One report in, one record out
+### NLP: one report in, one record out
 
 <p align="center">
-  <img src="docs/media/report_to_json.svg" alt="Animation on a synthetic report: P1 sets presence, the liver-only filter drops other organs, parser v1.2 finds the count with its evidence span, and the three fields that are not ready get no value" width="100%">
+  <img src="docs/media/report_to_json.svg" alt="Animation on a synthetic report: other organs are removed upstream, P1 sets presence, parser v1.2 finds the count with its reason and evidence span, and the three fields that are not ready get no value" width="100%">
 </p>
 
-The Phase 9 pipeline (`liversira_ai.nlp.pipeline`) runs, for each field, the
-frozen system that Phase 8 chose for it, and passes its values through
-unchanged:
+The Phase 9 pipeline (`liversira_ai.nlp.pipeline`, version 1.2) runs, for each
+field, the frozen system that Phase 8 chose for it, and passes its values
+through unchanged:
 
 <p align="center">
-  <img src="docs/media/phase9_routing.svg" alt="Animated diagram of the Phase 9 routing: full text to P1 for presence; liver-only text to parser v1.2 for the count, with C3 as fallback; segments, attenuation and diameter not ready; all into one PipelineRecord" width="100%">
+  <img src="docs/media/phase9_routing.svg" alt="Animated diagram of the Phase 9 routing: liver-only text to P1 for presence and to parser v1.2 for the count, with C3 as fallback; segments, attenuation and diameter not ready; all into one PipelineRecord with schema 1.1" width="100%">
 </p>
 
 | Field | System | What runs |
 |---|---|---|
-| presence | **P1** | the frozen TF-IDF + LR model on the full report text |
-| count | **C5, hybrid H** | parser v1.2 on the liver-only text; where it finds no count, C3 (ClinicalBERT, seed 42) |
+| presence | **P1** | the frozen TF-IDF + LR model on the input text |
+| count | **C5, hybrid H** | parser v1.2; where it finds no count, C3 (ClinicalBERT, seed 42) |
 | segments, attenuation, diameter | **not ready** | nothing: no candidate passed the Phase 8 control, so the record gives no value |
 
-- **Liver-only text** (`liver_text` v1.0.1) keeps only the clauses about the
-  liver, so a lesion in another organ is not counted as a liver lesion.
+- **Liver-only input.** The text arrives with the other organs already removed
+  (upstream, by the frozen `liver_text` filter), so a lesion in another organ
+  is never counted as a liver lesion.
+- **The record says why** (schema 1.1, [Amendment 10](docs/nlp/amendment_10_record_schema.md)):
+  the count has a `reason` (`explicit`, `c3_fallback`, `unresolved`, ...),
+  and `liver_described` says whether any liver text was given.
 - **Evidence:** when the parser supplies the count, its verbatim spans are
   returned with offsets into the input text.
-- **Review flags** mark reports a person should check, for example when P1
-  and the count disagree (`presence_count_conflict`) or no count was found.
-  The two are never reconciled by a new rule.
+- **Review flags** carry a severity (`critical` or `review`) and set
+  `needs_review`, for example when P1 and the count disagree. The two are never
+  reconciled by a new rule.
 - **Frozen at load:** the pipeline refuses to run if any routed file differs
   from its hash in the Phase 8 freeze.
-
-Run it on text (C3 uses the GPU when there is one):
+- **Next candidate:** parser v1.3 with H3 and a zero rule is frozen
+  (`results/nlp/parser_v1_3/freeze.json`). It replaces H only after it passes
+  its own registered held-out evaluation.
 
 ```powershell
 python -m scripts.nlp.run_pipeline --text "The liver shows two hypoattenuating lesions ..."
@@ -95,16 +109,54 @@ from liversira_ai.nlp.pipeline import Pipeline
 record = Pipeline.load().run_one(text, report_id="study-1")
 ```
 
-The frozen model files are gitignored, so the pipeline needs a local copy of
+The NLP model files are gitignored, so the pipeline needs a local copy of
 them, and the base ClinicalBERT checkpoint in the local Hugging Face cache
-(or `--allow-download`). The report in the animation is synthetic. Design, decisions and limits:
-[`docs/nlp/phase9_pipeline.md`](docs/nlp/phase9_pipeline.md).
+(or `--allow-download`). The report in the animation is synthetic. Design,
+decisions and limits: [`docs/nlp/phase9_pipeline.md`](docs/nlp/phase9_pipeline.md).
 
-### Pipelines
+### CV: one image in, one decision out
 
 <p align="center">
-  <img src="docs/media/pipeline_flow.svg" alt="Animated diagram of the NLP and CV pipelines, from raw data to frozen candidates, Phase 8 and Phase 9" width="100%">
+  <img src="docs/media/cv_inference.svg" alt="Animated diagram of CV inference: trim black borders, reject colored frames, resize to 224 by 224, three ResNet-18 seeds, temperature-scaled mean P(HCC) against the 0.362 threshold, with the model card's limits below" width="100%">
 </p>
+
+`liversira_ai.cv.inference` runs the frozen model (`models/cv/square_layer4_rrc`,
+called C2 in the CV notebooks), following the
+[model card](docs/cv/model_card.md):
+
+1. Load the image (EXIF orientation, RGB) and trim the near-black borders
+   (preprocessing v1).
+2. **Reject** frames with more than 0.5% strongly colored pixels (Doppler,
+   CEUS): no class is given.
+3. Resize to 224 × 224 (stretched, no crop or padding).
+4. Each of the 3 ResNet-18 seeds gives a margin, logit(HCC) − logit(Hemangioma).
+   P(HCC) is the mean of `sigmoid(margin / T)` with T = 0.901.
+5. **HCC when P(HCC) ≥ 0.362**, the image threshold set on Validation for
+   HCC sensitivity ≥ 95%.
+
+```powershell
+git lfs pull                                    # the three checkpoints are stored with Git LFS
+python scripts/cv/predict.py image.png          # JSON: status, p_hcc, decision, notes
+python scripts/cv/export_torchscript.py         # N x 3 x 224 x 224 -> calibrated P(HCC)
+```
+
+```python
+from liversira_ai.cv.inference import predict
+
+result = predict("image.png")   # {"status": "ok", "decision": "HCC", "p_hcc": ..., ...}
+```
+
+The loader checks every checkpoint against its hash in `calibration.json`.
+Grad-CAM exists for auditing only and is not shown to users: its mass is not
+on the lesion. The value in the animation is illustrative.
+
+### The whole project
+
+<p align="center">
+  <img src="docs/media/pipeline_flow.svg" alt="Animated diagram of the NLP and CV pipelines: NLP from raw reports to frozen candidates, Phase 8 and Phase 9; CV from SMC-LUD to the shortcut audit, the 3-seed model and its single Test run" width="100%">
+</p>
+
+NLP candidates and their Phase 8 verdicts:
 
 | Id | Frozen candidate | Phase 8 verdict |
 |---|---|---|
@@ -124,74 +176,74 @@ in the repository.
 
 ```mermaid
 flowchart LR
-    A[Data prep<br/>and audit] --> B[Parser<br/>v1.0 / v1.1]
-    B --> C[Learned<br/>presence LR]
-    C --> D[Transformer<br/>presence]
-    D --> E[6.2 extraction<br/>and parser v1.2]
-    E --> F[Phase 7<br/>API LLMs]
-    F --> G{{Phase 8<br/>single run}}
-    G --> H[Phase 9<br/>text pipeline]
-    H --> I[PDF, OCR,<br/>review]
+    subgraph NLP
+        A[Data prep<br/>and audit] --> B[Parsers<br/>v1.0–v1.2]
+        B --> C[LR and<br/>transformers]
+        C --> D[Phase 7<br/>API LLMs]
+        D --> E{{Phase 8<br/>single run}}
+        E --> F[Phase 9<br/>pipeline 1.2]
+        F --> G[Parser v1.3<br/>held-out test]
+        F --> H[PDF, OCR,<br/>review]
+    end
+    subgraph CV
+        J[Patient split,<br/>preprocessing v1] --> K[Shortcut<br/>audit]
+        K --> L[3-seed model,<br/>calibrated]
+        L --> M{{Test<br/>once}}
+        M --> N[External<br/>data]
+    end
     classDef done fill:#0f766e,stroke:#5eead4,color:#fff
     classDef wait fill:#78350f,stroke:#fbbf24,color:#fff
-    class A,B,C,D,E,F,G,H done
-    class I wait
+    class A,B,C,D,E,F,J,K,L,M done
+    class G,H,N wait
 ```
 
-Implemented and backed by committed results:
+Done, with committed results:
 
-- ✅ NLP data preparation, audit, frozen study-level splits.
-- ✅ Rule-based parser v1.0 and v1.1, with Validation and single-use Test
-  evaluations.
-- ✅ Learned presence model (TF-IDF + logistic regression), with Validation and
-  single-use Test evaluations and a reliability report.
-- ✅ Transformer presence experiments (BERT, BioBERT, ClinicalBERT) on
-  Validation and a Challenge Set. They have not been evaluated on Test.
-- ✅ Liver-only text filter (v1.0.1) and its retention and leakage checks.
-- ✅ Phase 6.2 extraction: Train-aug data, ClinicalBERT extraction models,
-  parser v1.2 tuned on Train-aug only, hybrid H, Validation re-scored on
-  verifiable fields only, and Challenge-A diagnostics
-  ([status](docs/nlp/phase6_2_status.md)).
-- ✅ Phase 7 LLM extraction with a frozen prompt, as a reference
-  ([report](docs/nlp/phase7_report.md)).
-- ✅ Phase 8 candidates and analysis plan frozen and hashed
-  (`results/nlp/phase8/candidates_freeze.json`).
-- ✅ CV patient-level split materialization and two preprocessing
-  implementations.
-- ✅ **Challenge-B** (400 items) and the **silver set** (233 of 234 gold-set
-  studies), both built by LLMs without people and frozen (Phase 8
-  Amendments 5–9; `results/nlp/phase8/challenge_b_freeze.json`,
-  `results/nlp/silver_set/`).
+- ✅ **NLP data and candidates:** cleaned and audited reports, frozen
+  study-level splits, parsers v1.0–v1.2, the TF-IDF + LR presence model,
+  BERT / BioBERT / ClinicalBERT models, the liver-only text filter, hybrid H,
+  and Phase 7 API LLMs as references
+  ([6.2 status](docs/nlp/phase6_2_status.md), [Phase 7](docs/nlp/phase7_report.md)).
+- ✅ **Held-out references built by LLMs, without people:** Challenge-B
+  (400 items) and the silver set (233 of 234 gold-set studies), both frozen
+  (Phase 8 Amendments 5–9).
 - ✅ **Phase 8** ran once on 30 November 2026
-  ([report](docs/nlp/phase8_report.md)): presence stays P1 (TF-IDF + LR),
-  count goes to hybrid H, and segments, attenuation and diameter are
-  **not ready** (no candidate passed the control).
-- ✅ **Phase 9 text pipeline**: report text in, one validated record out,
-  running the Phase 8 routing on the frozen files
-  ([design](docs/nlp/phase9_pipeline.md); `python -m scripts.nlp.run_pipeline`).
-  It reproduces the stored predictions on all 1,389 Validation studies.
+  ([report](docs/nlp/phase8_report.md)): presence stays P1, count goes to
+  hybrid H, and segments, attenuation and diameter are **not ready**.
+- ✅ **Phase 9 pipeline 1.2**: liver-only text in, one record (schema 1.1) out,
+  running the Phase 8 routing on the frozen files. It reproduces the stored
+  predictions on all 1,389 Validation studies, on GPU and CPU
+  ([design](docs/nlp/phase9_pipeline.md)).
+- ✅ **Parser v1.3 and its candidates frozen** for a future held-out test
+  (Amendment 10, step B).
+- ✅ **CV:** patient-level split, preprocessing v1, baseline, shortcut audit,
+  caliper and lesion-vs-tissue studies, then a frozen, calibrated 3-seed
+  model with **one Test run** (1 December 2026), single-image inference,
+  TorchScript export and a [model card](docs/cv/model_card.md).
+- ✅ **CI:** `pytest` runs on every push and pull request
+  (`.github/workflows/tests.yml`).
 
-Waiting, not implemented, or without recorded results:
+Waiting or not built:
 
-- ⏳ No human or clinical reference exists: the human gold-set scripts are
-  ready, but no annotator or clinician has filled them.
-- ⏳ Phase 9 deferred items: PDF ingestion, OCR, end-to-end PDF evaluation
-  and the human-review workflow. The pipeline gives no segments, attenuation
-  or diameter until a new candidate passes its own registered evaluation.
-- ✅ CV on SMC-LUD is closed and documented: patient-level split,
-  preprocessing v1, a ResNet18 baseline, a shortcut audit, and a
-  lesion-vs-tissue comparison. **SMC-LUD alone cannot show that a model
-  learns the lesion** (see [CV conclusion](#cv-conclusion)).
-- ❌ No CV model has been evaluated on Test, by decision: Test stays closed
-  until a next step is chosen.
+- ⏳ No human or clinical reference: the human gold-set scripts are ready, but
+  no annotator or clinician has filled them.
+- ⏳ No ultrasound report has been tested: every NLP number is on CT reports.
+- ⏳ Parser v1.3 (H3 + zero rule) waits for its registered held-out
+  evaluation. Segments, attenuation and diameter stay without a value until a
+  new candidate passes one.
+- ⏳ Phase 9 deferred items: PDF ingestion, OCR, end-to-end PDF evaluation and
+  the human-review workflow.
+- ⏳ The CV model has not been tested on external data, and it failed the
+  aspect-swap gate on Test (see [Key results](#key-results)).
 - ❌ There is no API, service or user interface in this repository.
 
 ## Key results
 
-No person read any report or item for these numbers: references are source
-labels or LLM-built sets. None of them is clinical accuracy.
+None of these numbers is clinical accuracy. For the NLP numbers, no person
+read any report or item: the references are source labels or LLM-built sets.
+The CV numbers use the SMC-LUD dataset labels.
 
-**Phase 8, the single final run** ([report](docs/nlp/phase8_report.md)):
+**NLP, Phase 8, the single final run** ([report](docs/nlp/phase8_report.md)):
 
 | Field → system | Challenge-B targeted (E1) | Challenge-B control (E2, needs ≥ 0.98) | Test (E3) | Verdict |
 |---|---|---|---|---|
@@ -214,19 +266,22 @@ frozen LR presence F1 0.998 at full coverage
 ([`parser_v1_1/test_evaluation.md`](results/nlp/parser_v1_1/test_evaluation.md),
 [`final_test/learned_presence_test_report.md`](results/nlp/final_test/learned_presence_test_report.md)).
 
-**CV native-aspect baseline on Validation (149 patients, 629 images, development data):**
+**CV, the frozen model's single Test run** (257 images, 74 patients;
+[model card](docs/cv/model_card.md), [`test_results.json`](results/cv/test_results.json)):
 
-| Metric | Patient-level | Image-level |
+| Metric | Test | Validation |
 |---|---|---|
-| Accuracy | 0.933 [0.881, 0.963] (139/149) | 0.905 |
-| HCC sensitivity | 0.940 [0.868, 0.974] (79/84) | 0.931 |
-| Specificity | 0.923 [0.832, 0.967] (60/65) | 0.875 |
-| ROC-AUC | 0.987 | 0.970 |
+| HCC sensitivity, image level at 0.362 (primary) | **96.1%** (122/127) [90.8%, 100%] | 96.7% |
+| Specificity, image level | **98.5%** (128/130) [96.9%, 100%] | 99.3% |
+| Image AUC | 0.998 [0.995, 1.000] | — |
+| Patient level, threshold 0.243 | 42/42 HCC, 32/32 Hemangioma | 83/84, 65/65 |
+| Aspect swap: images whose class flips (gate < 10%) | **11.3%: fails** | 8.3% |
+| Four 32 × 32 corners alone, patient AUC | **0.973** [0.938, 0.995] | 0.989 |
 
-Source: [`05_baseline_training.ipynb`](notebooks/cv/05_baseline_training.ipynb)
-(ResNet18, frozen backbone, seed 42, best epoch 15 of 15, Wilson intervals).
-Image shape alone separates the two classes on this data, so these numbers
-do not show that the model learned the lesion; see [CV conclusion](#cv-conclusion).
+The scores are high, but the corners (no lesion in them) still carry the
+class, and changing only the frame's shape flips 11.3% of Test images. Test
+comes from the same source as Train, so these numbers do not show that the
+model recognizes the lesion.
 
 ### CV conclusion
 
@@ -241,9 +296,9 @@ What each input reaches (patient-level AUC, development data only):
 Tissue that never shows the lesion separates HCC from Hemangioma as well as
 the lesion does. That signal may be real liver disease or an acquisition
 fingerprint, and SMC-LUD cannot tell them apart. **SMC-LUD alone therefore
-cannot show that a model learns the lesion.** No further shortcut
-experiments are planned on it, and Test has not been opened. Showing lesion
-learning needs other data, ideally both classes from the same devices.
+cannot show that a model learns the lesion.** The frozen model's Test run
+confirms it: its corners alone still reach AUC 0.973. Showing lesion learning
+needs other data, ideally both classes from the same devices.
 
 ## Structure
 
@@ -251,29 +306,31 @@ learning needs other data, ideally both classes from the same devices.
 LiverSira AI/
 ├── src/liversira_ai/          # reusable package (installed in editable mode)
 │   ├── common/                # paths, hashing and Git provenance helpers
-│   ├── cv/data/               # split materialization, preprocessing, letterbox
+│   ├── cv/                    # training, calibration, inference, shortcut probes, calipers, Grad-CAM
+│   │   └── data/              # split materialization, preprocessing v1, letterbox
 │   └── nlp/                   # parsers, liver-only text, models, hybrid, Phase 9 pipeline, metrics
 │       ├── data/              # raw CSV, audit, gold set, adjudication
 │       └── schemas/           # Pydantic schemas (inference, pipeline record, gold standard, ...)
 ├── scripts/                   # complete workflows, run from the repository root
-│   ├── cv/
+│   ├── cv/                    # split, train, audit, calibrate, predict, TorchScript export
 │   └── nlp/                   # data preparation, run_pipeline, silver set, evaluation
 │       ├── learned_presence/  # classical presence model experiments
 │       ├── llm/               # Phase 7 API LLMs and the LLM annotator roles
 │       └── transformers/
 │           ├── presence/      # BERT / BioBERT / ClinicalBERT presence
-│           └── extraction/    # 6.2 extraction, parser v1.2, Challenge-B, Phase 8 run
-├── notebooks/                 # exploration and visual inspection
+│           └── extraction/    # 6.2 extraction, parsers v1.2/v1.3, Challenge-B, Phase 8 run
+├── configs/cv/                # training configurations (YAML)
+├── notebooks/                 # exploration and visual inspection (CV 04–10)
 │   ├── cv/
 │   └── nlp/
 ├── tests/                     # pytest suite
 ├── results/                   # committed metrics, reports and predictions
 ├── docs/
-│   ├── cv/                    # legacy letterbox configuration record
+│   ├── cv/                    # model card, legacy letterbox configuration record
 │   ├── media/                 # README animations (SVG)
 │   └── nlp/                   # annotation guidelines, phase plans and reports
 ├── data/                      # datasets (gitignored; see data/README.md)
-└── models/                    # model weights (gitignored)
+└── models/                    # weights (gitignored), except the frozen CV model (Git LFS)
 ```
 
 Responsibilities:
@@ -310,6 +367,8 @@ Copy-Item .env.example .env
   `data/`, `src/`, `notebooks/`). Re-upload `src/` whenever it changes.
 - **LLM keys** are read from the environment variables named in
   `scripts/nlp/llm/config.json` and are never stored.
+- **CV model:** the frozen checkpoints are stored with Git LFS; run
+  `git lfs pull` before `scripts/cv/predict.py`.
 
 ## Data
 
@@ -357,121 +416,145 @@ script that wrote it. The plans and decisions are in `docs/nlp/`.
 
 ## CV workflow
 
-The CV side rests on two ideas: **split by patient, never by image**, and
-**keep the image's own shape**.
+The CV side rests on three ideas: **split by patient, never by image**;
+**check what the model can see besides the lesion** before trusting a score;
+and **freeze, then evaluate once**.
 
 1. **Patient-level split.** `patient_level_manifest.csv` is the source of
    truth. `scripts/cv/materialize_cv_split.py` copies the images into the
    split and checks every file against its checksum; the originals are never
    moved or modified.
-2. **Native-aspect preprocessing, frozen as v1**
-   (`liversira_ai.cv.data.preprocessing`): the shorter side is resized to 224
-   and solid black edge strips are trimmed, with no padding, crop or
-   stretching. The audit below lists the shortcuts it leaves in place.
-3. **ResNet18 baseline** (notebook 05) on Train and Validation only: frozen
-   ImageNet backbone, a trained two-class head, patient-balanced loss, and
-   patient probability = mean of that patient's image probabilities. One run
-   (seed 42) reached patient-level Validation accuracy 0.933
-   ([Key results](#key-results)). The weights stay in the gitignored
-   `models/cv/baseline_native_aspect_no_padding_v1/resnet18_best.pt`.
-4. **Shortcut audit** ([`06_shortcut_probes.ipynb`](notebooks/cv/06_shortcut_probes.ipynb),
-   `liversira_ai.cv.shortcut_probes`). The backbone is frozen at ImageNet
-   weights, so its features are cached once per input variant and each probe
-   is a logistic head. Patient-level Validation AUC:
+2. **Preprocessing v1** (`liversira_ai.cv.data.preprocessing`): load, apply
+   EXIF orientation and trim solid black borders. Then either keep the native
+   aspect (short side 224, the baseline) or stretch to 224 × 224 (the frozen
+   model).
+3. **Baseline** ([notebook 05](notebooks/cv/05_baseline_training.ipynb)):
+   frozen ImageNet ResNet-18 with a trained head; patient-level Validation
+   accuracy 0.933 (139/149).
+4. **Shortcut audit** ([06](notebooks/cv/06_shortcut_probes.ipynb),
+   [07](notebooks/cv/07_caliper_feasibility.ipynb),
+   [08](notebooks/cv/08_lesion_vs_tissue.ipynb)): the frame's shape and its
+   corners separate the classes on their own, caliper marks are a new cue,
+   and tissue without the lesion works as well as the lesion. Details below.
+5. **Train, select, calibrate** ([notebook 09](notebooks/cv/09_full_image_training.ipynb)):
+   configurations in `configs/cv/` train on Train, with the epoch count chosen
+   by 5-fold patient-grouped CV. Of the five configurations audited, only
+   `square_layer4_rrc` (3 seeds, square 224 input, RandomResizedCrop) passed
+   the mandatory aspect-swap gate (< 10% of Validation images flip). The
+   temperature and thresholds are then fitted on Validation, and the model is
+   frozen.
+6. **Test, once** ([notebook 10](notebooks/cv/10_test_evaluation.ipynb)): the
+   notebook checks the frozen hashes before opening Test. Nothing was changed
+   after the run.
 
-   | Variant | AUC [95% CI] | Train 5-fold CV AUC |
-   |---|---|---|
-   | native | 0.996 [0.988, 1.000] | 0.999 |
-   | shape_only (blank image, native H×W) | 1.000 | 0.999 |
-   | fixed_shape (224×224 windows) | 0.964 [0.934, 0.986] | 0.964 |
-   | jpeg_q50 (one JPEG re-encode) | 0.991 [0.974, 1.000] | 0.998 |
-   | letterbox | 1.000 | 0.999 |
-   | rect_224x278 (one shape; HCC cropped instead) | 0.9995 [0.998, 1.000] | 0.992 |
-   | reflect_square (whole frame, reflection-padded) | 1.000 | 0.9995 |
-   | corners (four 32×32 corner patches) | 0.9996 [0.998, 1.000] | 0.998 |
-   | near-black top corners only (no tissue) | 0.880 [0.811, 0.937] | — |
+```powershell
+python scripts/cv/train.py configs/cv/square_layer4_rrc.yaml      # Train and Validation only
+python scripts/cv/audit.py models/cv/square_layer4_rrc            # shortcut probes, aspect swap, Grad-CAM
+python scripts/cv/calibrate.py models/cv/square_layer4_rrc        # T and thresholds on Validation
+```
 
-   - **Shape alone** classifies every Validation patient.
-   - **The `fixed_shape` drop comes from cropping, not from removing shape.**
-     `fixed_shape` is the only variant that drops (paired ΔAUC 0.032
-     [0.010, 0.060]). `rect_224x278` also gives every input one shape but
-     crops HCC instead of Hemangioma, and it does not drop.
-   - **Regions with no anatomy still separate the classes:** corner patches
-     give AUC 0.9996, and near-black background alone gives 0.880. That is an
-     acquisition or export fingerprint.
-   - **Black corners differ in their raw values.** 99.8% of Hemangioma black
-     corners are perfectly flat (a single value, 0 or 1). About 10% of HCC
-     black corners carry noise or marks up to about 8 of 255.
-   - **The dataset has no device or date field.** Every HCC image is 512×512
-     (JPG or PNG); every Hemangioma image is JPG in one of 16 other sizes.
-     The two classes were also confirmed differently: HCC by pathology,
-     Hemangioma by imaging (as described in a
-     [preprint that uses SMC-LUD](https://www.researchsquare.com/article/rs-10755856)).
-     So cases were likely selected through different routes.
-   - **No preprocessing tested here removes the class signal**, so
-     Validation scores on SMC-LUD alone cannot show that a model recognizes
-     the lesion. This needs external data with both classes from the same
-     devices, or must be stated as a limit of the study.
-   - One JPEG re-encode changes nothing measurable (ΔAUC 0.004
-     [−0.002, 0.016]), but it cannot erase the original compression either.
+<details>
+<summary><b>Shortcut audit in detail</b> (notebooks 06 and 07)</summary>
 
-   **Known shortcuts that remain in preprocessing v1:**
+In the probes (`liversira_ai.cv.shortcut_probes`), the backbone is frozen at
+ImageNet weights, so its features are cached once per input variant and each probe
+is a logistic head. Patient-level Validation AUC:
 
-   | Shortcut | Evidence (patient-level Validation AUC) | Removed by preprocessing? |
-   |---|---|---|
-   | Frame shape (HCC square, Hemangioma not) | blank image of the same size: 1.000 | No; one-shape variants keep the signal |
-   | Frame content outside the anatomy (corners, framing) | four 32×32 corners: 0.9996 | No |
-   | Small marks in black background (HCC only) | near-black top corners: 0.880 | No; a black clamp gave 0.858 and was rejected |
-   | File format (HCC 57% PNG in Train, Hemangioma all JPG) and JPEG tables | one re-encode: ΔAUC 0.004 [−0.002, 0.016] | Not measurable with this test |
-   | Diagnosis route (HCC pathology, Hemangioma imaging) | dataset description | No; needs other data |
+| Variant | AUC [95% CI] | Train 5-fold CV AUC |
+|---|---|---|
+| native | 0.996 [0.988, 1.000] | 0.999 |
+| shape_only (blank image, native H×W) | 1.000 | 0.999 |
+| fixed_shape (224×224 windows) | 0.964 [0.934, 0.986] | 0.964 |
+| jpeg_q50 (one JPEG re-encode) | 0.991 [0.974, 1.000] | 0.998 |
+| letterbox | 1.000 | 0.999 |
+| rect_224x278 (one shape; HCC cropped instead) | 0.9995 [0.998, 1.000] | 0.992 |
+| reflect_square (whole frame, reflection-padded) | 1.000 | 0.9995 |
+| corners (four 32×32 corner patches) | 0.9996 [0.998, 1.000] | 0.998 |
+| near-black top corners only (no tissue) | 0.880 [0.811, 0.937] | — |
 
-5. **Caliper feasibility** ([`07_caliper_feasibility.ipynb`](notebooks/cv/07_caliper_feasibility.ipynb),
-   `liversira_ai.cv.calipers`). Could the radiologists' caliper marks give
-   lesion crops without the frame shortcuts? No model is trained. The marks
-   are detected with one rule for both classes; the detector matches the
-   true box (IoU ≥ 0.5) in 94% of Hemangioma frames that have a clean twin.
-   The gate **fails**:
-   - Patches around the repainted marks still separate the classes
-     (AUC 0.987), so the marks and their removal are a new class cue.
-   - On the same frames, lesion crops separate the classes no better than
-     tissue crops from elsewhere in the frame (ΔAUC 0.007 [−0.13, 0.148]).
-   - No frame of the 269 patients outside the split is a near-duplicate of
-     a Train, Validation or Test frame; they stay unused.
-6. **Training code** now lives in `liversira_ai.cv.training` (moved from
-   notebook 05, which stays as the record of the first run).
-7. **Lesion vs tissue, trained** ([`08_lesion_vs_tissue.ipynb`](notebooks/cv/08_lesion_vs_tissue.ipynb)).
-   Crops come from inside the lesion, where no mark reaches (1 of 192
-   Hemangioma twin frames has mark pixels in its crop). Two models are
-   trained with the same recipe (layer4 + head, augmentation, 3 seeds) on
-   the same frames: one on lesion crops, one on same-size tissue crops from
-   elsewhere in the frame. Patient-level AUC:
+- **Shape alone** classifies every Validation patient.
+- **The `fixed_shape` drop comes from cropping, not from removing shape.**
+  `fixed_shape` is the only variant that drops (paired ΔAUC 0.032
+  [0.010, 0.060]). `rect_224x278` also gives every input one shape but
+  crops HCC instead of Hemangioma, and it does not drop.
+- **Regions with no anatomy still separate the classes:** corner patches
+  give AUC 0.9996, and near-black background alone gives 0.880. That is an
+  acquisition or export fingerprint.
+- **Black corners differ in their raw values.** 99.8% of Hemangioma black
+  corners are perfectly flat (a single value, 0 or 1). About 10% of HCC
+  black corners carry noise or marks up to about 8 of 255.
+- **The dataset has no device or date field.** Every HCC image is 512×512
+  (JPG or PNG); every Hemangioma image is JPG in one of 16 other sizes.
+  The two classes were also confirmed differently: HCC by pathology,
+  Hemangioma by imaging (as described in a
+  [preprint that uses SMC-LUD](https://www.researchsquare.com/article/rs-10755856)).
+  So cases were likely selected through different routes.
+- **No preprocessing tested here removes the class signal**, so
+  Validation scores on SMC-LUD alone cannot show that a model recognizes
+  the lesion. This needs external data with both classes from the same
+  devices, or must be stated as a limit of the study.
+- One JPEG re-encode changes nothing measurable (ΔAUC 0.004
+  [−0.002, 0.016]), but it cannot erase the original compression either.
 
-   | | Lesion | Tissue | Lesion − tissue [95% CI] |
-   |---|---|---|---|
-   | Validation (85 patients, epoch chosen on Validation) | 0.956 | 0.893 | 0.063 [0.002, 0.143] |
-   | Train 5-fold CV (301 patients, fixed epochs) | 0.891 | 0.906 | −0.014 [−0.052, 0.022] |
+**Known shortcuts that remain in preprocessing v1:**
 
-   Tissue that never shows the lesion reaches about 0.90, and the larger,
-   cleaner CV estimate shows no lesion advantage. SMC-LUD cannot show that a
-   classifier uses the lesion.
+| Shortcut | Evidence (patient-level Validation AUC) | Removed by preprocessing? |
+|---|---|---|
+| Frame shape (HCC square, Hemangioma not) | blank image of the same size: 1.000 | No; one-shape variants keep the signal |
+| Frame content outside the anatomy (corners, framing) | four 32×32 corners: 0.9996 | No |
+| Small marks in black background (HCC only) | near-black top corners: 0.880 | No; a black clamp gave 0.858 and was rejected |
+| File format (HCC 57% PNG in Train, Hemangioma all JPG) and JPEG tables | one re-encode: ΔAUC 0.004 [−0.002, 0.016] | Not measurable with this test |
+| Diagnosis route (HCC pathology, Hemangioma imaging) | dataset description | No; needs other data |
 
-   Final Test evaluation, when it happens, will be the last CV notebook.
+**Caliper feasibility** ([notebook 07](notebooks/cv/07_caliper_feasibility.ipynb),
+`liversira_ai.cv.calipers`). Could the radiologists' caliper marks give
+lesion crops without the frame shortcuts? No model is trained. The marks
+are detected with one rule for both classes; the detector matches the
+true box (IoU ≥ 0.5) in 94% of Hemangioma frames that have a clean twin.
+The gate **fails**:
+- Patches around the repainted marks still separate the classes
+  (AUC 0.987), so the marks and their removal are a new class cue.
+- On the same frames, lesion crops separate the classes no better than
+  tissue crops from elsewhere in the frame (ΔAUC 0.007 [−0.13, 0.148]).
+- No frame of the 269 patients outside the split is a near-duplicate of
+  a Train, Validation or Test frame; they stay unused.
 
-Why the shape matters: the earlier letterbox pipeline (kept in
-`letterbox.py` for reference) padded every Hemangioma image with black bars
-and no HCC image, because only the HCC images are square. A model could
-learn the padding instead of the lesion, so its historical ResNet18 numbers
-are not evidence of lesion recognition. No CV model has been evaluated on
-Test.
+</details>
 
-[`results/cv/preprocessing_report.md`](results/cv/preprocessing_report.md)
-describes that legacy letterbox pipeline, not the current native-aspect one.
+<details>
+<summary><b>Lesion vs tissue in detail</b> (notebook 08)</summary>
+
+Crops come from inside the lesion, where no mark reaches (1 of 192
+Hemangioma twin frames has mark pixels in its crop). Two models are
+trained with the same recipe (layer4 + head, augmentation, 3 seeds) on
+the same frames: one on lesion crops, one on same-size tissue crops from
+elsewhere in the frame. Patient-level AUC:
+
+| | Lesion | Tissue | Lesion − tissue [95% CI] |
+|---|---|---|---|
+| Validation (85 patients, epoch chosen on Validation) | 0.956 | 0.893 | 0.063 [0.002, 0.143] |
+| Train 5-fold CV (301 patients, fixed epochs) | 0.891 | 0.906 | −0.014 [−0.052, 0.022] |
+
+Tissue that never shows the lesion reaches about 0.90, and the larger,
+cleaner CV estimate shows no lesion advantage. SMC-LUD cannot show that a
+classifier uses the lesion.
+
+</details>
+
+The earlier letterbox pipeline (kept in `letterbox.py` for reference) padded
+every Hemangioma image with black bars and no HCC image, because only the HCC
+images are square, so its historical numbers are not evidence of lesion
+recognition. [`results/cv/preprocessing_report.md`](results/cv/preprocessing_report.md)
+describes that legacy pipeline.
 
 ## Tests
 
 ```powershell
 pytest
 ```
+
+CI runs the suite on Python 3.14 with the CPU build of PyTorch. Tests that
+need `data/` or model weights skip themselves when those files are absent.
 
 ## Results
 
