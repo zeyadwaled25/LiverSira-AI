@@ -22,6 +22,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest==9.2.0",
+    "ruff==0.17.6",
 ]
 # Phase 7 LLM extraction: OpenAI-compatible free tiers (Groq, NVIDIA NIM, Gemini).
 llm = [
@@ -34,3 +35,27 @@ testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# ── uv ────────────────────────────────────────────────────────
+# `uv sync --extra dev` installs the exact versions pinned in uv.lock.
+# On Windows torch from PyPI is the CPU build; for CUDA see "Setup" in README.md.
+
+# ── Ruff ──────────────────────────────────────────────────────
+# Start with real-bug rules only (undefined names, unused imports, syntax);
+# widen `select` later once the codebase is clean.
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E9", "F"]
+
+# Hashed in a freeze record under results/: editing them, even to remove an
+# unused import, breaks the hash check, so lint findings there are ignored.
+[tool.ruff.lint.per-file-ignores]
+"src/liversira_ai/nlp/parser_v1_1.py" = ["F"]
+"src/liversira_ai/nlp/parser_v1_2.py" = ["F"]
+"src/liversira_ai/nlp/parser_v1_3.py" = ["F"]
+"scripts/nlp/transformers/extraction/candidates_v2_dev.py" = ["F"]
+"scripts/nlp/transformers/extraction/phase8_run.py" = ["F"]

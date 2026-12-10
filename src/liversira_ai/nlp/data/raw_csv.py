@@ -1,5 +1,7 @@
 """Column names, loading and text cleaning for the raw AbdomenAtlas CSV."""
 
+from __future__ import annotations
+
 import re
 from pathlib import Path
 

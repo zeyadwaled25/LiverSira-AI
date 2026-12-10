@@ -157,7 +157,7 @@ def regenerate(audit_path: Path, check: bool) -> int:
             print(f"{'DIFFERS' if path in differing else 'same   '} {path}")
         return 1 if differing else 0
     for path in differing:
-        path.write_text(text := outputs[path], encoding="utf-8")
+        path.write_text(outputs[path], encoding="utf-8")
         print(f"[UPDATED] {path}")
     for path in sorted(set(outputs) - set(differing)):
         print(f"[UNCHANGED] {path}")
