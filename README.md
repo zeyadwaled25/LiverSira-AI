@@ -235,7 +235,9 @@ Waiting or not built:
   the human-review workflow.
 - ⏳ The CV model has not been tested on external data, and it failed the
   aspect-swap gate on Test (see [Key results](#key-results)).
-- ❌ There is no API, service or user interface in this repository.
+- 🚧 **Web API and web app** (FastAPI + React): sign-up and login, image and report
+  analysis with explanations, and a history per user ([docs/api.md](docs/api.md)).
+  Deployment is not set up yet.
 
 ## Key results
 

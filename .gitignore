@@ -85,3 +85,6 @@ models/
 
 # ── Notebook-generated images that show dataset ultrasound frames ──
 results/cv/preprocessing_contact_sheet.png
+
+# Web API local database
+*.db

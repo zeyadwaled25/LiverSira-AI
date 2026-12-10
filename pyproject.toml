@@ -23,6 +23,21 @@ dependencies = [
 dev = [
     "pytest==9.2.0",
     "ruff==0.17.6",
+    "httpx==0.28.1",
+]
+# Web API (src/liversira_ai/api): FastAPI, the database and login.
+api = [
+    "fastapi==0.167.0",
+    "uvicorn==0.56.0",
+    "SQLAlchemy==2.1.10",
+    "PyJWT==2.15.1",
+    "bcrypt==5.1.0",
+    "python-multipart==0.0.34",
+    "email-validator==2.4.0",
+]
+# PostgreSQL driver for the API in production (SQLite needs none).
+postgres = [
+    "psycopg[binary]==3.3.10",
 ]
 # Phase 7 LLM extraction: OpenAI-compatible free tiers (Groq, NVIDIA NIM, Gemini).
 llm = [
