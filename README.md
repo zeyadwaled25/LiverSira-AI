@@ -353,6 +353,18 @@ python -m venv .venv
 Copy-Item .env.example .env
 ```
 
+Or with [uv](https://docs.astral.sh/uv/), which installs the exact versions
+pinned in `uv.lock`, so every team member gets the same environment:
+
+```powershell
+uv sync --extra dev          # add --extra llm for the Phase 7 scripts
+uv run pytest
+uv run ruff check .          # lint; also runs in CI
+```
+
+After changing a dependency in `pyproject.toml`, run `uv lock` and commit
+`uv.lock` with it; CI fails when the two disagree.
+
 - The editable install makes `liversira_ai` importable everywhere. Run every
   script from the repository root.
 - `.env` sets `PYTHONDONTWRITEBYTECODE=1`; VS Code applies it automatically.

@@ -14,7 +14,6 @@ from liversira_ai.common.provenance import sha256_file
 from liversira_ai.nlp import evaluation as ev
 from liversira_ai.nlp import parser_comparison as pc
 from liversira_ai.nlp.baseline import BASELINE_VERSION, run_baseline_inference
-from liversira_ai.nlp.metrics import format_ci
 from liversira_ai.nlp.parser_v1_1 import PARSER_VERSION
 
 FROZEN_CODE = [Path("src/liversira_ai/nlp/parser_v1_1.py"), Path("src/liversira_ai/nlp/baseline.py")]

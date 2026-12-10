@@ -6,15 +6,30 @@ on:
     branches: [main]
 
 jobs:
-  pytest:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v6
+      # uv.lock must match pyproject.toml: a dependency changed without `uv lock` fails here.
+      - run: uv lock --check
+      - run: uvx ruff@0.17.6 check .
+
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.12 is the minimum in pyproject.toml; 3.14 is the newest the team uses.
+        python-version: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.14"
-          cache: pip
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - run: uv venv
       # The CPU build of torch keeps the install small; data/ and models/ are not in git,
       # so tests that need them skip themselves.
-      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -e ".[dev,llm]"
-      - run: pytest -q
+      - run: uv pip install --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match -e ".[dev,llm]"
+      - run: uv run --no-sync pytest -q
