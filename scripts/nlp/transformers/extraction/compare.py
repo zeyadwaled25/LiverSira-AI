@@ -16,7 +16,6 @@ import numpy as np
 from liversira_ai.nlp.baseline import extract_liver_lesion_features
 from liversira_ai.nlp.extraction_targets import count_class
 from liversira_ai.nlp.metrics import paired_comparison
-from scripts.nlp.transformers.extraction import evaluate_parser as ev
 from scripts.nlp.transformers.extraction.train import (
     CONFIG_PATH,
     RESULTS_ROOT,

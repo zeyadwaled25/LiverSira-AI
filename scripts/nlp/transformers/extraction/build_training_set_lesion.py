@@ -16,7 +16,6 @@ is not read. The build fails if a generated item shares a Challenge-specific
 import json
 import random
 import re
-from pathlib import Path
 from typing import Any, Callable
 
 from liversira_ai.nlp.extraction_targets import targets_from_source

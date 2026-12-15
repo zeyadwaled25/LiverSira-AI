@@ -91,9 +91,9 @@ python -m scripts.nlp.run_pipeline --text "The liver shows two hypoattenuating l
 python -m scripts.nlp.run_pipeline --input reports.jsonl --output records.jsonl
 ```
 
-A `.jsonl` input has `id` and `text` on each line; any other file is read as one report.
+A `.jsonl` input has `id` and `text` on each line; any other file is read as one report. The output is JSON Lines. C3 runs on the GPU when there is one, otherwise on the CPU. The base ClinicalBERT checkpoint is read from the local Hugging Face cache only, unless `--allow-download` is given. The report text never leaves the machine.
 
-Over HTTP, on this machine (Phase 10, release 1.0; [`release_procedure.md`](release_procedure.md)): `python -m scripts.nlp.serve`, then `POST /records` with `{"id": ..., "text": ...}` returns the record and `GET /versions` the versions and the freeze checks. The API keeps no report text. The output is JSON Lines. C3 runs on the GPU when there is one, otherwise on the CPU. The base ClinicalBERT checkpoint is read from the local Hugging Face cache only, unless `--allow-download` is given. The report text never leaves the machine.
+Over HTTP, on this machine (Phase 10, release 1.0; [`release_procedure.md`](release_procedure.md)): `python -m scripts.nlp.serve`, then `POST /records` with `{"id": ..., "text": ...}` returns the record and `GET /versions` the versions and the freeze checks. The API keeps no report text.
 
 From Python:
 
