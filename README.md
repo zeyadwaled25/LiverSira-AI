@@ -109,6 +109,17 @@ from liversira_ai.nlp.pipeline import Pipeline
 record = Pipeline.load().run_one(text, report_id="study-1")
 ```
 
+Or over HTTP, on this machine only (install with `.[api]`; docs at `/docs`):
+
+```powershell
+python -m scripts.nlp.serve        # POST /records {"id", "text"} -> record; GET /versions
+```
+
+The API calls no LLM or outside service and keeps no report text. It will not
+start if any frozen file differs from the Phase 8 freeze or the release 1.0.0
+freeze ([model card](docs/nlp/model_card.md), [data card](docs/nlp/data_card.md),
+[release procedure](docs/nlp/release_procedure.md)).
+
 The NLP model files are gitignored, so the pipeline needs a local copy of
 them, and the base ClinicalBERT checkpoint in the local Hugging Face cache
 (or `--allow-download`). The report in the animation is synthetic. Design,
@@ -182,8 +193,9 @@ flowchart LR
         C --> D[Phase 7<br/>API LLMs]
         D --> E{{Phase 8<br/>single run}}
         E --> F[Phase 9<br/>pipeline 1.2]
-        F --> G[Parser v1.3<br/>held-out test]
-        F --> H[PDF, OCR,<br/>review]
+        F --> R[Phase 10<br/>release 1.0]
+        R --> G[Parser v1.3<br/>held-out test]
+        R --> H[PDF, OCR,<br/>review UI]
     end
     subgraph CV
         J[Patient split,<br/>preprocessing v1] --> K[Shortcut<br/>audit]
@@ -193,7 +205,7 @@ flowchart LR
     end
     classDef done fill:#0f766e,stroke:#5eead4,color:#fff
     classDef wait fill:#78350f,stroke:#fbbf24,color:#fff
-    class A,B,C,D,E,F,J,K,L,M done
+    class A,B,C,D,E,F,R,J,K,L,M done
     class G,H,N wait
 ```
 
@@ -214,6 +226,11 @@ Done, with committed results:
   running the Phase 8 routing on the frozen files. It reproduces the stored
   predictions on all 1,389 Validation studies, on GPU and CPU
   ([design](docs/nlp/phase9_pipeline.md)).
+- ✅ **Phase 10, NLP release 1.0.0:** a real-model test on 20 fixed reports,
+  a local API, a monitoring script with a review queue and a Validation
+  baseline, a release freeze (`results/nlp/release/nlp_1.0.0.json`), and the
+  [model card](docs/nlp/model_card.md), [data card](docs/nlp/data_card.md) and
+  [release procedure](docs/nlp/release_procedure.md).
 - ✅ **Parser v1.3 and its candidates frozen** for a future held-out test
   (Amendment 10, step B).
 - ✅ **CV:** patient-level split, preprocessing v1, baseline, shortcut audit,
@@ -231,11 +248,12 @@ Waiting or not built:
 - ⏳ Parser v1.3 (H3 + zero rule) waits for its registered held-out
   evaluation. Segments, attenuation and diameter stay without a value until a
   new candidate passes one.
-- ⏳ Phase 9 deferred items: PDF ingestion, OCR, end-to-end PDF evaluation and
-  the human-review workflow.
+- ⏳ After release 1.0 ([list](docs/nlp/after_1_0.md)): PDF ingestion, OCR,
+  end-to-end PDF evaluation and a review interface on top of the review queue.
 - ⏳ The CV model has not been tested on external data, and it failed the
   aspect-swap gate on Test (see [Key results](#key-results)).
-- ❌ There is no API, service or user interface in this repository.
+- ❌ There is no user interface in this repository, and the CV model and the
+  NLP API do not share an interface.
 
 ## Key results
 

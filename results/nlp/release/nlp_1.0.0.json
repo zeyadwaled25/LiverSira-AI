@@ -1,0 +1,15 @@
+{
+  "release": "1.0.0",
+  "frozen_on": "2026-12-16",
+  "pipeline": "1.2.0",
+  "record_schema": "1.1",
+  "sha256": {
+    "src/liversira_ai/nlp/pipeline.py": "7f609d9a315a426a001e831a0b4eabb1a1b60d459ab106cbf0f3a55076eb2c42",
+    "src/liversira_ai/nlp/schemas/pipeline_schema.py": "4cb16171000e457b0e498cd85e16572c16cb17cda0a5e4dd0732aeafbcadfd51",
+    "src/liversira_ai/nlp/schemas/inference_schema.py": "68bd43f47227c379f400f3d76a1af9cf592ce854f1b0f7a7052993062d8bf354",
+    "src/liversira_ai/nlp/release.py": "d17cd07a1e16b2e77e4fce937cd3f9e49c0ccc25b931fad70202cc68ca69e003",
+    "src/liversira_ai/nlp/api.py": "9652e1eb56114b61b98c5c14adb8d95f7cd3bd9e222c27a3039344669fb4b79c",
+    "results/nlp/phase8/phase8_results.json": "c043195f83eee88886397d1bcb837780be5eedc9b1c5da47c8be5d651b88ebfb",
+    "results/nlp/phase8/candidates_freeze.json": "aa0f5a766c3ef426f22fe5cc006924a4d06c6b573f8837481914d32d17da6ddd"
+  }
+}

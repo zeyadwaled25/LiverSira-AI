@@ -1,0 +1,32 @@
+{
+  "reports": 1389,
+  "rates": {
+    "needs_review": 20,
+    "empty_input": 0,
+    "p1_lesion": 220,
+    "count_empty": 20,
+    "count_from_c3_above_0": 0,
+    "not_ready_field_with_value": 0,
+    "flag count_abstained": 20,
+    "count reason c3_fallback": 740,
+    "count reason explicit": 629,
+    "count reason unresolved": 20,
+    "count source C3": 740,
+    "count source None": 20,
+    "count source parser_v1_2": 629,
+    "count value 0": 1169,
+    "count value 1": 117,
+    "count value 10+": 14,
+    "count value 2": 29,
+    "count value 3": 10,
+    "count value 4": 15,
+    "count value 5": 7,
+    "count value 6": 5,
+    "count value 7": 1,
+    "count value 8": 2,
+    "count value None": 20
+  },
+  "versions": {
+    "pipeline 1.2.0, schema 1.1, P1 333d4e2aed0c, clinicalbert seed 42, weights 8145de7fcecf": 1389
+  }
+}
