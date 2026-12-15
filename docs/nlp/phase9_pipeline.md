@@ -20,9 +20,9 @@ Phase 9 turns the Phase 8 verdicts into one pipeline. A report's text goes in, a
 | PDF ingestion | Real reports arrive as PDFs, not as clean text | Phase 9, next step |
 | OCR | Scanned PDFs have no text layer; OCR noise is untested (Challenge sets had no OCR subtype) | Phase 9, with PDF ingestion |
 | End-to-end evaluation, PDF to schema | Every number so far starts from clean text | After PDF ingestion; needs its own plan and held-out PDFs |
-| Human-review workflow and UI | `needs_review` and `review_flags` mark the reports a person should check, but nothing collects, shows or resolves them yet | Phase 9 or 10 |
-| Segments, attenuation, diameter | "Not ready" in Phase 8 | A new candidate, with its own registered plan and a new held-out set (Challenge-B has been read by every candidate) |
-| Model card, data card, monitoring | Deployment documentation and drift checks | Phase 10 |
+| Human-review interface | `needs_review` and `review_flags` mark the reports a person should check. Since Phase 10 a review queue (`scripts/nlp/monitor.py --queue`) collects and orders them; nothing shows or resolves them yet | After 1.0 ([`after_1_0.md`](after_1_0.md)) |
+| Segments, attenuation, diameter | "Not ready" in Phase 8, and in release 1.0 | A new candidate, with its own registered plan and a new held-out set (Challenge-B has been read by every candidate): [`after_1_0.md`](after_1_0.md) |
+| ~~Model card, data card, monitoring~~ | Done in Phase 10: [model card](model_card.md), [data card](data_card.md), `scripts/nlp/monitor.py` | Phase 10 |
 
 ## The routing
 
@@ -91,7 +91,9 @@ python -m scripts.nlp.run_pipeline --text "The liver shows two hypoattenuating l
 python -m scripts.nlp.run_pipeline --input reports.jsonl --output records.jsonl
 ```
 
-A `.jsonl` input has `id` and `text` on each line; any other file is read as one report. The output is JSON Lines. C3 runs on the GPU when there is one, otherwise on the CPU. The base ClinicalBERT checkpoint is read from the local Hugging Face cache only, unless `--allow-download` is given. The report text never leaves the machine.
+A `.jsonl` input has `id` and `text` on each line; any other file is read as one report.
+
+Over HTTP, on this machine (Phase 10, release 1.0; [`release_procedure.md`](release_procedure.md)): `python -m scripts.nlp.serve`, then `POST /records` with `{"id": ..., "text": ...}` returns the record and `GET /versions` the versions and the freeze checks. The API keeps no report text. The output is JSON Lines. C3 runs on the GPU when there is one, otherwise on the CPU. The base ClinicalBERT checkpoint is read from the local Hugging Face cache only, unless `--allow-download` is given. The report text never leaves the machine.
 
 From Python:
 

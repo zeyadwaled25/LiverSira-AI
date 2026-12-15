@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "liversira-ai"
-version = "0.1.0"
+version = "1.0.0"
 requires-python = ">=3.12"
 dependencies = [
     "pandas==3.1.0",
@@ -22,10 +22,16 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest==9.2.0",
+    "httpx==0.28.1",  # FastAPI TestClient
 ]
 # Phase 7 LLM extraction: OpenAI-compatible free tiers (Groq, NVIDIA NIM, Gemini).
 llm = [
     "openai==3.57.0",
+]
+# Phase 10 local API (scripts/nlp/serve.py).
+api = [
+    "fastapi==0.136.1",
+    "uvicorn==0.46.0",
 ]
 
 [tool.pytest.ini_options]

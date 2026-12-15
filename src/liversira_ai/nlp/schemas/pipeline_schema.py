@@ -84,7 +84,7 @@ class FieldResult(BaseModel):
 
 
 class ReviewFlag(BaseModel):
-    """A reason this report's output should be checked by a person (review workflow: deferred)."""
+    """A reason this report's output should be checked by a person (queue: ``scripts/nlp/monitor.py --queue``)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -141,8 +141,8 @@ class PipelineRecord(BaseModel):
     # Amendment 10. None means "not computed" (schema 1.0, or a system that does not produce it).
     liver_described: Optional[bool] = Field(
         default=None,
-        description="Whether the report describes the liver. Record schema 1.1 with hybrid H: the "
-        "liver-text filter found liver text (the text parser v1.2 and C3 read)",
+        description="Whether the report describes the liver. Pipeline 1.2 with hybrid H: the liver-only "
+        "input text is not empty (the text P1, parser v1.2 and C3 read)",
     )
     borrowed_fields: Optional[list[str]] = Field(
         default=None,

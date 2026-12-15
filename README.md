@@ -33,8 +33,8 @@ LiverSira AI is a graduation project with two separate pipelines:
 
 | | Pipeline | Input | Output |
 |---|---|---|---|
-| 🧾 | **NLP** | Radiology report text (AbdomenAtlas 3.0 Mini) | One validated `PipelineRecord` per report: lesion presence and count, evidence spans, review flags, and the version of every component that ran |
-| 🩻 | **CV** | SMC-LUD liver ultrasound images | A patient-level split, native-aspect preprocessing and a ResNet18 baseline notebook for HCC vs Hemangioma |
+| 🧾 | **NLP** | Liver-only radiology report text (developed on AbdomenAtlas 3.0 Mini CT reports) | One validated `PipelineRecord` per report: lesion presence and count, evidence spans, review flags, and the version of every component that ran. Release 1.0.0, with a local API |
+| 🩻 | **CV** | SMC-LUD liver ultrasound images | HCC vs Hemangioma from the full image: a frozen ResNet-18 ensemble, calibrated, evaluated once on Test, with an inference CLI ([model card](docs/cv/model_card.md)) |
 
 The NLP side compares a rule-based parser (v1.0 → v1.1 → v1.2), a classical
 learned presence model (TF-IDF + logistic regression), transformer models
@@ -63,17 +63,20 @@ frozen system that Phase 8 chose for it, and passes its values through
 unchanged:
 
 <p align="center">
-  <img src="docs/media/phase9_routing.svg" alt="Animated diagram of the Phase 9 routing: full text to P1 for presence; liver-only text to parser v1.2 for the count, with C3 as fallback; segments, attenuation and diameter not ready; all into one PipelineRecord" width="100%">
+  <img src="docs/media/phase9_routing.svg" alt="Animated diagram of the Phase 9 routing: liver-only input text to P1 for presence and to parser v1.2 for the count, with C3 as fallback; segments, attenuation and diameter not ready; all into one PipelineRecord" width="100%">
 </p>
 
 | Field | System | What runs |
 |---|---|---|
-| presence | **P1** | the frozen TF-IDF + LR model on the full report text |
-| count | **C5, hybrid H** | parser v1.2 on the liver-only text; where it finds no count, C3 (ClinicalBERT, seed 42) |
+| presence | **P1** | the frozen TF-IDF + LR model on the liver-only input text |
+| count | **C5, hybrid H** | parser v1.2 on the same text; where it finds no count, C3 (ClinicalBERT, seed 42) |
 | segments, attenuation, diameter | **not ready** | nothing: no candidate passed the Phase 8 control, so the record gives no value |
 
-- **Liver-only text** (`liver_text` v1.0.1) keeps only the clauses about the
-  liver, so a lesion in another organ is not counted as a liver lesion.
+- **Liver-only input** (pipeline 1.2, decided 7 December 2026): the text
+  arrives with the other organs already removed, so the pipeline does not run
+  the frozen liver-text filter (`liver_text` v1.0.1), which made the
+  development inputs. The first animation in this section still shows that
+  filter step.
 - **Evidence:** when the parser supplies the count, its verbatim spans are
   returned with offsets into the input text.
 - **Review flags** mark reports a person should check, for example when P1
@@ -94,6 +97,19 @@ from liversira_ai.nlp.pipeline import Pipeline
 
 record = Pipeline.load().run_one(text, report_id="study-1")
 ```
+
+Or over HTTP, on this machine only (install with `.[api]`; docs at `/docs`):
+
+```powershell
+python -m scripts.nlp.serve        # POST /records {"id", "text"} -> record; GET /versions
+```
+
+The API calls no LLM or outside service and keeps no report text. It will not
+start if any frozen file differs from the Phase 8 freeze or the release 1.0.0
+freeze. Model card, data card and release steps:
+[`model_card.md`](docs/nlp/model_card.md),
+[`data_card.md`](docs/nlp/data_card.md),
+[`release_procedure.md`](docs/nlp/release_procedure.md).
 
 The frozen model files are gitignored, so the pipeline needs a local copy of
 them, and the base ClinicalBERT checkpoint in the local Hugging Face cache
@@ -131,10 +147,11 @@ flowchart LR
     E --> F[Phase 7<br/>API LLMs]
     F --> G{{Phase 8<br/>single run}}
     G --> H[Phase 9<br/>text pipeline]
-    H --> I[PDF, OCR,<br/>review]
+    H --> J[Phase 10<br/>release 1.0]
+    J --> I[Real reports,<br/>3 fields, review UI]
     classDef done fill:#0f766e,stroke:#5eead4,color:#fff
     classDef wait fill:#78350f,stroke:#fbbf24,color:#fff
-    class A,B,C,D,E,F,G,H done
+    class A,B,C,D,E,F,G,H,J done
     class I wait
 ```
 
@@ -170,21 +187,28 @@ Implemented and backed by committed results:
   running the Phase 8 routing on the frozen files
   ([design](docs/nlp/phase9_pipeline.md); `python -m scripts.nlp.run_pipeline`).
   It reproduces the stored predictions on all 1,389 Validation studies.
+- ✅ **Phase 10, NLP release 1.0.0**: a real-model test on 20 fixed reports,
+  a local API, a monitoring script with a review queue and a Validation
+  baseline, a release freeze, and the
+  [model card](docs/nlp/model_card.md), [data card](docs/nlp/data_card.md)
+  and [release procedure](docs/nlp/release_procedure.md).
+- ✅ CV full-image model on SMC-LUD: trained, calibrated and frozen, then
+  evaluated once on Test ([model card](docs/cv/model_card.md)). It failed
+  the aspect-swap gate on Test (11.3% > 10%), and the image corners still
+  carry the class.
 
 Waiting, not implemented, or without recorded results:
 
 - ⏳ No human or clinical reference exists: the human gold-set scripts are
   ready, but no annotator or clinician has filled them.
-- ⏳ Phase 9 deferred items: PDF ingestion, OCR, end-to-end PDF evaluation
-  and the human-review workflow. The pipeline gives no segments, attenuation
-  or diameter until a new candidate passes its own registered evaluation.
-- ✅ CV on SMC-LUD is closed and documented: patient-level split,
-  preprocessing v1, a ResNet18 baseline, a shortcut audit, and a
-  lesion-vs-tissue comparison. **SMC-LUD alone cannot show that a model
-  learns the lesion** (see [CV conclusion](#cv-conclusion)).
-- ❌ No CV model has been evaluated on Test, by decision: Test stays closed
-  until a next step is chosen.
-- ❌ There is no API, service or user interface in this repository.
+- ⏳ After release 1.0 ([list](docs/nlp/after_1_0.md)): segments,
+  attenuation and diameter (no value until a new candidate passes its own
+  registered evaluation on a new held-out set), real ultrasound reports, the
+  human gold set, a review interface, PDF ingestion and OCR.
+- ⏳ **SMC-LUD alone cannot show that a model learns the lesion** (see
+  [CV conclusion](#cv-conclusion)); that needs other data.
+- ❌ There is no user interface in this repository, and the CV model and the
+  NLP API do not share an interface.
 
 ## Key results
 
@@ -242,7 +266,8 @@ Tissue that never shows the lesion separates HCC from Hemangioma as well as
 the lesion does. That signal may be real liver disease or an acquisition
 fingerprint, and SMC-LUD cannot tell them apart. **SMC-LUD alone therefore
 cannot show that a model learns the lesion.** No further shortcut
-experiments are planned on it, and Test has not been opened. Showing lesion
+experiments are planned on it. Test was opened once, for the frozen
+full-image model ([model card](docs/cv/model_card.md)). Showing lesion
 learning needs other data, ideally both classes from the same devices.
 
 ## Structure
