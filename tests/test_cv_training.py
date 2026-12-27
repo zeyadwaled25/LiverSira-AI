@@ -10,6 +10,7 @@ from liversira_ai.cv.training import (
     compute_metrics,
     evaluate,
     keep_frozen_batchnorm,
+    mae_to_torchvision,
     patient_balanced_weights,
     train_classifier,
 )
@@ -87,3 +88,17 @@ def test_fixed_epochs_keep_the_last_state_and_list_dataset() -> None:
     resnet = build_model("cpu", train_layer4=True)
     trainable = {n.split(".")[0] for n, p in resnet.named_parameters() if p.requires_grad}
     assert trainable == {"layer4", "fc"}
+
+
+def test_mae_names_cover_the_whole_vit_encoder() -> None:
+    from torchvision.models import vit_b_16
+
+    block = [f"{layer}.{kind}" for layer in ("norm1", "norm2", "attn.qkv", "attn.proj", "mlp.fc1", "mlp.fc2")
+             for kind in ("weight", "bias")]
+    mae = ["cls_token", "pos_embed", "patch_embed.proj.weight", "patch_embed.proj.bias", "norm.weight", "norm.bias",
+           *(f"blocks.{i}.{name}" for i in range(12) for name in block)]
+    with torch.device("meta"):  # names only, no memory
+        encoder = {name for name in vit_b_16().state_dict() if not name.startswith("heads.")}
+    assert {mae_to_torchvision(name) for name in mae} == encoder
+    assert all(mae_to_torchvision(name) is None
+               for name in ("mask_token", "decoder_pos_embed", "decoder_blocks.0.norm1.weight", "decoder_norm.bias"))

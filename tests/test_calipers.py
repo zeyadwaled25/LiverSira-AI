@@ -109,3 +109,62 @@ def test_tissue_box_with_another_side() -> None:
     frame = _tissue()
     other = tissue_box(frame, (20, 20, 120, 120), seed=0, side=40)
     assert other is not None and other[2] - other[0] == pytest.approx(40)
+
+
+def _fan_frame():
+    """Tissue in a trapezoid on a flat dark background."""
+    frame = np.full((240, 300, 3), 2, dtype=np.uint8)
+    yy, xx = np.mgrid[:240, :300]
+    fan = (yy >= 20) & (yy < 220) & (np.abs(xx - 150) <= 40 + 0.5 * (yy - 20))
+    frame[fan] = _tissue(240, 300)[fan]
+    return frame, fan
+
+
+def test_fan_mask_stays_inside_the_fan() -> None:
+    from liversira_ai.cv.calipers import fan_mask
+
+    frame, fan = _fan_frame()
+    frame[5:15, 5:60] = 200  # a logo outside the fan
+    frame[:60, 60:135] = 12  # a menu box over the fan's corner
+    fan[:60, 60:135] = False
+    frame[100:130, 140:170] = 2  # a dark vessel inside it
+    mask = fan_mask(frame)
+    assert not (mask & ~fan).any()
+    assert mask.sum() > 0.85 * fan.sum()
+    assert mask[115, 155]
+
+
+def test_graphics_mask_finds_marks_digits_and_dots() -> None:
+    from liversira_ai.cv.calipers import graphics_mask
+
+    clean = _tissue()
+    assert not graphics_mask(clean).any()
+    frame = clean.copy()
+    _outlined_cross(frame, 50, 50)
+    frame[95:105, 120:122] = 220  # a "1"
+    frame[150:153, 200:203] = (150, 220, 110)  # a green dot
+    frame[95:105, 180:182] = (107, 156, 134)  # a teal "1"
+    frame[180, 40:100:5] = 230  # a dotted line, one pixel per dot
+    frame[20, 200] = 230  # a lone bright pixel is speckle, not a dotted line
+    mask = graphics_mask(frame)
+    assert mask[50, 46] and mask[100, 120] and mask[151, 201] and mask[100, 180]
+    assert mask[180, 40:100:5].all() and not mask[20, 200]
+    mask[40:61, 40:61] = mask[95:105, 120:122] = mask[150:153, 200:203] = mask[95:105, 180:182] = mask[180] = False
+    assert not mask.any()
+
+
+def test_matched_tissue_box_prefers_the_same_depth() -> None:
+    from liversira_ai.cv.calipers import matched_tissue_box
+
+    allowed = np.ones((200, 300), dtype=bool)
+    box = (80, 100, 140, 160)
+    top, left, bottom, right = matched_tissue_box(allowed, box, seed=0)
+    assert (top, bottom - top, right - left) == (80, 60, 60)
+    assert right <= 100 or left >= 160
+    assert matched_tissue_box(allowed, box, seed=0) == (top, left, bottom, right)
+
+    allowed[:, 160:] = allowed[:, :100] = False  # nothing beside the box, only above and below
+    allowed[145, 120] = False  # no room left below
+    assert matched_tissue_box(allowed, box) == (20, 100, 80, 160)  # the nearest free place, 60 rows up
+    allowed[30, 120] = allowed[70, 120] = False
+    assert matched_tissue_box(allowed, box) is None
