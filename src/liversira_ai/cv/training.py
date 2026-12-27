@@ -26,7 +26,7 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
-from torchvision.models import ResNet18_Weights, resnet18
+from torchvision.models import ResNet18_Weights, resnet18, vit_b_16
 
 from liversira_ai.cv.data.preprocessing import image_to_normalized_tensor
 
@@ -57,6 +57,42 @@ def build_model(device, freeze_backbone=True, train_layer4=False):
         for parameter in model.layer4.parameters():
             parameter.requires_grad = True
     model.fc = nn.Linear(model.fc.in_features, 2)
+    return model.to(device)
+
+
+def mae_to_torchvision(key):
+    """Name of a MAE ViT-B/16 encoder weight in torchvision's ``vit_b_16``, or None for the decoder."""
+    if key.startswith(("decoder", "mask_token")):
+        return None
+    if not key.startswith("blocks."):
+        return (key.replace("cls_token", "class_token").replace("pos_embed", "encoder.pos_embedding")
+                .replace("patch_embed.proj.", "conv_proj.").replace("norm.", "encoder.ln."))
+    _, block, rest = key.split(".", 2)
+    for old, new in (("norm1.", "ln_1."), ("norm2.", "ln_2."), ("attn.qkv.", "self_attention.in_proj_"),
+                     ("attn.proj.", "self_attention.out_proj."), ("mlp.fc1.", "mlp.0."), ("mlp.fc2.", "mlp.3.")):
+        rest = rest.replace(old, new)
+    return f"encoder.layers.encoder_layer_{block}.{rest}"
+
+
+def build_usf_mae(checkpoint_path, device, train_blocks=3):
+    """The USF-MAE ultrasound encoder (ViT-B/16, arXiv 2510.22990) with a new two-class head on its class token.
+
+    Only the last ``train_blocks`` of its 12 blocks, the final norm and the
+    head are trained. Three blocks are the last quarter of the network, as
+    layer4 is in ``build_model(train_layer4=True)``.
+    """
+    state = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+    state = {mae_to_torchvision(k): v for k, v in state.get("model", state).items()}
+    state.pop(None, None)
+    model = vit_b_16(weights=None)
+    model.heads = nn.Identity()
+    model.load_state_dict(state)  # strict: every encoder weight must be found, and nothing else
+    for parameter in model.parameters():
+        parameter.requires_grad = False
+    for part in (*model.encoder.layers[-train_blocks:], model.encoder.ln):
+        for parameter in part.parameters():
+            parameter.requires_grad = True
+    model.heads = nn.Linear(model.hidden_dim, 2)
     return model.to(device)
 
 

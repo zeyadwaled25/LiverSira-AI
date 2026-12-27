@@ -12,12 +12,13 @@ caliper frames have no clean twin, so there it is checked by eye.
 """
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 MAX_COLORED_FRACTION = 0.005  # above this the frame is Doppler or CEUS, not B-mode
 BOX_MARGIN = 1.5  # box side = largest distance between marks x margin
 MARK_RADIUS = 10  # pixels around a mark centre that removal repaints
+DISC_RADIUS = 40  # radius of the disc that hides a mark, in pixels of the 224-pixel crop
 
 
 def colored_fraction(rgb):
@@ -202,6 +203,86 @@ def tissue_box(rgb, box, seed=0, tries=300, side=None):
         if region.mean() >= 30 and (region <= 15).mean() <= 0.1:
             return candidate
     return None
+
+
+def fan_mask(rgb, tolerance=3):
+    """Pixels inside the ultrasound fan.
+
+    The dark background and flat dark menu boxes that touch the frame border are
+    outside; the fan is the largest region left, shrunk by 3 pixels. A shadow
+    that runs into the background is left out too, so the mask errs on the small side.
+    """
+    hi = np.asarray(rgb).max(2).astype(np.int16)
+    background = np.bincount(hi.ravel(), minlength=256)[:41].argmax()
+    dark = ndimage.uniform_filter(hi.astype(np.float32), 5) <= background + tolerance
+    flat = ndimage.maximum_filter(hi, 7) - ndimage.minimum_filter(hi, 7) <= 2
+    lab, _ = ndimage.label(dark | (flat & (hi <= 40)))
+    border = np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])
+    inside = ~np.isin(lab, border[border > 0])
+    lab, n = ndimage.label(ndimage.binary_opening(inside, iterations=6))  # cut thin bridges to text and logos
+    if n == 0:
+        return np.zeros(hi.shape, dtype=bool)
+    largest = lab == 1 + np.bincount(lab.ravel())[1:].argmax()
+    return ndimage.binary_erosion(largest, structure=np.ones((3, 3)), iterations=3, border_value=1)
+
+
+def graphics_mask(rgb, min_pixels=5):
+    """Pixels of burned-in graphics: marks, their digits and letters, dotted lines, text.
+
+    Strongly colored or greenish pixels, white strokes on a black outline, and
+    strokes thinner than 5 pixels that are at least 90 brighter than their
+    surroundings. Kept in groups of ``min_pixels`` or more; pixels up to 4 apart
+    are one group, so the dots of a dotted line count together. Sharp bright
+    reflectors in tissue are caught as well.
+    """
+    rgb = np.asarray(rgb, dtype=np.int16)
+    hi, lo = rgb.max(2), rgb.min(2)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    colored = (hi >= 80) & ((hi - lo >= 60) | (g - np.maximum(r, b) >= 15))
+    outlined = (lo >= 230) & ndimage.binary_dilation(hi <= 40, structure=np.ones((3, 3)))
+    thin = (hi >= 170) & (hi - ndimage.grey_opening(hi, size=(5, 5)) >= 90)
+    mask = colored | outlined | thin
+    lab, n = ndimage.label(ndimage.binary_dilation(mask, structure=np.ones((3, 3)), iterations=2))
+    size = np.bincount(lab[mask], minlength=n + 1)
+    return mask & (size[lab] >= min_pixels)
+
+
+def matched_tissue_box(allowed, box, seed=0):
+    """A square the size of ``box`` at the nearest depth, or None.
+
+    Every pixel of it is ``allowed`` (a boolean mask) and it does not overlap
+    ``box``. Depth is the image row; places at the same distance in depth are
+    drawn at random by ``seed``. ``box`` holds integers.
+    """
+    top, left, bottom, right = box
+    side = bottom - top
+    if side >= min(allowed.shape):
+        return None
+    blocked = np.pad(~allowed, ((1, 0), (1, 0))).astype(np.int64).cumsum(0).cumsum(1)
+    inside = blocked[side:, side:] - blocked[:-side, side:] - blocked[side:, :-side] + blocked[:-side, :-side]
+    rows, cols = np.nonzero(inside == 0)
+    clear = (rows >= bottom) | (rows + side <= top) | (cols >= right) | (cols + side <= left)
+    rows, cols = rows[clear], cols[clear]
+    if len(rows) == 0:
+        return None
+    offset = np.abs(rows - top)
+    k = np.random.default_rng(seed).choice(np.flatnonzero(offset == offset.min()))
+    return int(rows[k]), int(cols[k]), int(rows[k]) + side, int(cols[k]) + side
+
+
+def covered_crop(rgb, box, centres, radius=DISC_RADIUS, size=224, gray=128):
+    """``crop_resize`` in grayscale, with a gray disc of ``radius`` output pixels at each centre.
+
+    ``centres`` are (row, col) as fractions of the box side, so the discs of
+    one crop can be drawn at the same places in another. Grayscale because JPEG
+    spreads the color of a mark up to 16 pixels past it, further than the disc.
+    """
+    crop = crop_resize(rgb, box, size).convert("L").convert("RGB")
+    draw = ImageDraw.Draw(crop)
+    for y, x in centres:
+        y, x = y * size, x * size
+        draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=(gray, gray, gray))
+    return crop
 
 
 def dhash(image, size=16):
