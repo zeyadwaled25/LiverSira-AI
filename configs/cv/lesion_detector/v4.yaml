@@ -1,0 +1,19 @@
+# Lesion detector v4: one box around the lesion, three runs, judged at the last epoch.
+# Run: python scripts/cv/train_lesion_detector.py configs/cv/lesion_detector/v4.yaml
+# The other settings (network, image size, erase step) are constants in liversira_ai.cv.lesion_detector and mark_erasing.
+name: lesion_frcnn_v4            # folder under models/cv/
+data: lesion_bbox_dataset_v6     # data/processed/cv/SMC-LUD/<data>; Train rows for training, Validation rows for the test
+expected_images: {train: 1725, val: 404}  # the script stops when the data set is another one
+seeds: [0, 1, 2]
+app_seed: 0                      # the rule must also hold for this run alone; fixed before the runs
+
+epochs: 12                       # the last epoch is judged, none is chosen
+batch_size: 4
+learning_rate: 0.01
+weight_decay: 1.0e-4
+warmup_iterations: 300
+workers: 2
+
+paired_p: 0.0                    # a clean image is swapped for its erased caliper copy (v3: 0.5)
+decoy_p: 0.3                     # a training image gets an erased place that means nothing (v3: 0.7)
+clean_weight: 4.0                # how much more often a clean image is drawn (v3: 2)
