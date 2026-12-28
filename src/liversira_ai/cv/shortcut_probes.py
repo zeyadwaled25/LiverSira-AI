@@ -56,9 +56,9 @@ from liversira_ai.cv.data.preprocessing import (
 
 WINDOW = 224
 # IJG quality 50 is coarser than both classes' originals on Train. Mean
-# luminance step: 57.6 vs HCC 5.8, Hemangioma 29.0; mean over all tables (the
-# statistic in notebook 04): HCC 7.2, Hemangioma 36.2. 531 of the 930 Train
-# HCC images are lossless PNG; no Hemangioma image is.
+# luminance step: 57.6 vs HCC 5.8, Hemangioma 29.0; mean over all tables:
+# HCC 7.2, Hemangioma 36.2. 531 of the 930 Train HCC images are lossless PNG;
+# no Hemangioma image is.
 JPEG_QUALITY = 50
 RECT = (224, 278)  # (height, width): the most common Hemangioma native shape
 CORNER = 32

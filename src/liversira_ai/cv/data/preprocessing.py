@@ -4,11 +4,11 @@ This is the canonical CV preprocessing, frozen as v1: EXIF orientation, RGB
 conversion, a conservative trim of solid near-black edge strips, and a resize
 of the shorter side that keeps the aspect ratio. Nothing is padded, cropped or
 stretched, so output tensors have variable spatial size. It is the input of the
-first baseline (notebook 05). Known shortcuts that remain are listed in the
-README.
+first baseline. Known shortcuts that remain are listed in
+``notebooks/cv/01_data_and_shortcuts.ipynb``.
 
 ``black_clamp`` (near-black pixels to exact black) was tested at 10 and
-rejected: it did not lower the black-corner probe (notebook 06, section 9c).
+rejected: it hardly lowered the black-corner probe (section 3 of that notebook).
 
 The earlier square letterbox pipeline is kept in ``letterbox.py``. It pads
 non-square images with black, which on this dataset is almost a direct
