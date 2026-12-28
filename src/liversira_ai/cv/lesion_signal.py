@@ -4,7 +4,7 @@ Two crops are cut from every image, one on the lesion and one on other liver tis
 The tissue model shows how far the classes can be told apart without the lesion. In SMC-LUD that is far, for two
 reasons that have nothing to do with the lesion:
 
-- **The scanner.** The two classes come mostly from different machines. The style of the caliper marks tells the
+- **The scanner.** The two classes come from a different mix of machines. The style of the caliper marks tells the
   machine: ``philips_like`` marks (a cross with a gap in the middle) are on 47% of the measured HCC patients and 89% of
   the measured Hemangioma patients in Train and Validation.
 - **The size of the crop.** A crop cut at 1.5 x the lesion and enlarged to 224 pixels is blurrier when the lesion is
