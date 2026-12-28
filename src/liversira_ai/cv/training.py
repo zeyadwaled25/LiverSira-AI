@@ -1,7 +1,7 @@
 """ResNet18 training and patient-level evaluation for the CV classifier.
 
-Moved from the notebook of the first native-aspect baseline, which is kept
-under the tag ``cv-notebooks-archive``. Behaviour is unchanged: HCC is the positive class (index
+Moved from the notebook of the first native-aspect baseline, which is kept in
+the archive (``notebooks/cv/README.md``). Behaviour is unchanged: HCC is the positive class (index
 0), each Train patient carries equal total loss weight, the patient
 probability is the mean of its image probabilities, and the checkpoint with
 the lowest patient-level Validation log loss is kept.

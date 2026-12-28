@@ -1,6 +1,6 @@
 # CV results
 
-What every file holds and which notebook shows it. The files up to 28 December 2026 were copied by a program from the outputs of the old notebooks ([tag `cv-notebooks-archive`](https://github.com/zeyadwaled25/LiverSira-AI/tree/cv-notebooks-archive/notebooks/cv)) or from Google Drive, so no number was typed by hand. Newer files are written by the scripts.
+What every file holds and which notebook shows it. The files up to 28 December 2026 were copied by a program from the outputs of the old notebooks ([archive](https://github.com/zeyadwaled25/LiverSira-AI/tree/c55e3341ce0f7edf9ed882cfb35c16910e8838c8/notebooks/cv)) or from Google Drive, so no number was typed by hand. Newer files are written by the scripts.
 
 "Probabilities" are the model's P(HCC) for each image, so every AUC and interval can be computed again.
 

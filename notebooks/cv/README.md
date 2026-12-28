@@ -19,7 +19,7 @@ HCC against Hemangioma from B-mode liver ultrasound. Read them in this order:
 
 ## Where the old notebooks went
 
-Until 28 December 2026 there were 21 notebooks, 12 here and 9 on Google Drive, and several of them did the same work. They were merged into these five. The old ones are kept as they were, without ultrasound images, under the tag [`cv-notebooks-archive`](https://github.com/zeyadwaled25/LiverSira-AI/tree/cv-notebooks-archive/notebooks/cv).
+Until 28 December 2026 there were 21 notebooks, 12 here and 9 on Google Drive, and several of them did the same work. They were merged into these five. The old ones are kept, without ultrasound images, in the [archive](https://github.com/zeyadwaled25/LiverSira-AI/tree/c55e3341ce0f7edf9ed882cfb35c16910e8838c8/notebooks/cv): commit `c55e334`.
 
 | Old notebook | Now |
 |---|---|
