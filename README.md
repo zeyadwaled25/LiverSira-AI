@@ -617,7 +617,7 @@ many verbatim excerpts of the liver-related sentences.
 This repository does not include the SMC-LUD dataset, and no ultrasound
 images are tracked in the current tree. Older commits in the public history
 still contain some (a preprocessing contact sheet and image outputs saved in
-an earlier version of notebook 04); the history has not been rewritten.
+earlier versions of notebooks 04 and 07); the history has not been rewritten.
 Obtain the dataset from its Figshare record and follow its terms.
 
 The animations in `docs/media/` are drawings; they contain no dataset text or
