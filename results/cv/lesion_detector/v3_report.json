@@ -1,0 +1,205 @@
+{
+  "run": "lesion_frcnn_v3_equalized",
+  "arch": "fasterrcnn_resnet50_fpn_v2",
+  "best_epoch": 8,
+  "selection_basis": "clean",
+  "split_evaluated": "val",
+  "trace_equalization": {
+    "dilate": 2,
+    "block": null
+  },
+  "metrics_top1_box": {
+    "all": {
+      "n_images": 404,
+      "n_patients": 114,
+      "mean_iou": 0.7105,
+      "hit_rate_iou50": 0.8416,
+      "hit_rate_95ci_patients": [
+        0.8059,
+        0.8879
+      ],
+      "diameter_mae_px": 20.73,
+      "diameter_median_rel_err": 0.0756
+    },
+    "HCC": {
+      "n_images": 145,
+      "n_patients": 64,
+      "mean_iou": 0.7779,
+      "hit_rate_iou50": 0.9172,
+      "hit_rate_95ci_patients": [
+        0.8741,
+        0.9579
+      ],
+      "diameter_mae_px": 16.46,
+      "diameter_median_rel_err": 0.0758
+    },
+    "HCC|clean": {
+      "n_images": 43,
+      "n_patients": 27,
+      "mean_iou": 0.6468,
+      "hit_rate_iou50": 0.814,
+      "hit_rate_95ci_patients": [
+        0.6923,
+        0.9091
+      ],
+      "diameter_mae_px": 25.96,
+      "diameter_median_rel_err": 0.1404
+    },
+    "HCC|erased": {
+      "n_images": 102,
+      "n_patients": 52,
+      "mean_iou": 0.8331,
+      "hit_rate_iou50": 0.9608,
+      "hit_rate_95ci_patients": [
+        0.921,
+        0.9905
+      ],
+      "diameter_mae_px": 12.74,
+      "diameter_median_rel_err": 0.055
+    },
+    "Hemangioma": {
+      "n_images": 259,
+      "n_patients": 50,
+      "mean_iou": 0.6728,
+      "hit_rate_iou50": 0.7992,
+      "hit_rate_95ci_patients": [
+        0.7603,
+        0.8525
+      ],
+      "diameter_mae_px": 23.11,
+      "diameter_median_rel_err": 0.0754
+    },
+    "Hemangioma|clean": {
+      "n_images": 108,
+      "n_patients": 40,
+      "mean_iou": 0.5669,
+      "hit_rate_iou50": 0.713,
+      "hit_rate_95ci_patients": [
+        0.6276,
+        0.809
+      ],
+      "diameter_mae_px": 30.0,
+      "diameter_median_rel_err": 0.1049
+    },
+    "Hemangioma|erased": {
+      "n_images": 151,
+      "n_patients": 39,
+      "mean_iou": 0.7486,
+      "hit_rate_iou50": 0.8609,
+      "hit_rate_95ci_patients": [
+        0.8077,
+        0.9225
+      ],
+      "diameter_mae_px": 18.41,
+      "diameter_median_rel_err": 0.0597
+    },
+    "source=clean_twin": {
+      "n_images": 106,
+      "n_patients": 39,
+      "mean_iou": 0.5615,
+      "hit_rate_iou50": 0.7075,
+      "hit_rate_95ci_patients": [
+        0.624,
+        0.8073
+      ],
+      "diameter_mae_px": 30.56,
+      "diameter_median_rel_err": 0.1058
+    },
+    "source=inpainted": {
+      "n_images": 253,
+      "n_patients": 91,
+      "mean_iou": 0.7826,
+      "hit_rate_iou50": 0.9012,
+      "hit_rate_95ci_patients": [
+        0.8615,
+        0.945
+      ],
+      "diameter_mae_px": 16.12,
+      "diameter_median_rel_err": 0.059
+    },
+    "source=near_twin": {
+      "n_images": 45,
+      "n_patients": 29,
+      "mean_iou": 0.6559,
+      "hit_rate_iou50": 0.8222,
+      "hit_rate_95ci_patients": [
+        0.6999,
+        0.9167
+      ],
+      "diameter_mae_px": 24.8,
+      "diameter_median_rel_err": 0.133
+    }
+  },
+  "shortcut_tests": {
+    "T1_same_frame_clean_vs_erased": {
+      "HCC": {
+        "n": 43,
+        "hit50_clean": 0.814,
+        "hit50_erased": 0.9767,
+        "gap_hit50": 0.1628,
+        "miou_clean": 0.6468,
+        "miou_erased": 0.8283
+      },
+      "Hemangioma": {
+        "n": 108,
+        "hit50_clean": 0.713,
+        "hit50_erased": 0.9537,
+        "gap_hit50": 0.2407,
+        "miou_clean": 0.5669,
+        "miou_erased": 0.8229
+      }
+    },
+    "T2_decoys_off_lesion": {
+      "all": {
+        "hit50_original": 0.8416,
+        "hit50_with_decoys": 0.7946
+      },
+      "HCC": {
+        "hit50_original": 0.9172,
+        "hit50_with_decoys": 0.8828
+      },
+      "Hemangioma": {
+        "hit50_original": 0.7992,
+        "hit50_with_decoys": 0.7452
+      }
+    },
+    "T3_trace_shift": {
+      "HCC": {
+        "n": 41,
+        "hit50_clean": 0.8049,
+        "hit50_layout_at_true_place": 0.9512,
+        "hit50_layout_moved_box_on_lesion": 0.6585,
+        "follow_rate_box_on_moved_layout": 0.0732
+      },
+      "Hemangioma": {
+        "n": 108,
+        "hit50_clean": 0.713,
+        "hit50_layout_at_true_place": 0.9259,
+        "hit50_layout_moved_box_on_lesion": 0.6667,
+        "follow_rate_box_on_moved_layout": 0.0463
+      },
+      "all": {
+        "n": 149,
+        "follow_rate_box_on_moved_layout": 0.0537
+      }
+    }
+  },
+  "decision_rule_v3": "for EACH class: IoU>=0.5 in >= 70% of CLEAN Validation frames (>= 30 frames, >= 10 patients) and of all Validation frames; T3 follow rate <= 0.1",
+  "clean_measured_by_class": {
+    "HCC": true,
+    "Hemangioma": true
+  },
+  "passed_clean_by_class": {
+    "HCC": true,
+    "Hemangioma": true
+  },
+  "passed_all_images_by_class": {
+    "HCC": true,
+    "Hemangioma": true
+  },
+  "t3_follow_ok": true,
+  "show_box_in_app": true,
+  "not_shown_because": [],
+  "v2_style_shortcut_warning (diagnostic)": true,
+  "test_evaluation_performed": false
+}

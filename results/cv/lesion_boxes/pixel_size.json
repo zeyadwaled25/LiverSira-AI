@@ -1,0 +1,29 @@
+{
+  "per_class": {
+    "HCC": {
+      "n_sampled": 50,
+      "measurement_text_found": 0.02,
+      "calibrated": 0.0,
+      "status_counts": {
+        "text_without_measurement": 26,
+        "no_text": 23,
+        "number_not_plausible": 1
+      }
+    },
+    "Hemangioma": {
+      "n_sampled": 50,
+      "measurement_text_found": 0.0,
+      "calibrated": 0.0,
+      "status_counts": {
+        "text_without_measurement": 33,
+        "no_text": 17
+      }
+    }
+  },
+  "patients_with_2plus_calibrated_images": 0,
+  "median_within_patient_cv_mm_per_px": null,
+  "median_mm_per_px_by_image_size": {},
+  "rule": "mm only if a measurement is read in >= 50% of sampled images of EACH class and mm/px agrees within 10% inside patients",
+  "decision": "px",
+  "decision_text": "Do not show mm. Show the size in pixels only (or hide it): most images carry no readable measurement text, so there is no reliable pixel size."
+}

@@ -1,0 +1,45 @@
+{
+  "model": "frozen ImageNet ResNet18 with a trained head (the first baseline), threshold 0.5",
+  "split": "test",
+  "note": "The first time Test was scored, before C2 existed. Nothing was chosen on it.",
+  "patient": {
+    "n": 74,
+    "accuracy": 0.9865,
+    "balanced_accuracy": 0.9844,
+    "hcc_sensitivity": 1.0,
+    "specificity": 0.9688,
+    "precision_ppv": 0.9767,
+    "npv": 1.0,
+    "f1": 0.9882,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "tp": 42,
+    "fn": 0,
+    "fp": 1,
+    "tn": 31,
+    "accuracy_95ci": [
+      0.959,
+      1.0
+    ]
+  },
+  "image": {
+    "n": 257,
+    "accuracy": 0.8872,
+    "balanced_accuracy": 0.8878,
+    "hcc_sensitivity": 0.9449,
+    "specificity": 0.8308,
+    "precision_ppv": 0.8451,
+    "npv": 0.9391,
+    "f1": 0.8922,
+    "roc_auc": 0.9597,
+    "pr_auc": 0.9489,
+    "tp": 120,
+    "fn": 7,
+    "fp": 22,
+    "tn": 108,
+    "accuracy_95ci": [
+      0.835,
+      0.945
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "what": "patients of lesion_bbox_dataset_v6 (Train and Validation) whose caliper marks are the gapped cross that Philips and Samsung scanners draw",
+  "HCC": {
+    "gapped_cross": 215,
+    "measured_patients": 461
+  },
+  "Hemangioma": {
+    "gapped_cross": 302,
+    "measured_patients": 339
+  }
+}

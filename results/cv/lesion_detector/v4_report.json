@@ -1,0 +1,602 @@
+{
+  "rule": "The mean of the runs and seed 0 alone must both have at least 70% hits on the clean images of each class and a T3 rate of at most 10%; otherwise the box stays hidden. If either has less than 70% in a class on the raw caliper images, the box is not shown on images with marks.",
+  "decision": {
+    "show_box": false,
+    "show_box_on_images_with_marks": false,
+    "box_hidden_because": [
+      "mean of the runs, Hemangioma: 67.6% on clean images, less than 70%",
+      "seed 0, Hemangioma: 66.7% on clean images, less than 70%"
+    ],
+    "hidden_on_marks_because": [
+      "mean of the runs, HCC: 69.8% on images with marks, less than 70%",
+      "mean of the runs, Hemangioma: 48.5% on images with marks, less than 70%",
+      "seed 0, Hemangioma: 48.1% on images with marks, less than 70%"
+    ]
+  },
+  "count_means": "images with a hit (IoU of at least 0.5); for T3, images where the box follows the moved areas",
+  "results": {
+    "seed 0": {
+      "HCC clean": {
+        "count": 36,
+        "of": 43,
+        "rate": 0.8372093023255814
+      },
+      "HCC with marks": {
+        "count": 32,
+        "of": 43,
+        "rate": 0.7441860465116279
+      },
+      "HCC erased": {
+        "count": 42,
+        "of": 43,
+        "rate": 0.9767441860465116
+      },
+      "HCC T3": {
+        "count": 3,
+        "of": 41,
+        "rate": 0.07317073170731707
+      },
+      "Hemangioma clean": {
+        "count": 72,
+        "of": 108,
+        "rate": 0.6666666666666666
+      },
+      "Hemangioma with marks": {
+        "count": 52,
+        "of": 108,
+        "rate": 0.48148148148148145
+      },
+      "Hemangioma erased": {
+        "count": 95,
+        "of": 108,
+        "rate": 0.8796296296296297
+      },
+      "Hemangioma T3": {
+        "count": 3,
+        "of": 108,
+        "rate": 0.027777777777777776
+      },
+      "both classes T3": {
+        "count": 6,
+        "of": 149,
+        "rate": 0.040268456375838924
+      }
+    },
+    "seed 1": {
+      "HCC clean": {
+        "count": 33,
+        "of": 43,
+        "rate": 0.7674418604651163
+      },
+      "HCC with marks": {
+        "count": 31,
+        "of": 43,
+        "rate": 0.7209302325581395
+      },
+      "HCC erased": {
+        "count": 42,
+        "of": 43,
+        "rate": 0.9767441860465116
+      },
+      "HCC T3": {
+        "count": 4,
+        "of": 41,
+        "rate": 0.0975609756097561
+      },
+      "Hemangioma clean": {
+        "count": 71,
+        "of": 108,
+        "rate": 0.6574074074074074
+      },
+      "Hemangioma with marks": {
+        "count": 53,
+        "of": 108,
+        "rate": 0.49074074074074076
+      },
+      "Hemangioma erased": {
+        "count": 92,
+        "of": 108,
+        "rate": 0.8518518518518519
+      },
+      "Hemangioma T3": {
+        "count": 3,
+        "of": 108,
+        "rate": 0.027777777777777776
+      },
+      "both classes T3": {
+        "count": 7,
+        "of": 149,
+        "rate": 0.04697986577181208
+      }
+    },
+    "seed 2": {
+      "HCC clean": {
+        "count": 36,
+        "of": 43,
+        "rate": 0.8372093023255814
+      },
+      "HCC with marks": {
+        "count": 27,
+        "of": 43,
+        "rate": 0.627906976744186
+      },
+      "HCC erased": {
+        "count": 42,
+        "of": 43,
+        "rate": 0.9767441860465116
+      },
+      "HCC T3": {
+        "count": 2,
+        "of": 41,
+        "rate": 0.04878048780487805
+      },
+      "Hemangioma clean": {
+        "count": 76,
+        "of": 108,
+        "rate": 0.7037037037037037
+      },
+      "Hemangioma with marks": {
+        "count": 52,
+        "of": 108,
+        "rate": 0.48148148148148145
+      },
+      "Hemangioma erased": {
+        "count": 91,
+        "of": 108,
+        "rate": 0.8425925925925926
+      },
+      "Hemangioma T3": {
+        "count": 3,
+        "of": 108,
+        "rate": 0.027777777777777776
+      },
+      "both classes T3": {
+        "count": 5,
+        "of": 149,
+        "rate": 0.03355704697986577
+      }
+    }
+  },
+  "mean": {
+    "HCC clean": 0.8139534883720931,
+    "HCC with marks": 0.6976744186046512,
+    "HCC erased": 0.9767441860465116,
+    "HCC T3": 0.07317073170731707,
+    "Hemangioma clean": 0.6759259259259259,
+    "Hemangioma with marks": 0.4845679012345679,
+    "Hemangioma erased": 0.8580246913580246,
+    "Hemangioma T3": 0.027777777777777776,
+    "both classes T3": 0.040268456375838924
+  },
+  "interval_95_patients": {
+    "HCC clean": [
+      0.7094,
+      0.8931
+    ],
+    "HCC with marks": [
+      0.5795,
+      0.813
+    ],
+    "HCC erased": [
+      0.9211,
+      1.0
+    ],
+    "HCC T3": [
+      0.0101,
+      0.1548
+    ],
+    "Hemangioma clean": [
+      0.5844,
+      0.7891
+    ],
+    "Hemangioma with marks": [
+      0.3795,
+      0.5946
+    ],
+    "Hemangioma erased": [
+      0.7933,
+      0.9423
+    ],
+    "Hemangioma T3": [
+      0.0,
+      0.063
+    ],
+    "both classes T3": [
+      0.0132,
+      0.0736
+    ]
+  },
+  "metrics_as_in_v3": {
+    "0": {
+      "all": {
+        "n_images": 404,
+        "n_patients": 114,
+        "mean_iou": 0.6892,
+        "hit_rate_iou50": 0.8193,
+        "hit_rate_95ci_patients": [
+          0.7691,
+          0.875
+        ],
+        "diameter_mae_px": 18.88,
+        "diameter_median_rel_err": 0.077
+      },
+      "HCC": {
+        "n_images": 145,
+        "n_patients": 64,
+        "mean_iou": 0.769,
+        "hit_rate_iou50": 0.9103,
+        "hit_rate_95ci_patients": [
+          0.8681,
+          0.9556
+        ],
+        "diameter_mae_px": 14.84,
+        "diameter_median_rel_err": 0.0645
+      },
+      "HCC|clean": {
+        "n_images": 43,
+        "n_patients": 27,
+        "mean_iou": 0.6762,
+        "hit_rate_iou50": 0.8372,
+        "hit_rate_95ci_patients": [
+          0.7291,
+          0.9429
+        ],
+        "diameter_mae_px": 23.7,
+        "diameter_median_rel_err": 0.1204
+      },
+      "HCC|erased": {
+        "n_images": 102,
+        "n_patients": 52,
+        "mean_iou": 0.8081,
+        "hit_rate_iou50": 0.9412,
+        "hit_rate_95ci_patients": [
+          0.8958,
+          0.9804
+        ],
+        "diameter_mae_px": 11.27,
+        "diameter_median_rel_err": 0.0489
+      },
+      "Hemangioma": {
+        "n_images": 259,
+        "n_patients": 50,
+        "mean_iou": 0.6446,
+        "hit_rate_iou50": 0.7683,
+        "hit_rate_95ci_patients": [
+          0.7042,
+          0.8431
+        ],
+        "diameter_mae_px": 21.23,
+        "diameter_median_rel_err": 0.0833
+      },
+      "Hemangioma|clean": {
+        "n_images": 108,
+        "n_patients": 40,
+        "mean_iou": 0.5427,
+        "hit_rate_iou50": 0.6667,
+        "hit_rate_95ci_patients": [
+          0.5737,
+          0.7835
+        ],
+        "diameter_mae_px": 28.71,
+        "diameter_median_rel_err": 0.0981
+      },
+      "Hemangioma|erased": {
+        "n_images": 151,
+        "n_patients": 39,
+        "mean_iou": 0.7175,
+        "hit_rate_iou50": 0.8411,
+        "hit_rate_95ci_patients": [
+          0.7904,
+          0.9101
+        ],
+        "diameter_mae_px": 16.42,
+        "diameter_median_rel_err": 0.0744
+      },
+      "source=clean_twin": {
+        "n_images": 106,
+        "n_patients": 39,
+        "mean_iou": 0.5368,
+        "hit_rate_iou50": 0.6604,
+        "hit_rate_95ci_patients": [
+          0.566,
+          0.7779
+        ],
+        "diameter_mae_px": 29.29,
+        "diameter_median_rel_err": 0.0993
+      },
+      "source=inpainted": {
+        "n_images": 253,
+        "n_patients": 91,
+        "mean_iou": 0.754,
+        "hit_rate_iou50": 0.8814,
+        "hit_rate_95ci_patients": [
+          0.8408,
+          0.9342
+        ],
+        "diameter_mae_px": 14.33,
+        "diameter_median_rel_err": 0.0623
+      },
+      "source=near_twin": {
+        "n_images": 45,
+        "n_patients": 29,
+        "mean_iou": 0.6842,
+        "hit_rate_iou50": 0.8444,
+        "hit_rate_95ci_patients": [
+          0.7381,
+          0.9474
+        ],
+        "diameter_mae_px": 22.66,
+        "diameter_median_rel_err": 0.1163
+      }
+    },
+    "1": {
+      "all": {
+        "n_images": 404,
+        "n_patients": 114,
+        "mean_iou": 0.6843,
+        "hit_rate_iou50": 0.8069,
+        "hit_rate_95ci_patients": [
+          0.7546,
+          0.8684
+        ],
+        "diameter_mae_px": 20.97,
+        "diameter_median_rel_err": 0.0797
+      },
+      "HCC": {
+        "n_images": 145,
+        "n_patients": 64,
+        "mean_iou": 0.7635,
+        "hit_rate_iou50": 0.9034,
+        "hit_rate_95ci_patients": [
+          0.8531,
+          0.9507
+        ],
+        "diameter_mae_px": 17.11,
+        "diameter_median_rel_err": 0.0657
+      },
+      "HCC|clean": {
+        "n_images": 43,
+        "n_patients": 27,
+        "mean_iou": 0.6285,
+        "hit_rate_iou50": 0.7674,
+        "hit_rate_95ci_patients": [
+          0.625,
+          0.8718
+        ],
+        "diameter_mae_px": 29.32,
+        "diameter_median_rel_err": 0.1179
+      },
+      "HCC|erased": {
+        "n_images": 102,
+        "n_patients": 52,
+        "mean_iou": 0.8204,
+        "hit_rate_iou50": 0.9608,
+        "hit_rate_95ci_patients": [
+          0.9126,
+          1.0
+        ],
+        "diameter_mae_px": 12.32,
+        "diameter_median_rel_err": 0.0466
+      },
+      "Hemangioma": {
+        "n_images": 259,
+        "n_patients": 50,
+        "mean_iou": 0.6399,
+        "hit_rate_iou50": 0.7529,
+        "hit_rate_95ci_patients": [
+          0.689,
+          0.8386
+        ],
+        "diameter_mae_px": 23.17,
+        "diameter_median_rel_err": 0.0931
+      },
+      "Hemangioma|clean": {
+        "n_images": 108,
+        "n_patients": 40,
+        "mean_iou": 0.567,
+        "hit_rate_iou50": 0.6574,
+        "hit_rate_95ci_patients": [
+          0.5425,
+          0.8021
+        ],
+        "diameter_mae_px": 29.76,
+        "diameter_median_rel_err": 0.1021
+      },
+      "Hemangioma|erased": {
+        "n_images": 151,
+        "n_patients": 39,
+        "mean_iou": 0.6921,
+        "hit_rate_iou50": 0.8212,
+        "hit_rate_95ci_patients": [
+          0.7543,
+          0.915
+        ],
+        "diameter_mae_px": 18.8,
+        "diameter_median_rel_err": 0.0856
+      },
+      "source=clean_twin": {
+        "n_images": 106,
+        "n_patients": 39,
+        "mean_iou": 0.5618,
+        "hit_rate_iou50": 0.6509,
+        "hit_rate_95ci_patients": [
+          0.5384,
+          0.8068
+        ],
+        "diameter_mae_px": 30.3,
+        "diameter_median_rel_err": 0.1035
+      },
+      "source=inpainted": {
+        "n_images": 253,
+        "n_patients": 91,
+        "mean_iou": 0.7438,
+        "hit_rate_iou50": 0.8775,
+        "hit_rate_95ci_patients": [
+          0.8198,
+          0.9448
+        ],
+        "diameter_mae_px": 16.17,
+        "diameter_median_rel_err": 0.0691
+      },
+      "source=near_twin": {
+        "n_images": 45,
+        "n_patients": 29,
+        "mean_iou": 0.6381,
+        "hit_rate_iou50": 0.7778,
+        "hit_rate_95ci_patients": [
+          0.6486,
+          0.8889
+        ],
+        "diameter_mae_px": 28.09,
+        "diameter_median_rel_err": 0.1172
+      }
+    },
+    "2": {
+      "all": {
+        "n_images": 404,
+        "n_patients": 114,
+        "mean_iou": 0.6804,
+        "hit_rate_iou50": 0.8045,
+        "hit_rate_95ci_patients": [
+          0.7457,
+          0.8672
+        ],
+        "diameter_mae_px": 20.28,
+        "diameter_median_rel_err": 0.0802
+      },
+      "HCC": {
+        "n_images": 145,
+        "n_patients": 64,
+        "mean_iou": 0.7814,
+        "hit_rate_iou50": 0.9241,
+        "hit_rate_95ci_patients": [
+          0.8816,
+          0.9667
+        ],
+        "diameter_mae_px": 15.69,
+        "diameter_median_rel_err": 0.0668
+      },
+      "HCC|clean": {
+        "n_images": 43,
+        "n_patients": 27,
+        "mean_iou": 0.6891,
+        "hit_rate_iou50": 0.8372,
+        "hit_rate_95ci_patients": [
+          0.7222,
+          0.9286
+        ],
+        "diameter_mae_px": 24.54,
+        "diameter_median_rel_err": 0.1172
+      },
+      "HCC|erased": {
+        "n_images": 102,
+        "n_patients": 52,
+        "mean_iou": 0.8203,
+        "hit_rate_iou50": 0.9608,
+        "hit_rate_95ci_patients": [
+          0.9231,
+          0.9905
+        ],
+        "diameter_mae_px": 12.05,
+        "diameter_median_rel_err": 0.0529
+      },
+      "Hemangioma": {
+        "n_images": 259,
+        "n_patients": 50,
+        "mean_iou": 0.6239,
+        "hit_rate_iou50": 0.7375,
+        "hit_rate_95ci_patients": [
+          0.6708,
+          0.8235
+        ],
+        "diameter_mae_px": 22.96,
+        "diameter_median_rel_err": 0.0883
+      },
+      "Hemangioma|clean": {
+        "n_images": 108,
+        "n_patients": 40,
+        "mean_iou": 0.5662,
+        "hit_rate_iou50": 0.7037,
+        "hit_rate_95ci_patients": [
+          0.614,
+          0.8049
+        ],
+        "diameter_mae_px": 27.46,
+        "diameter_median_rel_err": 0.0955
+      },
+      "Hemangioma|erased": {
+        "n_images": 151,
+        "n_patients": 39,
+        "mean_iou": 0.6651,
+        "hit_rate_iou50": 0.7616,
+        "hit_rate_95ci_patients": [
+          0.6782,
+          0.8704
+        ],
+        "diameter_mae_px": 19.95,
+        "diameter_median_rel_err": 0.0843
+      },
+      "source=clean_twin": {
+        "n_images": 106,
+        "n_patients": 39,
+        "mean_iou": 0.5614,
+        "hit_rate_iou50": 0.6981,
+        "hit_rate_95ci_patients": [
+          0.6099,
+          0.8001
+        ],
+        "diameter_mae_px": 27.99,
+        "diameter_median_rel_err": 0.096
+      },
+      "source=inpainted": {
+        "n_images": 253,
+        "n_patients": 91,
+        "mean_iou": 0.7277,
+        "hit_rate_iou50": 0.8419,
+        "hit_rate_95ci_patients": [
+          0.7717,
+          0.918
+        ],
+        "diameter_mae_px": 16.73,
+        "diameter_median_rel_err": 0.07
+      },
+      "source=near_twin": {
+        "n_images": 45,
+        "n_patients": 29,
+        "mean_iou": 0.6951,
+        "hit_rate_iou50": 0.8444,
+        "hit_rate_95ci_patients": [
+          0.7317,
+          0.9348
+        ],
+        "diameter_mae_px": 23.5,
+        "diameter_median_rel_err": 0.1096
+      }
+    }
+  },
+  "settings": {
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "app_seed": 0,
+    "epochs": 12,
+    "PAIRED_P": 0.0,
+    "DECOY_P": 0.3,
+    "CLEAN_WEIGHT": 4.0,
+    "test_seed": 42
+  },
+  "last_model_sha256": {
+    "0": "ce62e2f448a13fb96e531dd149ab1bb801ea426363b5fc946ea555dc6e62f05d",
+    "1": "10a3bae238d058b4ebd9d31bed11808d0550eef13e1f65d57c5bca2403ff5d96",
+    "2": "3f1cb9ec5fff0dd8ac649c4fa08fb7b922449391b555a2224525e2155d31149b"
+  },
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "opencv": "4.14.0",
+    "gpu": "Tesla T4"
+  },
+  "test_opened": false
+}
