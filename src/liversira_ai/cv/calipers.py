@@ -6,9 +6,16 @@ with a black outline, sometimes green or yellow, sometimes a thin cross with
 no outline. Their positions give the lesion's extent without any new manual
 annotation. The same rules are applied to both classes.
 
-Detector accuracy is measured in notebook 07 against Hemangioma caliper frames
-that match a clean frame pixel for pixel (the difference is the marks). HCC
-caliper frames have no clean twin, so there it is checked by eye.
+This is the first mark detector. ``caliper_points`` came later, finds the marks
+in more images and makes the lesion boxes. This module still gives the check for
+colored images (``colored_fraction``), the places for tissue crops and the
+helpers of the lesion-against-tissue experiments.
+
+Its accuracy is measured against Hemangioma caliper frames that match a clean
+frame pixel for pixel (the difference is the marks):
+``results/cv/lesion_boxes/first_mark_detector.json``. No HCC caliper frame has
+such an exact twin. For 174 of them ``lesion_dataset`` found the same view in a
+clean file that was exported separately.
 """
 
 import numpy as np
