@@ -161,6 +161,16 @@ The loader checks every checkpoint against its hash in `calibration.json`.
 Grad-CAM exists for auditing only and is not shown to users: its mass is not
 on the lesion. The value in the animation is illustrative.
 
+**Where is the lesion?** The user does not have to know. `liversira_ai.cv.lesion_location`
+answers in this order: the box a doctor drew, the measuring marks on the image,
+or three detector runs that agree; otherwise it says "not sure". The detector's
+box stays hidden from users until it passes one check on images that were never
+used ([details](docs/cv/lesion_location.md)).
+
+```powershell
+python scripts/cv/locate_lesion.py image.png --save boxed.png    # needs the cv extra
+```
+
 ### The whole project
 
 <p align="center">
@@ -201,12 +211,15 @@ flowchart LR
         J[Patient split,<br/>preprocessing v1] --> K[Shortcut<br/>audit]
         K --> L[3-seed model,<br/>calibrated]
         L --> M{{Test<br/>once}}
+        M --> P[Lesion boxes<br/>and detector]
+        P --> Q[Lesion box<br/>on new images]
+        P --> S[Lesion signal,<br/>same scanner]
         M --> N[External<br/>data]
     end
     classDef done fill:#0f766e,stroke:#5eead4,color:#fff
     classDef wait fill:#78350f,stroke:#fbbf24,color:#fff
-    class A,B,C,D,E,F,R,J,K,L,M done
-    class G,H,N wait
+    class A,B,C,D,E,F,R,J,K,L,M,P done
+    class G,H,N,Q,S wait
 ```
 
 Done, with committed results:
@@ -233,10 +246,13 @@ Done, with committed results:
   [release procedure](docs/nlp/release_procedure.md).
 - ✅ **Parser v1.3 and its candidates frozen** for a future held-out test
   (Amendment 10, step B).
-- ✅ **CV:** patient-level split, preprocessing v1, baseline, shortcut audit,
-  caliper and lesion-vs-tissue studies, then a frozen, calibrated 3-seed
-  model with **one Test run** (1 December 2026), single-image inference,
-  TorchScript export and a [model card](docs/cv/model_card.md).
+- ✅ **CV classifier:** patient-level split, preprocessing v1, baseline, shortcut
+  audit, then a frozen, calibrated 3-seed model with **one Test run**
+  (1 December 2026), single-image inference, TorchScript export and a
+  [model card](docs/cv/model_card.md).
+- ✅ **CV lesion location:** 2,344 lesion boxes read from the radiologists'
+  marks, a detector trained in four versions, and one function that gives the
+  app a box or says "not sure" ([details](docs/cv/lesion_location.md)).
 - ✅ **CI:** `pytest` runs on every push and pull request
   (`.github/workflows/tests.yml`).
 
@@ -252,6 +268,10 @@ Waiting or not built:
   end-to-end PDF evaluation and a review interface on top of the review queue.
 - ⏳ The CV model has not been tested on external data, and it failed the
   aspect-swap gate on Test (see [Key results](#key-results)).
+- ⏳ Two CV checks are written, with their rules fixed, and wait to be run:
+  whether the lesion has its own signal between patients of the same kind of
+  scanner (`scripts/cv/same_scanner_test.py`), and whether the detector's box
+  may be shown (`scripts/cv/evaluate_lesion_location.py`).
 - ❌ There is no user interface in this repository, and the CV model and the
   NLP API do not share an interface.
 
@@ -294,7 +314,7 @@ frozen LR presence F1 0.998 at full coverage
 | Image AUC | 0.998 [0.995, 1.000] | — |
 | Patient level, threshold 0.243 | 42/42 HCC, 32/32 Hemangioma | 83/84, 65/65 |
 | Aspect swap: images whose class flips (gate < 10%) | **11.3%: fails** | 8.3% |
-| Four 32 × 32 corners alone, patient AUC | **0.973** [0.938, 0.995] | 0.989 |
+| Four 32 × 32 corners alone, patient AUC | **0.972** [0.938, 0.995] | 0.989 |
 
 The scores are high, but the corners (no lesion in them) still carry the
 class, and changing only the frame's shape flips 11.3% of Test images. Test
@@ -307,16 +327,26 @@ What each input reaches (patient-level AUC, development data only):
 
 | Input | AUC | What it shows |
 |---|---|---|
-| Whole frame | 0.996 (linear probe, Validation) | Mostly a source fingerprint: a blank image of the same size, or the frame's corners alone, reach 1.000 and 0.9996 |
-| Lesion region (inside the calipers) | about 0.89 (trained, Train 5-fold CV) | |
-| Ordinary tissue from the same frames, no lesion | about 0.90 (trained, Train 5-fold CV) | As good as the lesion |
+| Whole frame | 0.996 | Mostly a source fingerprint: a blank image of the same size reaches 1.000, the frame's corners alone 0.9996 |
+| Lesion, images without marks | 0.842 | Ahead of ordinary tissue by 0.053 [0.015, 0.093]; the rule was fixed before the run |
+| Ordinary tissue from the same images | 0.789 | High for a crop without a lesion: part of it is the scanner |
+| The same two, patients of one kind of scanner | 0.814 and 0.722 | The lesion's lead grows to 0.092 [0.040, 0.147]; a second look, made after the results |
 
-Tissue that never shows the lesion separates HCC from Hemangioma as well as
-the lesion does. That signal may be real liver disease or an acquisition
-fingerprint, and SMC-LUD cannot tell them apart. **SMC-LUD alone therefore
-cannot show that a model learns the lesion.** The frozen model's Test run
-confirms it: its corners alone still reach AUC 0.973. Showing lesion learning
-needs other data, ideally both classes from the same devices.
+The mix of scanners differs between the classes: 47% of the measured HCC
+patients and 89% of the measured Hemangioma patients were scanned on machines
+with Philips- or Samsung-style marks. A model can learn the scanner instead of
+the disease, and the frozen model leans on the frame (its corners alone reach
+AUC 0.972 on Test). The lesion does seem to carry its own signal, but that has
+to be confirmed on other patients before a new model is built on it
+([notebook 4](notebooks/cv/04_lesion_signal.ipynb)). Showing how any model does
+outside SMC-LUD needs other data, ideally both classes from the same devices.
+
+**Finding the lesion** (151 Validation images without marks): one detector run
+is right in 81% of the HCC and 68% of the Hemangioma images, below its limit of
+70%, so its box is hidden. When a box is shown only if all three runs agree, it
+is right in 89% and 82% of the cases, and 81% and 74% of the images get one.
+That still needs one check on new images
+([notebook 5](notebooks/cv/05_lesion_detector.ipynb)).
 
 ## Structure
 
@@ -324,13 +354,13 @@ needs other data, ideally both classes from the same devices.
 LiverSira AI/
 ├── src/liversira_ai/          # reusable package (installed in editable mode)
 │   ├── common/                # paths, hashing and Git provenance helpers
-│   ├── cv/                    # training, calibration, inference, shortcut probes, calipers, Grad-CAM
+│   ├── cv/                    # classifier, inference, shortcut probes, lesion boxes, detector, lesion location
 │   │   └── data/              # split materialization, preprocessing v1, letterbox
 │   └── nlp/                   # parsers, liver-only text, models, hybrid, Phase 9 pipeline, metrics
 │       ├── data/              # raw CSV, audit, gold set, adjudication
 │       └── schemas/           # Pydantic schemas (inference, pipeline record, gold standard, ...)
 ├── scripts/                   # complete workflows, run from the repository root
-│   ├── cv/                    # split, train, audit, calibrate, predict, TorchScript export
+│   ├── cv/                    # split, train, audit, calibrate, predict, lesion boxes, detector, locate the lesion
 │   └── nlp/                   # data preparation, run_pipeline, silver set, evaluation
 │       ├── learned_presence/  # classical presence model experiments
 │       ├── llm/               # Phase 7 API LLMs and the LLM annotator roles
@@ -338,13 +368,13 @@ LiverSira AI/
 │           ├── presence/      # BERT / BioBERT / ClinicalBERT presence
 │           └── extraction/    # 6.2 extraction, parsers v1.2/v1.3, Challenge-B, Phase 8 run
 ├── configs/cv/                # training configurations (YAML)
-├── notebooks/                 # exploration and visual inspection (CV 04–10)
-│   ├── cv/
-│   └── nlp/
+├── notebooks/
+│   ├── cv/                    # five notebooks that show the results, and one that runs jobs on Colab
+│   └── nlp/                   # exploration and visual inspection
 ├── tests/                     # pytest suite
 ├── results/                   # committed metrics, reports and predictions
 ├── docs/
-│   ├── cv/                    # model card, legacy letterbox configuration record
+│   ├── cv/                    # model card, lesion location, legacy letterbox configuration record
 │   ├── media/                 # README animations (SVG)
 │   └── nlp/                   # annotation guidelines, phase plans and reports
 ├── data/                      # datasets (gitignored; see data/README.md)
@@ -357,8 +387,10 @@ Responsibilities:
   schemas and shared helpers.
 - `scripts/` holds entry points that run a complete workflow and import from
   `src/`.
-- `.ipynb` notebooks are for exploration, visual checks and experiments; they
-  import from `src/` and show their output inline.
+- `.ipynb` notebooks are for exploration, visual checks and results; they
+  import from `src/` and show their output inline. The CV notebooks only read
+  saved results, so they run without data or a GPU
+  ([notebooks/cv/README.md](notebooks/cv/README.md)).
 
 ## Setup
 
@@ -367,7 +399,7 @@ From the repository root:
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -e ".[dev]"     # add ,llm for the Phase 7 scripts
+.venv\Scripts\python.exe -m pip install -e ".[dev,cv]"  # cv: lesion boxes, detector and CV notebooks; add ,llm for Phase 7
 Copy-Item .env.example .env
 ```
 
@@ -375,7 +407,7 @@ Or with [uv](https://docs.astral.sh/uv/), which installs the exact versions
 pinned in `uv.lock`, so every team member gets the same environment:
 
 ```powershell
-uv sync --extra dev          # add --extra llm for the Phase 7 scripts
+uv sync --extra dev --extra cv    # cv: lesion boxes, detector and CV notebooks; add --extra llm for Phase 7
 uv run pytest
 uv run ruff check .          # lint; also runs in CI
 ```
@@ -393,12 +425,17 @@ After changing a dependency in `pyproject.toml`, run `uv lock` and commit
   .venv\Scripts\python.exe -m pip install --force-reinstall --no-deps torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu132
   ```
 
-- **Colab:** notebooks run from `MyDrive/LiverSira AI/Training/` (with
-  `data/`, `src/`, `notebooks/`). Re-upload `src/` whenever it changes.
+- **Colab:** [`run_on_colab.ipynb`](notebooks/cv/run_on_colab.ipynb) runs the
+  long CV jobs. It takes the code from GitHub and the data from
+  `MyDrive/LiverSira AI/Training/data`, so nothing has to be uploaded again.
+  The NLP notebooks run from `MyDrive/LiverSira AI/Training/` (with `data/`,
+  `src/`, `notebooks/`); there, re-upload `src/` whenever it changes.
 - **LLM keys** are read from the environment variables named in
   `scripts/nlp/llm/config.json` and are never stored.
 - **CV model:** the frozen checkpoints are stored with Git LFS; run
   `git lfs pull` before `scripts/cv/predict.py`.
+- **Lesion detector:** its three weight files are too large for Git. Copy them
+  from Drive ([data/README.md](data/README.md#weights-of-the-lesion-detector)).
 
 ## Data
 
@@ -450,126 +487,26 @@ The CV side rests on three ideas: **split by patient, never by image**;
 **check what the model can see besides the lesion** before trusting a score;
 and **freeze, then evaluate once**.
 
-1. **Patient-level split.** `patient_level_manifest.csv` is the source of
-   truth. `scripts/cv/materialize_cv_split.py` copies the images into the
-   split and checks every file against its checksum; the originals are never
-   moved or modified.
-2. **Preprocessing v1** (`liversira_ai.cv.data.preprocessing`): load, apply
-   EXIF orientation and trim solid black borders. Then either keep the native
-   aspect (short side 224, the baseline) or stretch to 224 × 224 (the frozen
-   model).
-3. **Baseline** ([notebook 05](notebooks/cv/05_baseline_training.ipynb)):
-   frozen ImageNet ResNet-18 with a trained head; patient-level Validation
-   accuracy 0.933 (139/149).
-4. **Shortcut audit** ([06](notebooks/cv/06_shortcut_probes.ipynb),
-   [07](notebooks/cv/07_caliper_feasibility.ipynb),
-   [08](notebooks/cv/08_lesion_vs_tissue.ipynb)): the frame's shape and its
-   corners separate the classes on their own, caliper marks are a new cue,
-   and tissue without the lesion works as well as the lesion. Details below.
-5. **Train, select, calibrate** ([notebook 09](notebooks/cv/09_full_image_training.ipynb)):
-   configurations in `configs/cv/` train on Train, with the epoch count chosen
-   by 5-fold patient-grouped CV. Of the five configurations audited, only
-   `square_layer4_rrc` (3 seeds, square 224 input, RandomResizedCrop) passed
-   the mandatory aspect-swap gate (< 10% of Validation images flip). The
-   temperature and thresholds are then fitted on Validation, and the model is
-   frozen.
-6. **Test, once** ([notebook 10](notebooks/cv/10_test_evaluation.ipynb)): the
-   notebook checks the frozen hashes before opening Test. Nothing was changed
-   after the run.
+| Step | What happens | Code | Results |
+|---|---|---|---|
+| 1. Split | Images are copied into Train, Validation and Test by patient, and every file is checked against its checksum | `materialize_cv_split.py` | [notebook 1](notebooks/cv/01_data_and_shortcuts.ipynb) |
+| 2. Preprocess | EXIF rotation, trim black borders, resize to 224 × 224 | `cv/data/preprocessing.py` | notebook 1 |
+| 3. Look for shortcuts | What tells the classes apart without the lesion? | `shortcut_probes.py` | notebook 1 |
+| 4. Train and select | Five setups; the shape of the frame may change fewer than 10% of the decisions; only `square_layer4_rrc` (C2) passes | `train.py`, `audit.py` | [notebook 2](notebooks/cv/02_classifier.ipynb) |
+| 5. Calibrate, freeze, test once | Temperature and thresholds from Validation, then one Test run | `calibrate.py`, `evaluate_test.py` | notebook 2 |
+| 6. Find the lesion's place | Boxes from the radiologists' marks, and the same views without marks | `build_lesion_boxes.py` | [notebook 3](notebooks/cv/03_lesion_boxes.ipynb) |
+| 7. Is the lesion used? | The lesion against ordinary tissue, and between patients of one kind of scanner | `same_scanner_test.py` | [notebook 4](notebooks/cv/04_lesion_signal.ipynb) |
+| 8. Detect it | A detector, and the one answer the app gets | `train_lesion_detector.py`, `evaluate_lesion_location.py` | [notebook 5](notebooks/cv/05_lesion_detector.ipynb) |
+
+Scripts are in `scripts/cv/`; each docstring says how to run it and what it
+needs. [`results/cv/README.md`](results/cv/README.md) lists every result file.
 
 ```powershell
 python scripts/cv/train.py configs/cv/square_layer4_rrc.yaml      # Train and Validation only
 python scripts/cv/audit.py models/cv/square_layer4_rrc            # shortcut probes, aspect swap, Grad-CAM
 python scripts/cv/calibrate.py models/cv/square_layer4_rrc        # T and thresholds on Validation
+python scripts/cv/evaluate_lesion_location.py                     # the app's lesion box, on Validation
 ```
-
-<details>
-<summary><b>Shortcut audit in detail</b> (notebooks 06 and 07)</summary>
-
-In the probes (`liversira_ai.cv.shortcut_probes`), the backbone is frozen at
-ImageNet weights, so its features are cached once per input variant and each probe
-is a logistic head. Patient-level Validation AUC:
-
-| Variant | AUC [95% CI] | Train 5-fold CV AUC |
-|---|---|---|
-| native | 0.996 [0.988, 1.000] | 0.999 |
-| shape_only (blank image, native H×W) | 1.000 | 0.999 |
-| fixed_shape (224×224 windows) | 0.964 [0.934, 0.986] | 0.964 |
-| jpeg_q50 (one JPEG re-encode) | 0.991 [0.974, 1.000] | 0.998 |
-| letterbox | 1.000 | 0.999 |
-| rect_224x278 (one shape; HCC cropped instead) | 0.9995 [0.998, 1.000] | 0.992 |
-| reflect_square (whole frame, reflection-padded) | 1.000 | 0.9995 |
-| corners (four 32×32 corner patches) | 0.9996 [0.998, 1.000] | 0.998 |
-| near-black top corners only (no tissue) | 0.880 [0.811, 0.937] | — |
-
-- **Shape alone** classifies every Validation patient.
-- **The `fixed_shape` drop comes from cropping, not from removing shape.**
-  `fixed_shape` is the only variant that drops (paired ΔAUC 0.032
-  [0.010, 0.060]). `rect_224x278` also gives every input one shape but
-  crops HCC instead of Hemangioma, and it does not drop.
-- **Regions with no anatomy still separate the classes:** corner patches
-  give AUC 0.9996, and near-black background alone gives 0.880. That is an
-  acquisition or export fingerprint.
-- **Black corners differ in their raw values.** 99.8% of Hemangioma black
-  corners are perfectly flat (a single value, 0 or 1). About 10% of HCC
-  black corners carry noise or marks up to about 8 of 255.
-- **The dataset has no device or date field.** Every HCC image is 512×512
-  (JPG or PNG); every Hemangioma image is JPG in one of 16 other sizes.
-  The two classes were also confirmed differently: HCC by pathology,
-  Hemangioma by imaging (as described in a
-  [preprint that uses SMC-LUD](https://www.researchsquare.com/article/rs-10755856)).
-  So cases were likely selected through different routes.
-- **No preprocessing tested here removes the class signal**, so
-  Validation scores on SMC-LUD alone cannot show that a model recognizes
-  the lesion. This needs external data with both classes from the same
-  devices, or must be stated as a limit of the study.
-- One JPEG re-encode changes nothing measurable (ΔAUC 0.004
-  [−0.002, 0.016]), but it cannot erase the original compression either.
-
-**Known shortcuts that remain in preprocessing v1:**
-
-| Shortcut | Evidence (patient-level Validation AUC) | Removed by preprocessing? |
-|---|---|---|
-| Frame shape (HCC square, Hemangioma not) | blank image of the same size: 1.000 | No; one-shape variants keep the signal |
-| Frame content outside the anatomy (corners, framing) | four 32×32 corners: 0.9996 | No |
-| Small marks in black background (HCC only) | near-black top corners: 0.880 | No; a black clamp gave 0.858 and was rejected |
-| File format (HCC 57% PNG in Train, Hemangioma all JPG) and JPEG tables | one re-encode: ΔAUC 0.004 [−0.002, 0.016] | Not measurable with this test |
-| Diagnosis route (HCC pathology, Hemangioma imaging) | dataset description | No; needs other data |
-
-**Caliper feasibility** ([notebook 07](notebooks/cv/07_caliper_feasibility.ipynb),
-`liversira_ai.cv.calipers`). Could the radiologists' caliper marks give
-lesion crops without the frame shortcuts? No model is trained. The marks
-are detected with one rule for both classes; the detector matches the
-true box (IoU ≥ 0.5) in 94% of Hemangioma frames that have a clean twin.
-The gate **fails**:
-- Patches around the repainted marks still separate the classes
-  (AUC 0.987), so the marks and their removal are a new class cue.
-- On the same frames, lesion crops separate the classes no better than
-  tissue crops from elsewhere in the frame (ΔAUC 0.007 [−0.13, 0.148]).
-- No frame of the 269 patients outside the split is a near-duplicate of
-  a Train, Validation or Test frame; they stay unused.
-
-</details>
-
-<details>
-<summary><b>Lesion vs tissue in detail</b> (notebook 08)</summary>
-
-Crops come from inside the lesion, where no mark reaches (1 of 192
-Hemangioma twin frames has mark pixels in its crop). Two models are
-trained with the same recipe (layer4 + head, augmentation, 3 seeds) on
-the same frames: one on lesion crops, one on same-size tissue crops from
-elsewhere in the frame. Patient-level AUC:
-
-| | Lesion | Tissue | Lesion − tissue [95% CI] |
-|---|---|---|---|
-| Validation (85 patients, epoch chosen on Validation) | 0.956 | 0.893 | 0.063 [0.002, 0.143] |
-| Train 5-fold CV (301 patients, fixed epochs) | 0.891 | 0.906 | −0.014 [−0.052, 0.022] |
-
-Tissue that never shows the lesion reaches about 0.90, and the larger,
-cleaner CV estimate shows no lesion advantage. SMC-LUD cannot show that a
-classifier uses the lesion.
-
-</details>
 
 The earlier letterbox pipeline (kept in `letterbox.py` for reference) padded
 every Hemangioma image with black bars and no HCC image, because only the HCC
@@ -583,15 +520,16 @@ describes that legacy pipeline.
 pytest
 ```
 
-CI runs the suite on Python 3.14 with the CPU build of PyTorch. Tests that
+CI runs the suite on Python 3.12 and 3.14 with the CPU build of PyTorch. Tests that
 need `data/` or model weights skip themselves when those files are absent.
 
 ## Results
 
 `results/` holds the metrics, reports, predictions and manifests of the
 experiments above, kept exactly as produced.
-[`results/nlp/README.md`](results/nlp/README.md) says which report to read
-first. Two things to know:
+[`results/nlp/README.md`](results/nlp/README.md) says which NLP report to read
+first, and [`results/cv/README.md`](results/cv/README.md) says what every CV
+file holds. Two things to know:
 
 - Some result files name script paths from before a reorganisation.
 - Recorded SHA-256 values were computed on a Windows checkout (CRLF line
@@ -617,7 +555,8 @@ many verbatim excerpts of the liver-related sentences.
 This repository does not include the SMC-LUD dataset, and no ultrasound
 images are tracked in the current tree. Older commits in the public history
 still contain some (a preprocessing contact sheet and image outputs saved in
-an earlier version of notebook 04); the history has not been rewritten.
+earlier versions of two CV notebooks, the old 04 and 07); the history has not
+been rewritten.
 Obtain the dataset from its Figshare record and follow its terms.
 
 The animations in `docs/media/` are drawings; they contain no dataset text or

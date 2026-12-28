@@ -18,7 +18,7 @@ checkpoints (the seed ensemble), it reports:
   predictions (threshold 0.5) that change; the acceptance gate is
   ``flip_image`` < 0.10.
 - Grad-CAM location on the Hemangioma caliper frames of Train and Validation
-  that have a clean twin (notebook 07): the box comes from the true marks
+  that have an exact clean twin: the box comes from the true marks
   (twin difference) and Grad-CAM of the Hemangioma logit is computed on the
   clean twin, the image the model sees. ``cam_in_box`` is the CAM mass inside
   the box; ``box_area`` is what a uniform CAM would give.

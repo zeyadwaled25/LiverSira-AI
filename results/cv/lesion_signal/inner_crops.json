@@ -1,0 +1,58 @@
+{
+  "what": "crops from inside the lesion of caliper images, archived notebook 08, 1 December 2026; ResNet18, 3 seeds",
+  "patients": {
+    "validation": 85,
+    "train_cv": 301
+  },
+  "images_with_a_mark_in_the_crop": {
+    "twin_frames": 192,
+    "frames_with_mark_pixels_in_crop": 1,
+    "max_changed_pixels": 100
+  },
+  "auc": {
+    "lesion": {
+      "validation": 0.9556,
+      "validation_per_seed": [
+        0.9493,
+        0.9446,
+        0.9319
+      ],
+      "train_cv": 0.8905,
+      "train_cv_per_seed": [
+        0.8917,
+        0.8858,
+        0.8941
+      ]
+    },
+    "tissue": {
+      "validation": 0.8927,
+      "validation_per_seed": [
+        0.8656,
+        0.8766,
+        0.9043
+      ],
+      "train_cv": 0.906,
+      "train_cv_per_seed": [
+        0.902,
+        0.9013,
+        0.9149
+      ]
+    }
+  },
+  "lesion_minus_tissue": {
+    "validation": {
+      "difference": 0.0629,
+      "ci": [
+        0.002,
+        0.143
+      ]
+    },
+    "train_cv": {
+      "difference": -0.0144,
+      "ci": [
+        -0.052,
+        0.022
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "lesion_frcnn_v4",
+  "architecture": "fasterrcnn_resnet50_fpn_v2",
+  "checkpoints": {
+    "seed0/last_model.pt": "ce62e2f448a13fb96e531dd149ab1bb801ea426363b5fc946ea555dc6e62f05d",
+    "seed1/last_model.pt": "10a3bae238d058b4ebd9d31bed11808d0550eef13e1f65d57c5bca2403ff5d96",
+    "seed2/last_model.pt": "3f1cb9ec5fff0dd8ac649c4fa08fb7b922449391b555a2224525e2155d31149b"
+  },
+  "show_model_box": false,
+  "why_hidden": "v4 failed its rule on Validation (28 December 2026): 67.6% of the clean Hemangioma images, less than 70%. Showing the box only when the three runs agree has not been confirmed on new images yet."
+}

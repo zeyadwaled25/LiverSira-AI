@@ -1,0 +1,13 @@
+{
+  "model": "the first baseline",
+  "split": "val",
+  "n_pairs": 122,
+  "n_flipped": 4,
+  "flip_rate": 0.03278688524590164,
+  "mean_abs_prob_change": 0.03341977740637958,
+  "pairs": {
+    "HCC": 2,
+    "Hemangioma": 120
+  },
+  "note": "Only 2 HCC pairs were known then; the later test with C2 has 43."
+}

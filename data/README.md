@@ -9,7 +9,7 @@ under their own terms.
 ```text
 data/
 ├── raw/
-│   ├── cv/SMC-LUD/                        # original SMC-LUD ultrasound images
+│   ├── cv/SMC-LUD/original_data/          # original SMC-LUD ultrasound images (HCC/, Hemangioma/)
 │   └── nlp/
 │       ├── AbdomenAtlas3.0MiniWithMeta.csv
 │       └── pdf_reports/                   # one PDF per BDMAP ID
@@ -19,6 +19,7 @@ data/
 │       └── dataset_audit_report.md
 └── processed/
     ├── cv/SMC-LUD/patient_split_v1/       # physical CV split (materialized)
+    ├── cv/SMC-LUD/lesion_bbox_dataset_v6/ # lesion boxes and their images (built)
     └── nlp/                               # NLP pipeline outputs
 ```
 
@@ -37,7 +38,7 @@ data/
 
    This writes the cleaned CSV, `master_records.jsonl`, `ground_truth.jsonl`,
    the target-consistency audit and the frozen study-level split
-   (`splits.json`). See [NLP workflows](../README.md#nlp-workflows).
+   (`splits.json`). See [NLP workflows](../README.md#nlp-workflow).
 
 5. Optionally, write the liver-only copy of the cleaned CSV
    (`liver_nlp_liver_only.csv`, where `narrative_clean` keeps only the
@@ -54,7 +55,7 @@ line-ending caveat in the main README).
 ## CV data
 
 1. Download the SMC-LUD dataset from its Figshare record and follow its
-   terms. Place it under `data/raw/cv/SMC-LUD/`.
+   terms. Place it under `data/raw/cv/SMC-LUD/original_data/`.
 2. Obtain `data/manifests/cv/SMC-LUD/patient_level_manifest.csv` (see below).
 3. From the repository root, materialize the physical split:
 
@@ -66,6 +67,23 @@ line-ending caveat in the main README).
    `data/processed/cv/SMC-LUD/patient_split_v1/`, verifies every checksum, and
    writes `patient_split_metadata.csv` next to them. The original images are
    never moved or modified.
+4. For the lesion boxes and the detector, build `lesion_bbox_dataset_v6` (about
+   45 minutes, no GPU, needs the `cv` extra):
+
+   ```powershell
+   python scripts/cv/build_lesion_boxes.py
+   ```
+
+   The finished data set is also on Google Drive, in
+   `LiverSira AI/Training/data/processed/cv/SMC-LUD/`. On Drive the original
+   images are in `Training/data/original_data`.
+
+### Weights of the lesion detector
+
+The three runs of detector v4 (173 MB each) are too large for Git. They are on
+Drive in `lesion_bbox_dataset_v6/models/lesion_frcnn_v4`. Copy the folders
+`seed0`, `seed1` and `seed2` to `models/cv/lesion_frcnn_v4/`, next to
+`detector.json`, which holds their SHA-256; the code refuses any other file.
 
 ### The patient-level manifest is not tracked
 

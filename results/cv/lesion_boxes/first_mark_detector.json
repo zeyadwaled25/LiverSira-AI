@@ -1,0 +1,75 @@
+{
+  "what": "liversira_ai.cv.calipers, archived notebook 07, 1 December 2026",
+  "on_hemangioma_twins": {
+    "twin_frames": 437,
+    "frames_with_true_box": 422,
+    "detected_box_when_true_box": 0.796,
+    "iou_median": 0.977,
+    "iou_at_least_0.5": 0.943,
+    "detected_box_without_true_box": 4
+  },
+  "share_of_patients_with_a_box": {
+    "train": {
+      "HCC": 0.698,
+      "Hemangioma": 0.881
+    },
+    "val": {
+      "HCC": 0.714,
+      "Hemangioma": 0.785
+    }
+  },
+  "val_auc_of_frozen_features": {
+    "lesion_crop": {
+      "auc": 0.8556,
+      "ci": [
+        0.777,
+        0.923
+      ]
+    },
+    "tissue_crop": {
+      "auc": 0.7571,
+      "ci": [
+        0.649,
+        0.856
+      ]
+    },
+    "mark_patches_raw": {
+      "auc": 0.9278,
+      "ci": [
+        0.867,
+        0.975
+      ]
+    },
+    "mark_patches_repainted": {
+      "auc": 0.9873,
+      "ci": [
+        0.961,
+        1.0
+      ]
+    },
+    "box_size_px": {
+      "auc": 0.6961,
+      "ci": [
+        0.594,
+        0.794
+      ]
+    },
+    "box_size_relative": {
+      "auc": 0.7536,
+      "ci": [
+        0.659,
+        0.843
+      ]
+    }
+  },
+  "lesion_minus_tissue_same_frames": {
+    "lesion": 0.7646,
+    "tissue": 0.7571,
+    "difference": 0.0075,
+    "ci": [
+      -0.13,
+      0.148
+    ]
+  },
+  "gate": "failed: marks repainted by smoothing still separate the classes, and lesion crops were not ahead of tissue crops"
+}

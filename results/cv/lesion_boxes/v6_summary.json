@@ -1,0 +1,151 @@
+{
+  "version": "v6_automatic",
+  "train_image_mode": "clean_when_available",
+  "hem_without_twin": "inpaint",
+  "n_input_caliper_images": 2728,
+  "n_kept_caliper_annotations": 2344,
+  "n_training_images_after_box_merge": 2343,
+  "kept_by_label": {
+    "HCC": 1065,
+    "Hemangioma": 1279
+  },
+  "kept_fraction_by_label": {
+    "HCC": 0.803,
+    "Hemangioma": 0.912
+  },
+  "training_images_by_label_split": {
+    "HCC": {
+      "train": 833,
+      "val": 145,
+      "test": 87
+    },
+    "Hemangioma": {
+      "train": 892,
+      "val": 259,
+      "test": 127
+    }
+  },
+  "image_source_by_label": {
+    "HCC": {
+      "inpainted": 891,
+      "near_twin": 174
+    },
+    "Hemangioma": {
+      "inpainted": 816,
+      "clean_twin": 457,
+      "near_twin": 6
+    }
+  },
+  "point_source_by_label": {
+    "HCC": {
+      "detector": 894,
+      "near_twin_difference": 171
+    },
+    "Hemangioma": {
+      "detector": 816,
+      "twin_difference": 457,
+      "near_twin_difference": 6
+    }
+  },
+  "rejected_by_label_and_reason": {
+    "HCC": {
+      "invalid_caliper_point_count_1": 68,
+      "invalid_caliper_point_count_3": 65,
+      "invalid_caliper_point_count_0": 48,
+      "doppler_or_ceus": 31,
+      "box_unusually_large": 12,
+      "invalid_caliper_point_count_5": 9,
+      "four_points_not_one_lesion": 8,
+      "invalid_caliper_point_count_8": 6,
+      "four_points_not_crossing_diameters": 4,
+      "invalid_caliper_point_count_6": 3,
+      "invalid_caliper_point_count_11": 2,
+      "invalid_caliper_point_count_7": 2,
+      "invalid_caliper_point_count_9": 2,
+      "box_mostly_outside_image": 1
+    },
+    "Hemangioma": {
+      "invalid_caliper_point_count_0": 58,
+      "invalid_caliper_point_count_1": 43,
+      "four_points_not_crossing_diameters": 7,
+      "invalid_caliper_point_count_5": 4,
+      "four_points_not_one_lesion": 4,
+      "doppler_or_ceus": 3,
+      "invalid_caliper_point_count_3": 3,
+      "box_unusually_large": 1
+    }
+  },
+  "twin_reason_by_label": {
+    "HCC": {
+      "too_different": 736,
+      "no_clean": 329
+    },
+    "Hemangioma": {
+      "too_different": 579,
+      "ok": 390,
+      "no_clean": 171,
+      "no_same_size": 72,
+      "single_candidate": 67
+    }
+  },
+  "out_of_split_patients_assigned_to_train": 250,
+  "out_of_split_audit": {
+    "patients_total": 269,
+    "patients_with_kept_image": 250,
+    "patients_with_no_kept_image": 19,
+    "by_label_total": {
+      "HCC": 179,
+      "Hemangioma": 90
+    }
+  },
+  "near_twin_by_label_split": {
+    "HCC": {
+      "train": 104,
+      "val": 43,
+      "test": 27
+    },
+    "Hemangioma": {
+      "train": 3,
+      "val": 2,
+      "test": 1
+    }
+  },
+  "near_reason_by_label": {
+    "HCC": {
+      "geometry_out_of_range": 483,
+      "not_searched": 329,
+      "ok": 174,
+      "not_same_frame": 74,
+      "lesion_box_mismatch": 5
+    },
+    "Hemangioma": {
+      "geometry_out_of_range": 538,
+      "exact_twin": 457,
+      "not_searched": 171,
+      "not_same_frame": 107,
+      "ok": 6
+    }
+  },
+  "standalone_detector_on_exact_twins": {
+    "n_frames": 457,
+    "vs_twin": {
+      "precision": 1.0,
+      "recall": 0.9882,
+      "exact_frame_rate": 0.9803
+    },
+    "vs_blob": {
+      "precision": 0.9262,
+      "recall": 0.9457,
+      "exact_frame_rate": 0.8818
+    },
+    "note": "vs_twin: reference = twin-guided points (detector restricted to the twin difference); vs_blob: reference = cross-sized difference blobs (independent of the detector). Hemangioma only: HCC has no exact twins."
+  },
+  "mask_check_on_twins": {
+    "n": 457,
+    "median_mask_recall": 0.9792,
+    "mean_raw_mae_on_marks": 49.45,
+    "mean_inpaint_mae_on_marks": 13.96
+  },
+  "test_evaluation_performed": false,
+  "automatic_rejection_policy": "Kept only: 2 caliper points (one diameter) or 4 points forming two crossing diameters of one lesion, consistent marker style/colour, box >=75% inside the image. Doppler/CEUS and every uncertain case is rejected."
+}

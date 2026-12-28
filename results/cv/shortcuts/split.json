@@ -1,0 +1,17 @@
+{
+  "train": {
+    "HCC images": 930,
+    "Hemangioma images": 840,
+    "patients": 521
+  },
+  "val": {
+    "HCC images": 332,
+    "Hemangioma images": 297,
+    "patients": 149
+  },
+  "test": {
+    "HCC images": 127,
+    "Hemangioma images": 130,
+    "patients": 74
+  }
+}
