@@ -12,12 +12,13 @@ caliper frames have no clean twin, so there it is checked by eye.
 """
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 MAX_COLORED_FRACTION = 0.005  # above this the frame is Doppler or CEUS, not B-mode
 BOX_MARGIN = 1.5  # box side = largest distance between marks x margin
 MARK_RADIUS = 10  # pixels around a mark centre that removal repaints
+DISC_RADIUS = 40  # radius of the disc that hides a mark, in pixels of the 224-pixel crop
 
 
 def colored_fraction(rgb):
@@ -267,6 +268,21 @@ def matched_tissue_box(allowed, box, seed=0):
     offset = np.abs(rows - top)
     k = np.random.default_rng(seed).choice(np.flatnonzero(offset == offset.min()))
     return int(rows[k]), int(cols[k]), int(rows[k]) + side, int(cols[k]) + side
+
+
+def covered_crop(rgb, box, centres, radius=DISC_RADIUS, size=224, gray=128):
+    """``crop_resize`` in grayscale, with a gray disc of ``radius`` output pixels at each centre.
+
+    ``centres`` are (row, col) as fractions of the box side, so the discs of
+    one crop can be drawn at the same places in another. Grayscale because JPEG
+    spreads the color of a mark up to 16 pixels past it, further than the disc.
+    """
+    crop = crop_resize(rgb, box, size).convert("L").convert("RGB")
+    draw = ImageDraw.Draw(crop)
+    for y, x in centres:
+        y, x = y * size, x * size
+        draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=(gray, gray, gray))
+    return crop
 
 
 def dhash(image, size=16):

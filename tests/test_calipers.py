@@ -168,3 +168,20 @@ def test_matched_tissue_box_prefers_the_same_depth() -> None:
     assert matched_tissue_box(allowed, box) == (20, 100, 80, 160)  # the nearest free place, 60 rows up
     allowed[30, 120] = allowed[70, 120] = False
     assert matched_tissue_box(allowed, box) is None
+
+
+def test_covered_crop_draws_the_same_discs_on_any_crop() -> None:
+    from liversira_ai.cv.calipers import DISC_RADIUS, covered_crop
+
+    frame = _tissue()
+    _outlined_cross(frame, 50, 40)
+    _outlined_cross(frame, 50, 80)
+    frame[70:75, 60:65, 2] += 12  # a faint color stain left by JPEG
+    centres = [(0.5, 1 / 6), (0.5, 5 / 6)]
+    lesion = np.asarray(covered_crop(frame, (20, 30, 80, 90), centres))
+    tissue = np.asarray(covered_crop(frame, (100, 150, 160, 210), centres))
+    yy, xx = np.mgrid[:224, :224]
+    disc = np.minimum(np.hypot(yy - 112, xx - 224 / 6), np.hypot(yy - 112, xx - 5 * 224 / 6)) <= DISC_RADIUS - 1
+    assert (lesion[disc] == 128).all() and (tissue[disc] == 128).all()
+    assert lesion[~disc].max() < 200  # no white stroke left
+    assert (lesion.max(2) == lesion.min(2)).all()  # no color left
